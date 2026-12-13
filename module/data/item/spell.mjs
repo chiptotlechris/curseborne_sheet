@@ -153,28 +153,57 @@ export class Spell extends CurseborneItemBase {
 	async getAdvanceHTML(index) {
 		const advance = this.advanceList[index];
 		if (!advance) return "";
-		const esc = foundry.utils.escapeHTML;
-		const enriched = await foundry.applications.ux.TextEditor.implementation.enrichHTML(
-			advance.description,
-			{ relativeTo: this.parent },
+		const { TextEditor } = foundry.applications.ux;
+
+		// Same layout as the spell's own tooltip: header, details, and description
+		const details = [{ label: "TYPES.Item.spell", value: this.parent.name }];
+		if (advance.entanglement) {
+			details.push({ label: "CURSEBORNE.Entanglement", value: advance.entanglement });
+		}
+		if (advance.cost.value) {
+			const pill = await TextEditor.implementation.enrichHTML(
+				`[[/${advance.cost.type} ${advance.cost.value}]]`,
+			);
+			const extra = advance.cost.additional
+				? ` <span class="value">${localize("CURSEBORNE.Item.Spell.Additional")}</span>`
+				: "";
+			details.push({
+				label: "CURSEBORNE.Item.Spell.FIELDS.cost.type.label",
+				valueElement: `<span class="value flexrow">${pill}${extra}</span>`,
+			});
+		}
+		if (advance.attunements.size) {
+			details.push({
+				label: "CURSEBORNE.Item.Spell.FIELDS.attunements.label",
+				value: game.i18n.getListFormatter({ type: "conjunction", style: "narrow" }).format(
+					[...advance.attunements].map((a) => {
+						const label = curseborne.config.attunements[a]?.label;
+						return label ? game.i18n.localize(label) : a;
+					}),
+				),
+			});
+		}
+
+		const context = {
+			img: this.parent.img,
+			title: advance.name,
+			subtitle: localize("CURSEBORNE.Item.Spell.Advance"),
+			details,
+			enriched: [
+				{
+					label: localize("CURSEBORNE.Item.Tabs.description"),
+					classes: "description",
+					enriched: await TextEditor.implementation.enrichHTML(advance.description, {
+						relativeTo: this.parent,
+					}),
+				},
+			],
+		};
+		const html = await foundry.applications.handlebars.renderTemplate(
+			this.constructor.metadata.embedTemplate,
+			context,
 		);
-		const subtitle = [
-			this.parent.name,
-			advance.entanglement ? `${localize("CURSEBORNE.Entanglement")} ${advance.entanglement}` : "",
-			advance.cost.value ? costLabel(advance.cost) : "",
-		]
-			.filter(Boolean)
-			.map(esc)
-			.join(" — ");
-		return `<section class="curseborne curseborne-tooltip item-tooltip content flexcol">
-			<section class="tooltip-header flexrow">
-				<div class="name-stacked caps">
-					<h5 class="title flexrow">${esc(advance.name)}</h5>
-					<h6 class="subtitle flexrow">${subtitle}</h6>
-				</div>
-			</section>
-			<fieldset class="enriched-field description"><div class="enriched">${enriched}</div></fieldset>
-		</section>`;
+		return `<div class="curseborne tooltip item-tooltip curseborne-tooltip">${html}</div>`;
 	}
 
 	/**

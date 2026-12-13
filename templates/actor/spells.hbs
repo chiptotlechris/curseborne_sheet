@@ -13,11 +13,11 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 	>
 		<div class="item-name flexrow" data-tooltip="{{tooltip}}">
 			<div class="item-image">
-				<a class="rollable" data-roll-type="item">
+				<a class="rollable" data-roll-type="item" data-action="roll">
 					<img src="{{item.img}}" alt="{{item.name}}" width="24" height="24" />
 				</a>
 			</div>
-			<span>{{item.name}}</span>
+			<span class="rollable" data-action="roll">{{item.name}}</span>
 		</div>
 
 		{{! Cost }}
@@ -70,6 +70,7 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 								class="advance-name"
 								data-action="sendAdvance"
 								data-tooltip="{{tooltip}}"
+								data-tooltip-direction="LEFT"
 								data-tooltip-class="curseborne curseborne-tooltip"
 							>
 								<span>{{name}}</span>
@@ -101,9 +102,9 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 								>
 							</span>
 
-							{{#if attunementList}}
-								<span class="advance-attunements" data-tooltip="{{attunementList}}">{{attunementList}}</span>
-							{{/if}}
+							{{! Always rendered, even if empty, so the columns line up between rows }}
+							<span class="advance-attunements" data-tooltip="{{attunementList}}">{{attunementList}}</span>
+							<div class="item-controls"></div>
 						</div>
 					</li>
 				{{/each}}

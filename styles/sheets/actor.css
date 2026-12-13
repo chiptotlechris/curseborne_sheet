@@ -632,12 +632,15 @@
 				}
 
 				.advance-name {
-					flex: 1;
+					flex: 5;
 					color: var(--color-text-subtle);
 				}
 
 				.advance-cost {
-					flex: 0 0 auto;
+					/* Same columns as the spell row above, so costs and attunements line up */
+					flex: 0 0 68px;
+					justify-content: flex-end;
+					padding-right: 10px;
 					display: flex;
 					align-items: center;
 					gap: 3px;
@@ -658,6 +661,7 @@
 
 				.advance-attunements {
 					flex: 0 0 140px;
+					min-height: 1em;
 					font-size: var(--font-size-12);
 					color: var(--color-text-subtle);
 					overflow: hidden;
