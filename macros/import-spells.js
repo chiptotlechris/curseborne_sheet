@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: © 2025 chiptotlechris
+//
+// SPDX-License-Identifier: CC0-1.0
+
 // Foundry macro (type: Script). Run it as a GM.
 // Imports spells from a JSON file into the world compendium "Spells" (created if missing).
 // Spells are matched on their identifier, so re-running with the same file updates them
