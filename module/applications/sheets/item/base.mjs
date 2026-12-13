@@ -42,6 +42,8 @@ export class CurseborneItemSheet extends CurseborneModifiersMixin.mixin(
 		actions: {
 			toggleEffect: this._toggleEffect,
 			showArtwork: this._showArtwork,
+			addAdvance: this._addAdvance,
+			removeAdvance: this._removeAdvance,
 		},
 	};
 
@@ -187,6 +189,36 @@ export class CurseborneItemSheet extends CurseborneModifiersMixin.mixin(
 	static async _toggleEffect(event, target) {
 		const effect = await this.getDocument(target);
 		await effect.update({ disabled: !effect.disabled });
+	}
+
+	/**
+	 * Add a new, empty embedded advancement to a spell.
+	 *
+	 * @this {CurseborneItemSheet}
+	 * @param {PointerEvent} _event   The originating click event
+	 * @param {HTMLElement} _target   The capturing HTML element which defined a [data-action]
+	 */
+	static async _addAdvance(_event, _target) {
+		if (!this.isEditable) return;
+		const advanceList = foundry.utils.deepClone(this.item.toObject().system.advanceList ?? []);
+		advanceList.push({ name: "", entanglement: null, description: "", owned: false });
+		return this.item.update({ "system.advanceList": advanceList });
+	}
+
+	/**
+	 * Remove an embedded advancement from a spell.
+	 *
+	 * @this {CurseborneItemSheet}
+	 * @param {PointerEvent} _event   The originating click event
+	 * @param {HTMLElement} target    The capturing HTML element which defined a [data-action]
+	 */
+	static async _removeAdvance(_event, target) {
+		if (!this.isEditable) return;
+		const index = Number(target.closest("[data-advance-index]")?.dataset.advanceIndex);
+		const advanceList = foundry.utils.deepClone(this.item.toObject().system.advanceList ?? []);
+		if (Number.isNaN(index) || !advanceList[index]) return;
+		advanceList.splice(index, 1);
+		return this.item.update({ "system.advanceList": advanceList });
 	}
 
 	/**

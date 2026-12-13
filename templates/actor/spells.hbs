@@ -44,6 +44,37 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 				<i class="fa-solid fa-fw fa-ellipsis-v"></i>
 			</a>
 		</div>
+
+		{{! Advancements embedded in the spell, shown indented beneath it }}
+		{{#if advanceList.length}}
+			<ul class="spell-advances unlist">
+				{{#each advanceList}}
+					<li
+						class="spell-advance {{ifThen owned 'owned' ''}} {{ifThen expanded 'expanded' ''}}"
+						data-advance-index="{{index}}"
+					>
+						<div class="advance-row flexrow">
+							<input
+								type="checkbox"
+								class="advance-owned"
+								{{checked owned}}
+								{{disabled (not @root.editable)}}
+								data-action="toggleAdvance"
+								aria-label="{{name}}"
+							>
+							<a class="advance-name" data-action="toggleAdvanceDescription">
+								<span>{{name}}</span>
+								{{#if entanglement}}
+									<span class="advance-entanglement">({{localize "CURSEBORNE.Entanglement"}}
+										{{entanglement}})</span>
+								{{/if}}
+							</a>
+						</div>
+						<div class="advance-description">{{{enrichedDescription}}}</div>
+					</li>
+				{{/each}}
+			</ul>
+		{{/if}}
 	</li>
 {{/inline}}
 

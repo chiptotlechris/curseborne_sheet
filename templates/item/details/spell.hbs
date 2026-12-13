@@ -26,6 +26,63 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 		{{curse-formGroup systemFields.cost.fields.additional formGroupOptions}}
 	</fieldset>
 
+	{{! Advancements embedded in this spell }}
+	<fieldset class="advance-list">
+		<legend class="flexrow">
+			<span>{{localize "CURSEBORNE.Item.Spell.Advances"}}</span>
+			{{#if editable}}
+				<button
+					type="button"
+					class="unbutton"
+					data-action="addAdvance"
+					data-tooltip
+					aria-label="{{localize 'CURSEBORNE.Item.Spell.AddAdvance'}}"
+				>
+					<i class="fa-solid fa-plus"></i>
+				</button>
+			{{/if}}
+		</legend>
+		{{#each advanceList}}
+			<div class="embedded-advance" data-advance-index="{{index}}">
+				<div class="flexrow">
+					<input
+						type="text"
+						name="system.advanceList.{{index}}.name"
+						value="{{name}}"
+						placeholder="{{localize 'CURSEBORNE.Item.Spell.AdvanceName'}}"
+						{{disabled (not @root.editable)}}
+					>
+					<input
+						type="number"
+						name="system.advanceList.{{index}}.entanglement"
+						value="{{entanglement}}"
+						min="0"
+						step="1"
+						placeholder="{{localize 'CURSEBORNE.Entanglement'}}"
+						data-tooltip="CURSEBORNE.Entanglement"
+					>
+					<label class="checkbox" data-tooltip="CURSEBORNE.Item.Spell.AdvanceOwned">
+						<input
+							type="checkbox"
+							name="system.advanceList.{{index}}.owned"
+							{{checked owned}}
+						>
+					</label>
+					{{#if @root.editable}}
+						<a class="item-control" data-action="removeAdvance">
+							<i class="fa-solid fa-trash"></i>
+						</a>
+					{{/if}}
+				</div>
+				<textarea
+					name="system.advanceList.{{index}}.description"
+					rows="3"
+					{{disabled (not @root.editable)}}
+				>{{description}}</textarea>
+			</div>
+		{{/each}}
+	</fieldset>
+
 	{{! Advanced Fields }}
 	<fieldset class="advanced">
 		<legend>{{localize "CURSEBORNE.Advanced"}}</legend>

@@ -26,6 +26,23 @@ export class Spell extends CurseborneItemBase {
 
 		schema.advances = new fields.StringField({ required: true, initial: "" });
 
+		// Advancements embedded directly in this spell, each of which can be ticked off as owned
+		// on an actor's copy of the spell.
+		schema.advanceList = new fields.ArrayField(
+			new fields.SchemaField({
+				name: new fields.StringField({ required: true, blank: true, initial: "" }),
+				entanglement: new fields.NumberField({
+					required: true,
+					nullable: true,
+					integer: true,
+					min: 0,
+					initial: null,
+				}),
+				description: new fields.HTMLField({ trim: true, textSearch: true }),
+				owned: new fields.BooleanField({ required: true, initial: false }),
+			}),
+		);
+
 		schema.cost = new fields.SchemaField({
 			type: new fields.StringField({
 				required: true,
@@ -162,6 +179,8 @@ export class Spell extends CurseborneItemBase {
 	/** @inheritDoc */
 	async prepareSheetContext(context) {
 		await super.prepareSheetContext(context);
+
+		context.advanceList = this.advanceList.map((advance, index) => ({ ...advance, index }));
 
 		context.practice = {
 			field: new foundry.data.fields.StringField({

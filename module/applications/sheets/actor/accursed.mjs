@@ -27,6 +27,8 @@ export class AccursedSheet extends CurseborneActorSheet {
 			expandCover: this._onExpandCover,
 			setCover: this._onSetCover,
 			toggleEquipped: this._onToggleEquipped,
+			toggleAdvance: this._onToggleAdvance,
+			toggleAdvanceDescription: this._onToggleAdvanceDescription,
 		},
 	};
 
@@ -474,7 +476,7 @@ export class AccursedSheet extends CurseborneActorSheet {
 		 * @param {SpellItem} spell - The spell to prepare
 		 * @param {string|null} advances - The identifier of the spell this is an advancement for, or null for base spells
 		 */
-		const prepareSpell = (spell, advances = null) => {
+		const prepareSpell = async (spell, advances = null) => {
 			// The group ID for the spell's practice
 			const { practice, group } = spell.system;
 
@@ -519,6 +521,18 @@ export class AccursedSheet extends CurseborneActorSheet {
 					);
 			}
 
+			// Advancements embedded in the spell itself
+			spellContext.advanceList = await Promise.all(
+				spell.system.advanceList.map(async (advance, index) => ({
+					...advance,
+					index,
+					expanded: this.#expandedAdvances.has(`${spell.id}.${index}`),
+					enrichedDescription: await TextEditor.implementation.enrichHTML(advance.description, {
+						relativeTo: spell,
+					}),
+				})),
+			);
+
 			if (advances === null) targetArray.push(spellContext);
 			else targetArray.find((s) => s.system.identifier === advances)?.advances.push(spellContext);
 		};
@@ -531,11 +545,11 @@ export class AccursedSheet extends CurseborneActorSheet {
 				spells.some((s) => s.system.identifier === spell.system.advances)
 			)
 				continue;
-			prepareSpell(spell);
+			await prepareSpell(spell);
 
 			const advancements = spell.system.advancements;
 			for (const advancement of advancements) {
-				prepareSpell(advancement, spell.system.identifier);
+				await prepareSpell(advancement, spell.system.identifier);
 			}
 		}
 
@@ -993,6 +1007,51 @@ export class AccursedSheet extends CurseborneActorSheet {
 		if (!item) return;
 
 		return item.update({ "system.equipped": !item.system.equipped });
+	}
+
+	/**
+	 * Keys (`<spellId>.<advanceIndex>`) of embedded spell advancements whose description is expanded.
+	 * Only kept for the lifetime of this sheet, so that re-renders do not collapse them.
+	 *
+	 * @type {Set<string>}
+	 */
+	#expandedAdvances = new Set();
+
+	/**
+	 * Tick or untick an advancement embedded in a spell.
+	 *
+	 * @this {AccursedSheet}
+	 * @param {Event} _event - The triggering event
+	 * @param {HTMLElement} target - The target element
+	 */
+	static async _onToggleAdvance(_event, target) {
+		if (!this.actor.isOwner) return;
+		const item = this.getDocument(target);
+		const index = Number(target.closest("[data-advance-index]")?.dataset.advanceIndex);
+		if (!item || Number.isNaN(index)) return;
+
+		const advanceList = foundry.utils.deepClone(item.toObject().system.advanceList);
+		if (!advanceList[index]) return;
+		advanceList[index].owned = !advanceList[index].owned;
+		return item.update({ "system.advanceList": advanceList });
+	}
+
+	/**
+	 * Show or hide the description of an embedded spell advancement.
+	 *
+	 * @this {AccursedSheet}
+	 * @param {Event} _event - The triggering event
+	 * @param {HTMLElement} target - The target element
+	 */
+	static _onToggleAdvanceDescription(_event, target) {
+		const row = target.closest("[data-advance-index]");
+		const spellId = target.closest("[data-item-id]")?.dataset.itemId;
+		if (!row || !spellId) return;
+		const key = `${spellId}.${row.dataset.advanceIndex}`;
+		const expanded = !this.#expandedAdvances.has(key);
+		if (expanded) this.#expandedAdvances.add(key);
+		else this.#expandedAdvances.delete(key);
+		row.classList.toggle("expanded", expanded);
 	}
 
 	/**

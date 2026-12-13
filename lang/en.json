@@ -257,6 +257,10 @@
 
 			"Spell": {
 				"Advance": "Spell Advance",
+				"Advances": "Advances",
+				"AddAdvance": "Add Advance",
+				"AdvanceName": "Advance name",
+				"AdvanceOwned": "Owned",
 
 				"FIELDS": {
 					"cost": {
