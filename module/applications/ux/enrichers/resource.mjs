@@ -244,7 +244,15 @@ async function onResource(link, _event) {
 						);
 						continue;
 					}
-					await actor.modifyTokenAttribute("curseDice.value", value, true, false);
+					if (action === "spend") {
+						// The option travels to every client, so that all of them can show the bleed pulse
+						await actor.update(
+							{ "system.curseDice.value": current + value },
+							{ curseborneBleed: { amount: abs } },
+						);
+					} else {
+						await actor.modifyTokenAttribute("curseDice.value", value, true, false);
+					}
 				}
 
 				return;

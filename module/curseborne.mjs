@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 
 import { CurseborneTooltipManager } from "@applications/tooltip.mjs";
+import { onUpdateActor as onBleedUpdateActor } from "@helpers/bleed-pulse.mjs";
 import { SocketHandler } from "@helpers/socket.mjs";
 import * as applications from "./applications/_module.mjs";
 import { CURSEBORNE } from "./config/_module.mjs";
@@ -181,6 +182,9 @@ Hooks.once("ready", () => {
 	// Activate tooltips
 	game.tooltip.observe();
 });
+
+// Flash the screen when a character bleeds Curse Dice
+Hooks.on("updateActor", onBleedUpdateActor);
 
 // NOTE: Check with major Foundry releases (v14) if this is still needed
 Hooks.on("renderChatLog", (_app, html) => {

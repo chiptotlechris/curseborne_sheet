@@ -46,3 +46,73 @@
 		border-bottom-left-radius: 0;
 	}
 }
+
+/* -------------------------------------------- */
+/*  Bleed pulse                                 */
+/* -------------------------------------------- */
+
+/* A red vignette that briefly pulses when Curse Dice are bled; stronger the fewer dice remain */
+.curseborne-bleed-pulse {
+	position: fixed;
+	inset: 0;
+	z-index: 9999;
+	pointer-events: none;
+	opacity: 0;
+	--pulse-clear: 55%;
+	--pulse-color: 150 0 0;
+	--pulse-alpha: 0.3;
+	background: radial-gradient(
+		ellipse at center,
+		transparent var(--pulse-clear),
+		rgb(var(--pulse-color) / var(--pulse-alpha)) 100%
+	);
+
+	&[data-intensity="low"] {
+		animation: bleed-pulse-low 1.1s ease-out forwards;
+	}
+
+	&[data-intensity="high"] {
+		--pulse-clear: 40%;
+		--pulse-alpha: 0.5;
+		animation: bleed-pulse-high 1.6s ease-out forwards;
+	}
+
+	&[data-intensity="empty"] {
+		--pulse-clear: 20%;
+		--pulse-color: 170 0 0;
+		--pulse-alpha: 0.75;
+		animation: bleed-pulse-empty 2.4s ease-out forwards;
+	}
+}
+
+@keyframes bleed-pulse-low {
+	0% { opacity: 0; }
+	25% { opacity: 1; }
+	100% { opacity: 0; }
+}
+
+@keyframes bleed-pulse-high {
+	0% { opacity: 0; }
+	15% { opacity: 1; }
+	35% { opacity: 0.3; }
+	55% { opacity: 1; }
+	100% { opacity: 0; }
+}
+
+@keyframes bleed-pulse-empty {
+	0% { opacity: 0; }
+	12% { opacity: 1; }
+	30% { opacity: 0.4; }
+	48% { opacity: 1; }
+	70% { opacity: 0.5; }
+	100% { opacity: 0; }
+}
+
+/* No pulsing for people who prefer reduced motion: a single gentle fade instead */
+@media (prefers-reduced-motion: reduce) {
+	.curseborne-bleed-pulse {
+		&[data-intensity] {
+			animation: bleed-pulse-low 1.5s ease-out forwards;
+		}
+	}
+}

@@ -33,4 +33,13 @@ export function registerSettings() {
 				}),
 		}),
 	});
+
+	// Bleed pulse
+	game.settings.register(SYSTEM_ID, "bleedPulse", {
+		name: "CURSEBORNE.Settings.BleedPulse.Name",
+		hint: "CURSEBORNE.Settings.BleedPulse.Hint",
+		scope: "client",
+		config: true,
+		type: new foundry.data.fields.BooleanField({ initial: true }),
+	});
 }

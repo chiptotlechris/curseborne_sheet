@@ -31,6 +31,7 @@ export class AccursedSheet extends CurseborneActorSheet {
 			toggleAdvance: this._onToggleAdvance,
 			sendAdvance: this._onSendAdvance,
 			spendCost: this._onSpendCost,
+			toggleAdvances: this._onToggleAdvances,
 		},
 	};
 
@@ -492,6 +493,8 @@ export class AccursedSheet extends CurseborneActorSheet {
 				}),
 			);
 
+		const openSpells = this.#getOpenSpells();
+
 		const prepareSpell = async (spell) => {
 			// The group ID for the spell's practice
 			const { practice, group } = spell.system;
@@ -506,6 +509,7 @@ export class AccursedSheet extends CurseborneActorSheet {
 
 			const spellContext = {
 				id: spell.id,
+				open: openSpells.has(spell.id),
 				item: spell,
 				name: spell.name,
 				img: spell.img,
@@ -1014,6 +1018,42 @@ export class AccursedSheet extends CurseborneActorSheet {
 	}
 
 	/**
+	 * The IDs of spells whose advances are currently shown; spells are collapsed by default.
+	 *
+	 * @type {SessionSetting<string[]>}
+	 */
+	#openSpellsSetting = new SessionSetting(`${this.id}-open-spells`, {
+		schema: new foundry.data.fields.ArrayField(new foundry.data.fields.StringField()),
+	});
+
+	/**
+	 * @returns {Set<string>} The IDs of spells that are expanded
+	 */
+	#getOpenSpells() {
+		const stored = this.#openSpellsSetting.get();
+		return new Set(Array.isArray(stored) ? stored : []);
+	}
+
+	/**
+	 * Expand or collapse the list of advances of a spell.
+	 *
+	 * @this {AccursedSheet}
+	 * @param {Event} _event - The triggering event
+	 * @param {HTMLElement} target - The target element
+	 */
+	static _onToggleAdvances(_event, target) {
+		const row = target.closest("li.spell");
+		const id = row?.dataset.itemId;
+		if (!id) return;
+		const open = this.#getOpenSpells();
+		const nowOpen = !open.has(id);
+		if (nowOpen) open.add(id);
+		else open.delete(id);
+		this.#openSpellsSetting.set([...open]);
+		row.classList.toggle("open", nowOpen);
+	}
+
+	/**
 	 * Send an embedded spell advance to chat.
 	 *
 	 * @this {AccursedSheet}
@@ -1065,7 +1105,13 @@ export class AccursedSheet extends CurseborneActorSheet {
 		}
 
 		// Holding does not remove dice, the system only checks that enough are available
-		if (type === "bleed") await this.actor.update({ "system.curseDice.value": current - value });
+		if (type === "bleed") {
+			// The option travels to every client, so that all of them can show the bleed pulse
+			await this.actor.update(
+				{ "system.curseDice.value": current - value },
+				{ curseborneBleed: { amount: value } },
+			);
+		}
 		ui.notifications.info(
 			game.i18n.format(`CURSEBORNE.Item.Spell.${type === "hold" ? "Held" : "Bled"}`, {
 				name,

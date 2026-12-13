@@ -601,6 +601,25 @@
 		}
 
 		/* Embedded advancements, drawn like a small org chart below their spell */
+		/* Advances are collapsed until the spell is opened with its arrow */
+		.advances-toggle {
+			margin-left: 6px;
+			color: var(--color-text-subtle);
+			cursor: pointer;
+
+			i {
+				transition: transform 0.15s ease-out;
+			}
+		}
+
+		li.item.spell.open .advances-toggle i {
+			transform: rotate(90deg);
+		}
+
+		li.item.spell:not(.open) > .spell-advances {
+			display: none;
+		}
+
 		.spell-advances {
 			flex: 1 0 100%;
 			margin: 2px 0 4px 1rem;
@@ -667,11 +686,6 @@
 					overflow: hidden;
 					text-overflow: ellipsis;
 					white-space: nowrap;
-				}
-
-				.advance-entanglement {
-					font-size: var(--font-size-12);
-					color: var(--color-text-subtle);
 				}
 
 				&.owned .advance-name {

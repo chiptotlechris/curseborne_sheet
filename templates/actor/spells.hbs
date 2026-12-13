@@ -7,7 +7,7 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 {{! Inline template for individual spell }}
 {{#*inline "spell"}}
 	<li
-		class="item spell flexrow"
+		class="item spell flexrow {{ifThen open 'open' ''}}"
 		data-item-id="{{item.id}}"
 		data-flip-id="{{@root.rootId}}-{{item.id}}"
 	>
@@ -18,6 +18,16 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 				</a>
 			</div>
 			<span class="rollable" data-action="roll">{{item.name}}</span>
+			{{#if advanceList.length}}
+				<a
+					class="advances-toggle"
+					data-action="toggleAdvances"
+					data-tooltip="CURSEBORNE.Item.Spell.ToggleAdvances"
+					aria-label="{{localize 'CURSEBORNE.Item.Spell.ToggleAdvances'}}"
+				>
+					<i class="fa-solid fa-chevron-right"></i>
+				</a>
+			{{/if}}
 		</div>
 
 		{{! Cost }}
@@ -74,10 +84,6 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 								data-tooltip-class="curseborne curseborne-tooltip"
 							>
 								<span>{{name}}</span>
-								{{#if entanglement}}
-									<span class="advance-entanglement">({{localize "CURSEBORNE.Entanglement"}}
-										{{entanglement}})</span>
-								{{/if}}
 							</a>
 
 							{{! Cost: click the icon to pay it, edit the number if the cost has been changed }}

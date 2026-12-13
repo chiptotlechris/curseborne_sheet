@@ -265,6 +265,7 @@
 				"AdvanceCostAdditional": "Cost is in addition to the spell's cost",
 				"AdvanceAttunements": "Attunements (comma-separated)",
 				"Additional": "Additional",
+				"ToggleAdvances": "Show or hide advances",
 				"AdvanceCostEdit": "Cost (editable)",
 				"CannotCastTitle": "Cannot cast",
 				"CannotCast": "{name} can't be cast: it costs {cost} Curse Dice, but you only have {current}.",
@@ -856,6 +857,10 @@
 		},
 
 		"Settings": {
+			"BleedPulse": {
+				"Name": "Bleed Pulse Effect",
+				"Hint": "Briefly pulse the screen red when a character bleeds Curse Dice. It grows stronger as they run low."
+			},
 			"MomentumConfirmation": {
 				"Name": "Momentum Changes Requiring Confirmation",
 				"Hint": "Which changes to the Momentum Pool made by players require Storyguide confirmation.",
