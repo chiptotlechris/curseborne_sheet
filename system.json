@@ -73,7 +73,7 @@
 	"packs": [],
 	"packFolders": [],
 	"socket": true,
-	"manifest": "https://github.com/Ethaks/curseborne/releases/latest/download/system.json",
+	"manifest": "https://github.com/chiptotlechris/curseborne_sheet/releases/latest/download/system.json",
 	"download": "#DOWNLOAD",
 	"grid": {
 		"type": 1,

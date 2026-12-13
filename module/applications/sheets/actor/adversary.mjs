@@ -207,10 +207,11 @@ export class AdversarySheet extends CurseborneActorSheet {
 		const injuries = this.actor.system.injuries;
 		healthContext.injuries = {
 			label: game.i18n.localize("CURSEBORNE.Actor.base.FIELDS.injuries.value.label"),
+			// Reversed so that injuries fill from left to right; indices are unchanged
 			boxes: Array.from({ length: injuries.max }, (_, i) => ({
 				index: i,
 				filled: i >= injuries.value,
-			})),
+			})).reverse(),
 		};
 		return healthContext;
 	}

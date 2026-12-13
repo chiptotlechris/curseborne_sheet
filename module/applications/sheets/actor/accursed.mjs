@@ -259,6 +259,11 @@ export class AccursedSheet extends CurseborneActorSheet {
 				})),
 			);
 		}
+		// Display order is mirrored so that injuries fill from left to right:
+		// the least severe level comes first, and boxes within a level run from highest to lowest index.
+		// Box indices are untouched, so click handling and stored values behave as before.
+		injuryLevels.reverse();
+		for (const level of injuryLevels) level.boxes.reverse();
 		healthContext.injuries = {
 			label: game.i18n.localize("CURSEBORNE.Actor.base.FIELDS.injuries.value.label"),
 			levels: injuryLevels,
