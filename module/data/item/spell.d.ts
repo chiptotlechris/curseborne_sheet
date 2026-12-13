@@ -9,8 +9,19 @@ declare module "./spell.mjs" {
 		/** Whether the spell is a base spell, or advances another. */
 		type: "base" | "advancement";
 
-		/** The identifier of the spell advanced by this spell. */
-		advances: string;
+		/** Advances embedded in this spell. */
+		advanceList: {
+			name: string;
+			entanglement: number | null;
+			cost: {
+				type: keyof typeof curseborne.config.spellCostTypes;
+				value: number;
+				additional: boolean;
+			};
+			attunements: Set<string>;
+			description: string;
+			owned: boolean;
+		}[];
 
 		/** Cost details for the spell. */
 		cost: {

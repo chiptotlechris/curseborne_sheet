@@ -193,6 +193,15 @@ export const attunements = {
 	support: {
 		label: "CURSEBORNE.Item.Spell.ATTUNEMENTS.Support",
 	},
+	magical: {
+		label: "CURSEBORNE.Item.Spell.ATTUNEMENTS.Magical",
+	},
+	ruin: {
+		label: "CURSEBORNE.Item.Spell.ATTUNEMENTS.Ruin",
+	},
+	venator: {
+		label: "CURSEBORNE.Item.Spell.ATTUNEMENTS.Venator",
+	},
 };
 
 export const tormentTypes = /** @type {const} */ ({

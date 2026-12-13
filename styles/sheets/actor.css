@@ -591,10 +591,6 @@
 			text-overflow: ellipsis;
 		}
 
-		.advance {
-			margin-left: 1rem;
-		}
-
 		/* Spells with embedded advancements wrap, so the advancement list gets its own line */
 		li.item.spell {
 			flex-wrap: wrap;
@@ -634,6 +630,21 @@
 				.advance-name {
 					flex: 1;
 					color: var(--color-text-subtle);
+				}
+
+				.advance-cost {
+					flex: 0 0 auto;
+					font-size: var(--font-size-14);
+					white-space: nowrap;
+				}
+
+				.advance-attunements {
+					flex: 0 0 140px;
+					font-size: var(--font-size-12);
+					color: var(--color-text-subtle);
+					overflow: hidden;
+					text-overflow: ellipsis;
+					white-space: nowrap;
 				}
 
 				.advance-entanglement {

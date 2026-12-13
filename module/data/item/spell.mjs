@@ -2,9 +2,26 @@
 //
 // SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 
-import { CurseborneTooltipManager } from "@applications/tooltip.mjs";
 import { localize, requiredInteger, toLabelObject } from "../../helpers/utils.mjs";
 import { CurseborneItemBase } from "./base.mjs";
+
+/**
+ * Get the localized label for a spell or advance cost, e.g. "Bleed 1 additional Curse Die".
+ *
+ * @param {{ type: string, value: number, additional?: boolean }} cost - The cost to describe
+ * @returns {string} The cost label
+ */
+export function costLabel({ type, value, additional = false }) {
+	const stringPath =
+		type === "hold"
+			? additional
+				? "HoldXAdditional"
+				: "HoldX"
+			: additional
+				? "BleedXAdditional"
+				: "BleedX";
+	return localize(`CURSEBORNE.Item.Spell.FIELDS.cost.${stringPath}`, { value, _count: value });
+}
 
 export class Spell extends CurseborneItemBase {
 	static get metadata() {
@@ -24,10 +41,8 @@ export class Spell extends CurseborneItemBase {
 
 		schema.type = new fields.StringField({ required: true, initial: "base" });
 
-		schema.advances = new fields.StringField({ required: true, initial: "" });
-
-		// Advancements embedded directly in this spell, each of which can be ticked off as owned
-		// on an actor's copy of the spell.
+		// Advances embedded directly in this spell, each of which can be ticked off as owned
+		// on an actor's copy of the spell. Like a spell, an advance can have a cost and attunements.
 		schema.advanceList = new fields.ArrayField(
 			new fields.SchemaField({
 				name: new fields.StringField({ required: true, blank: true, initial: "" }),
@@ -38,6 +53,17 @@ export class Spell extends CurseborneItemBase {
 					min: 0,
 					initial: null,
 				}),
+				cost: new fields.SchemaField({
+					type: new fields.StringField({
+						required: true,
+						blank: false,
+						choices: toLabelObject(curseborne.config.spellCostTypes),
+						initial: "bleed",
+					}),
+					value: new fields.NumberField({ ...requiredInteger, initial: 0 }),
+					additional: new fields.BooleanField({ required: true, initial: false }),
+				}),
+				attunements: new fields.SetField(new fields.StringField({ required: true, blank: false })),
 				description: new fields.HTMLField({ trim: true, textSearch: true }),
 				owned: new fields.BooleanField({ required: true, initial: false }),
 			}),
@@ -54,7 +80,6 @@ export class Spell extends CurseborneItemBase {
 				...requiredInteger,
 				initial: 0,
 			}),
-			additional: new fields.BooleanField({ required: true, initial: false }),
 		});
 
 		schema.group = new fields.StringField({
@@ -76,14 +101,6 @@ export class Spell extends CurseborneItemBase {
 				}
 				return practices;
 			},
-		});
-
-		schema.entanglement = new fields.NumberField({
-			required: true,
-			nullable: true,
-			initial: null,
-			integer: true,
-			min: 0,
 		});
 
 		schema.attunements = new fields.SetField(
@@ -118,35 +135,12 @@ export class Spell extends CurseborneItemBase {
 	}
 
 	/**
-	 * The spell's currently active advancements, i.e. advancements in the same collection.
-	 *
-	 * @type {Collection<string, CurseborneItem> | Promise<Collection<string, CurseborneItem>>}
-	 */
-	get advancements() {
-		if (this.isPackItem) return new foundry.utils.Collection();
-
-		return (this.parent.isEmbedded ? this.actor.items : game.items).reduce((collection, item) => {
-			if (item.system.advances === this.identifier) collection.set(item.id, item);
-			return collection;
-		}, new foundry.utils.Collection());
-	}
-
-	/**
 	 * Get the complete cost label for this spell.
 	 *
 	 * @type {string}
 	 */
 	get costLabel() {
-		const { type, value, additional } = this.cost;
-		const stringPath =
-			type === "hold"
-				? additional
-					? "HoldXAdditional"
-					: "HoldX"
-				: additional
-					? "BleedXAdditional"
-					: "BleedX";
-		return localize(`CURSEBORNE.Item.Spell.FIELDS.cost.${stringPath}`, { value, _count: value });
+		return costLabel(this.cost);
 	}
 
 	/**
@@ -180,7 +174,16 @@ export class Spell extends CurseborneItemBase {
 	async prepareSheetContext(context) {
 		await super.prepareSheetContext(context);
 
-		context.advanceList = this.advanceList.map((advance, index) => ({ ...advance, index }));
+		context.costTypes = Object.entries(curseborne.config.spellCostTypes).map(([id, { label }]) => ({
+			id,
+			label: game.i18n.localize(label),
+		}));
+		context.advanceList = this.advanceList.map((advance, index) => ({
+			...advance,
+			index,
+			attunementsText: [...advance.attunements].join(", "),
+			costTypes: context.costTypes.map((t) => ({ ...t, selected: t.id === advance.cost.type })),
+		}));
 
 		context.practice = {
 			field: new foundry.data.fields.StringField({
@@ -229,39 +232,14 @@ export class Spell extends CurseborneItemBase {
 			});
 		}
 
-		// Advances
-		if (this.advances) {
-			const advanceDetail = {
-				label: game.i18n.localize("CURSEBORNE.Item.Spell.FIELDS.advances.details.label"),
-			};
-			const advancedSpell = this.item.collection.find(
-				(spell) => spell.system.identifier === this.advances,
-			);
-			if (advancedSpell) {
-				// If a spell is found, we can create a link with embed tooltip for it; otherwise, just show the identifier
-				const tooltip = CurseborneTooltipManager.implementation.createPlaceholder({
-					uuid: advancedSpell.uuid,
-				});
-				const enrichedUuid = await foundry.applications.ux.TextEditor.implementation.enrichHTML(
-					`@UUID[${advancedSpell.uuid}]`,
-				);
-				const enrichedEl = foundry.utils.parseHTML(enrichedUuid);
-				enrichedEl.dataset.tooltip = tooltip;
-				const valueEl = document.createElement("div");
-				valueEl.classList.add("value");
-				valueEl.appendChild(enrichedEl);
-				advanceDetail.valueElement = valueEl.outerHTML;
-			} else {
-				advanceDetail.value = this.advances;
-			}
-			context.details.push(advanceDetail);
-
-			if (this.entanglement !== null) {
-				context.details.push({
-					label: game.i18n.localize("CURSEBORNE.Entanglement"),
-					value: this.entanglement,
-				});
-			}
+		// Embedded advances
+		if (this.advanceList.length) {
+			context.details.push({
+				label: game.i18n.localize("CURSEBORNE.Item.Spell.Advances"),
+				value: this.advanceList
+					.map((a) => (a.entanglement ? `${a.name} (${a.entanglement})` : a.name))
+					.join(", "),
+			});
 		}
 
 		return context;

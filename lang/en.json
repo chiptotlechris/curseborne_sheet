@@ -261,6 +261,10 @@
 				"AddAdvance": "Add Advance",
 				"AdvanceName": "Advance name",
 				"AdvanceOwned": "Owned",
+				"AdvanceCostValue": "Curse dice",
+				"AdvanceCostAdditional": "Cost is in addition to the spell's cost",
+				"AdvanceAttunements": "Attunements (comma-separated)",
+				"Additional": "Additional",
 
 				"FIELDS": {
 					"cost": {
@@ -320,7 +324,10 @@
 					"Lineage": "Lineage",
 					"Physical": "Physical",
 					"Psychic": "Psychic",
-					"Support": "Support"
+					"Support": "Support",
+					"Magical": "Magical",
+					"Ruin": "Ruin",
+					"Venator": "Venator"
 				},
 
 				"SORTING": {

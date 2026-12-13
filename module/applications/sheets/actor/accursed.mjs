@@ -6,6 +6,7 @@ import { CurseborneTooltipManager } from "@applications/tooltip.mjs";
 import { CurseborneItem } from "@documents/item.mjs";
 import { SessionSetting } from "@helpers/session-setting.mjs";
 import { localize, staticID, systemTemplate } from "@helpers/utils.mjs";
+import { costLabel } from "@models/item/spell.mjs";
 import { CurseborneActorSheet } from "./base.mjs";
 
 const Flip = (await import(foundry.utils.getRoute("/scripts/greensock/esm/Flip.js"))).Flip;
@@ -474,9 +475,23 @@ export class AccursedSheet extends CurseborneActorSheet {
 		 * Inner helper preparing a single spell.
 		 *
 		 * @param {SpellItem} spell - The spell to prepare
-		 * @param {string|null} advances - The identifier of the spell this is an advancement for, or null for base spells
 		 */
-		const prepareSpell = async (spell, advances = null) => {
+		/**
+		 * Format a set of attunements as a localized list.
+		 *
+		 * @param {Iterable<string>} attunements - The attunement identifiers
+		 * @returns {string} The formatted list
+		 */
+		const formatAttunements = (attunements) =>
+			game.i18n.getListFormatter({ type: "conjunction", style: "narrow" }).format(
+				[...attunements].map((a) => {
+					// Freeform attunements are shown as written
+					const config = curseborne.config.attunements[a];
+					return config ? game.i18n.localize(config.label) : a;
+				}),
+			);
+
+		const prepareSpell = async (spell) => {
 			// The group ID for the spell's practice
 			const { practice, group } = spell.system;
 
@@ -494,8 +509,6 @@ export class AccursedSheet extends CurseborneActorSheet {
 				name: spell.name,
 				img: spell.img,
 				system: spell.system,
-				advances: [],
-				isAdvance: advances !== null,
 				tooltip: CurseborneTooltipManager.implementation.createPlaceholder({ uuid: spell.uuid }),
 			};
 
@@ -508,17 +521,7 @@ export class AccursedSheet extends CurseborneActorSheet {
 			}
 
 			if (spell.system.attunements.size) {
-				spellContext.attunements = game.i18n
-					.getListFormatter({ type: "conjunction", style: "narrow" })
-					.format(
-						spell.system.attunements.map((a) => {
-							// TODO: Allow freeform attunements while developing
-							if (curseborne.config.attunements[a]) {
-								return game.i18n.localize(curseborne.config.attunements[a].label);
-							}
-							return a;
-						}),
-					);
+				spellContext.attunements = formatAttunements(spell.system.attunements);
 			}
 
 			// Advancements embedded in the spell itself
@@ -526,6 +529,10 @@ export class AccursedSheet extends CurseborneActorSheet {
 				spell.system.advanceList.map(async (advance, index) => ({
 					...advance,
 					index,
+					costValue: advance.cost.value,
+					costIcon: curseborne.config.spellCostTypes[advance.cost.type]?.icon,
+					costLong: advance.cost.value ? costLabel(advance.cost) : "",
+					attunementList: advance.attunements.size ? formatAttunements(advance.attunements) : "",
 					expanded: this.#expandedAdvances.has(`${spell.id}.${index}`),
 					enrichedDescription: await TextEditor.implementation.enrichHTML(advance.description, {
 						relativeTo: spell,
@@ -533,32 +540,15 @@ export class AccursedSheet extends CurseborneActorSheet {
 				})),
 			);
 
-			if (advances === null) targetArray.push(spellContext);
-			else targetArray.find((s) => s.system.identifier === advances)?.advances.push(spellContext);
+			targetArray.push(spellContext);
 		};
 
 		const spells = this.actor.itemTypes.spell;
-		for (const spell of spells) {
-			// Skip spell advancements unless their base spell is missing
-			if (
-				spell.system.advances &&
-				spells.some((s) => s.system.identifier === spell.system.advances)
-			)
-				continue;
-			await prepareSpell(spell);
+		for (const spell of spells) await prepareSpell(spell);
 
-			const advancements = spell.system.advancements;
-			for (const advancement of advancements) {
-				await prepareSpell(advancement, spell.system.identifier);
-			}
-		}
-
-		// Sort all spells by their sort, and then their advances by their sort
+		// Sort all spells by their sort
 		if (sorting === "flat") {
 			result.spells.sort((a, b) => a.item.sort - b.item.sort);
-			for (const spell of result.spells) {
-				spell.advances.sort((a, b) => a.item.sort - b.item.sort);
-			}
 		} else if (sorting === "grouped") {
 			// Sort spells by their sort value within each group
 			for (const practiceId of Object.keys(curseborne.config.practices)) {
@@ -572,9 +562,6 @@ export class AccursedSheet extends CurseborneActorSheet {
 					}
 
 					group.spells?.sort((a, b) => a.item.sort - b.item.sort);
-					for (const spell of group.spells ?? []) {
-						spell.advances.sort((a, b) => a.item.sort - b.item.sort);
-					}
 				}
 
 				if (Object.keys(practice.groups).length === 0) {

@@ -19,13 +19,6 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 		{{curse-formGroup systemFields.cost.fields.value formGroupOptions}}
 	</fieldset>
 
-	<fieldset class="advance">
-		<legend>{{localize "CURSEBORNE.Item.Spell.Advance"}}</legend>
-		{{curse-formGroup systemFields.advances formGroupOptions}}
-		{{curse-formGroup systemFields.entanglement formGroupOptions}}
-		{{curse-formGroup systemFields.cost.fields.additional formGroupOptions}}
-	</fieldset>
-
 	{{! Advancements embedded in this spell }}
 	<fieldset class="advance-list">
 		<legend class="flexrow">
@@ -60,12 +53,14 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 						step="1"
 						placeholder="{{localize 'CURSEBORNE.Entanglement'}}"
 						data-tooltip="CURSEBORNE.Entanglement"
+						{{disabled (not @root.editable)}}
 					>
 					<label class="checkbox" data-tooltip="CURSEBORNE.Item.Spell.AdvanceOwned">
 						<input
 							type="checkbox"
 							name="system.advanceList.{{index}}.owned"
 							{{checked owned}}
+							{{disabled (not @root.editable)}}
 						>
 					</label>
 					{{#if @root.editable}}
@@ -73,6 +68,41 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 							<i class="fa-solid fa-trash"></i>
 						</a>
 					{{/if}}
+				</div>
+				<div class="flexrow">
+					<select
+						name="system.advanceList.{{index}}.cost.type"
+						{{disabled (not @root.editable)}}
+					>
+						{{#each costTypes}}
+							<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+						{{/each}}
+					</select>
+					<input
+						type="number"
+						name="system.advanceList.{{index}}.cost.value"
+						value="{{cost.value}}"
+						min="0"
+						step="1"
+						data-tooltip="CURSEBORNE.Item.Spell.AdvanceCostValue"
+						{{disabled (not @root.editable)}}
+					>
+					<label class="checkbox" data-tooltip="CURSEBORNE.Item.Spell.AdvanceCostAdditional">
+						<input
+							type="checkbox"
+							name="system.advanceList.{{index}}.cost.additional"
+							{{checked cost.additional}}
+							{{disabled (not @root.editable)}}
+						>
+						{{localize "CURSEBORNE.Item.Spell.Additional"}}
+					</label>
+					<input
+						type="text"
+						name="system.advanceList.{{index}}.attunements"
+						value="{{attunementsText}}"
+						placeholder="{{localize 'CURSEBORNE.Item.Spell.AdvanceAttunements'}}"
+						{{disabled (not @root.editable)}}
+					>
 				</div>
 				<textarea
 					name="system.advanceList.{{index}}.description"

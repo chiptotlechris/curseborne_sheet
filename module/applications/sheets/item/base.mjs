@@ -108,6 +108,25 @@ export class CurseborneItemSheet extends CurseborneModifiersMixin.mixin(
 		return parts;
 	}
 
+	/** @inheritDoc */
+	_processFormData(event, form, formData) {
+		const data = super._processFormData(event, form, formData);
+
+		// Embedded spell advances edit their attunements as a comma-separated text input
+		const advanceList = data.system?.advanceList;
+		if (advanceList) {
+			for (const advance of Object.values(advanceList)) {
+				if (typeof advance?.attunements === "string") {
+					advance.attunements = advance.attunements
+						.split(/[,;]/)
+						.map((a) => a.trim())
+						.filter(Boolean);
+				}
+			}
+		}
+		return data;
+	}
+
 	/** @override */
 	_getHeaderControls() {
 		const controls = super._getHeaderControls();
@@ -201,7 +220,14 @@ export class CurseborneItemSheet extends CurseborneModifiersMixin.mixin(
 	static async _addAdvance(_event, _target) {
 		if (!this.isEditable) return;
 		const advanceList = foundry.utils.deepClone(this.item.toObject().system.advanceList ?? []);
-		advanceList.push({ name: "", entanglement: null, description: "", owned: false });
+		advanceList.push({
+			name: "",
+			entanglement: null,
+			cost: { type: "bleed", value: 0, additional: false },
+			attunements: [],
+			description: "",
+			owned: false,
+		});
 		return this.item.update({ "system.advanceList": advanceList });
 	}
 
