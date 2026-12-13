@@ -135,6 +135,49 @@ export class Spell extends CurseborneItemBase {
 	}
 
 	/**
+	 * Clicking a spell sends its card, including its text, to chat.
+	 *
+	 * @param {object} [_options] - Roll options, unused for spells
+	 * @returns {Promise<CurseborneChatMessage>} The created chat message
+	 */
+	async roll(_options = {}) {
+		return this.displayCard();
+	}
+
+	/**
+	 * Build the HTML for one embedded advance, used for its hover tooltip and when sending it to chat.
+	 *
+	 * @param {number} index - The index of the advance in {@linkcode advanceList}
+	 * @returns {Promise<string>} The advance card HTML
+	 */
+	async getAdvanceHTML(index) {
+		const advance = this.advanceList[index];
+		if (!advance) return "";
+		const esc = foundry.utils.escapeHTML;
+		const enriched = await foundry.applications.ux.TextEditor.implementation.enrichHTML(
+			advance.description,
+			{ relativeTo: this.parent },
+		);
+		const subtitle = [
+			this.parent.name,
+			advance.entanglement ? `${localize("CURSEBORNE.Entanglement")} ${advance.entanglement}` : "",
+			advance.cost.value ? costLabel(advance.cost) : "",
+		]
+			.filter(Boolean)
+			.map(esc)
+			.join(" — ");
+		return `<section class="curseborne curseborne-tooltip item-tooltip content flexcol">
+			<section class="tooltip-header flexrow">
+				<div class="name-stacked caps">
+					<h5 class="title flexrow">${esc(advance.name)}</h5>
+					<h6 class="subtitle flexrow">${subtitle}</h6>
+				</div>
+			</section>
+			<fieldset class="enriched-field description"><div class="enriched">${enriched}</div></fieldset>
+		</section>`;
+	}
+
+	/**
 	 * Get the complete cost label for this spell.
 	 *
 	 * @type {string}

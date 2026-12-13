@@ -265,6 +265,12 @@
 				"AdvanceCostAdditional": "Cost is in addition to the spell's cost",
 				"AdvanceAttunements": "Attunements (comma-separated)",
 				"Additional": "Additional",
+				"AdvanceCostEdit": "Cost (editable)",
+				"CannotCastTitle": "Cannot cast",
+				"CannotCast": "{name} can't be cast: it costs {cost} Curse Dice, but you only have {current}.",
+				"CannotCastOk": "OK",
+				"Bled": "{name}: bled {cost} Curse Dice.",
+				"Held": "{name}: {cost} Curse Dice held.",
 
 				"FIELDS": {
 					"cost": {

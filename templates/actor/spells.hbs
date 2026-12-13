@@ -21,7 +21,11 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 		</div>
 
 		{{! Cost }}
-		<div class="spell-cost" data-tooltip="{{costLong}}">
+		<div
+			class="spell-cost {{ifThen item.system.cost.value 'payable' ''}}"
+			data-tooltip="{{costLong}}"
+			data-action="spendCost"
+		>
 			{{#if item.system.cost.additional}}
 				<i class="fa-solid fa-plus"></i>
 			{{/if}}
@@ -50,7 +54,7 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 			<ul class="spell-advances unlist">
 				{{#each advanceList}}
 					<li
-						class="spell-advance {{ifThen owned 'owned' ''}} {{ifThen expanded 'expanded' ''}}"
+						class="spell-advance {{ifThen owned 'owned' ''}}"
 						data-advance-index="{{index}}"
 					>
 						<div class="advance-row flexrow">
@@ -62,24 +66,45 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 								data-action="toggleAdvance"
 								aria-label="{{name}}"
 							>
-							<a class="advance-name" data-action="toggleAdvanceDescription">
+							<a
+								class="advance-name"
+								data-action="sendAdvance"
+								data-tooltip="{{tooltip}}"
+								data-tooltip-class="curseborne curseborne-tooltip"
+							>
 								<span>{{name}}</span>
 								{{#if entanglement}}
 									<span class="advance-entanglement">({{localize "CURSEBORNE.Entanglement"}}
 										{{entanglement}})</span>
 								{{/if}}
 							</a>
-							{{#if costValue}}
-								<span class="advance-cost" data-tooltip="{{costLong}}">
-									{{#if cost.additional}}<i class="fa-solid fa-plus"></i>{{/if}}
-									<i class="{{costIcon}}"></i>&nbsp;{{costValue}}
-								</span>
-							{{/if}}
+
+							{{! Cost: click the icon to pay it, edit the number if the cost has been changed }}
+							<span class="advance-cost">
+								{{#if cost.additional}}<i class="fa-solid fa-plus"></i>{{/if}}
+								<a
+									class="cost-spend"
+									data-action="spendCost"
+									data-tooltip="{{ifThen costValue costLong ''}}"
+									aria-label="{{costLong}}"
+								>
+									<i class="{{costIcon}}"></i>
+								</a>
+								<input
+									type="number"
+									class="advance-cost-input"
+									value="{{costValue}}"
+									min="0"
+									step="1"
+									{{disabled (not @root.isEditable)}}
+									data-tooltip="CURSEBORNE.Item.Spell.AdvanceCostEdit"
+								>
+							</span>
+
 							{{#if attunementList}}
 								<span class="advance-attunements" data-tooltip="{{attunementList}}">{{attunementList}}</span>
 							{{/if}}
 						</div>
-						<div class="advance-description">{{{enrichedDescription}}}</div>
 					</li>
 				{{/each}}
 			</ul>

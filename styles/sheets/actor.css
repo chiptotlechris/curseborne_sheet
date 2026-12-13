@@ -571,6 +571,10 @@
 			flex: 5;
 		}
 
+		.spell-cost.payable {
+			cursor: pointer;
+		}
+
 		.spell-cost {
 			flex: 0 0 68px;
 			font-size: var(--font-size-16);
@@ -634,8 +638,22 @@
 
 				.advance-cost {
 					flex: 0 0 auto;
+					display: flex;
+					align-items: center;
+					gap: 3px;
 					font-size: var(--font-size-14);
 					white-space: nowrap;
+
+					.cost-spend {
+						cursor: pointer;
+					}
+
+					.advance-cost-input {
+						width: 2.6em;
+						height: 1.5em;
+						text-align: center;
+						padding: 0 2px;
+					}
 				}
 
 				.advance-attunements {
@@ -650,16 +668,6 @@
 				.advance-entanglement {
 					font-size: var(--font-size-12);
 					color: var(--color-text-subtle);
-				}
-
-				.advance-description {
-					display: none;
-					margin: 2px 0 4px 22px;
-					font-size: var(--font-size-13);
-				}
-
-				&.expanded .advance-description {
-					display: block;
 				}
 
 				&.owned .advance-name {

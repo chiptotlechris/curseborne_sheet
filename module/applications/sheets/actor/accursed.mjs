@@ -29,7 +29,8 @@ export class AccursedSheet extends CurseborneActorSheet {
 			setCover: this._onSetCover,
 			toggleEquipped: this._onToggleEquipped,
 			toggleAdvance: this._onToggleAdvance,
-			toggleAdvanceDescription: this._onToggleAdvanceDescription,
+			sendAdvance: this._onSendAdvance,
+			spendCost: this._onSpendCost,
 		},
 	};
 
@@ -533,10 +534,7 @@ export class AccursedSheet extends CurseborneActorSheet {
 					costIcon: curseborne.config.spellCostTypes[advance.cost.type]?.icon,
 					costLong: advance.cost.value ? costLabel(advance.cost) : "",
 					attunementList: advance.attunements.size ? formatAttunements(advance.attunements) : "",
-					expanded: this.#expandedAdvances.has(`${spell.id}.${index}`),
-					enrichedDescription: await TextEditor.implementation.enrichHTML(advance.description, {
-						relativeTo: spell,
-					}),
+					tooltip: await spell.system.getAdvanceHTML(index),
 				})),
 			);
 
@@ -997,14 +995,6 @@ export class AccursedSheet extends CurseborneActorSheet {
 	}
 
 	/**
-	 * Keys (`<spellId>.<advanceIndex>`) of embedded spell advancements whose description is expanded.
-	 * Only kept for the lifetime of this sheet, so that re-renders do not collapse them.
-	 *
-	 * @type {Set<string>}
-	 */
-	#expandedAdvances = new Set();
-
-	/**
 	 * Tick or untick an advancement embedded in a spell.
 	 *
 	 * @this {AccursedSheet}
@@ -1024,21 +1014,89 @@ export class AccursedSheet extends CurseborneActorSheet {
 	}
 
 	/**
-	 * Show or hide the description of an embedded spell advancement.
+	 * Send an embedded spell advance to chat.
 	 *
 	 * @this {AccursedSheet}
 	 * @param {Event} _event - The triggering event
 	 * @param {HTMLElement} target - The target element
 	 */
-	static _onToggleAdvanceDescription(_event, target) {
-		const row = target.closest("[data-advance-index]");
-		const spellId = target.closest("[data-item-id]")?.dataset.itemId;
-		if (!row || !spellId) return;
-		const key = `${spellId}.${row.dataset.advanceIndex}`;
-		const expanded = !this.#expandedAdvances.has(key);
-		if (expanded) this.#expandedAdvances.add(key);
-		else this.#expandedAdvances.delete(key);
-		row.classList.toggle("expanded", expanded);
+	static async _onSendAdvance(_event, target) {
+		const item = this.getDocument(target);
+		const index = Number(target.closest("[data-advance-index]")?.dataset.advanceIndex);
+		if (!item || Number.isNaN(index)) return;
+		const content = await item.system.getAdvanceHTML(index);
+		if (!content) return;
+		return foundry.documents.ChatMessage.implementation.create({
+			speaker: foundry.documents.ChatMessage.implementation.getSpeaker({ actor: this.actor }),
+			content,
+		});
+	}
+
+	/**
+	 * Pay the cost of a spell or of one of its advances: Bleed removes the curse dice from the actor,
+	 * Hold only checks that enough are available. If there are not enough, a dialog says the spell can't be cast.
+	 *
+	 * @this {AccursedSheet}
+	 * @param {Event} _event - The triggering event
+	 * @param {HTMLElement} target - The target element
+	 */
+	static async _onSpendCost(_event, target) {
+		if (!this.actor.isOwner) return;
+		const item = this.getDocument(target);
+		if (!item) return;
+		const index = target.closest("[data-advance-index]")?.dataset.advanceIndex;
+		const advance = index === undefined ? null : item.system.advanceList[Number(index)];
+		const { type, value } = advance ? advance.cost : item.system.cost;
+		const name = advance ? `${advance.name} (${item.name})` : item.name;
+		if (!(value > 0)) return;
+
+		const current = this.actor.system.curseDice.value;
+		if (current < value) {
+			return foundry.applications.api.DialogV2.prompt({
+				window: { title: localize("CURSEBORNE.Item.Spell.CannotCastTitle") },
+				content: `<p>${game.i18n.format("CURSEBORNE.Item.Spell.CannotCast", {
+					name: foundry.utils.escapeHTML(name),
+					cost: value,
+					current,
+				})}</p>`,
+				ok: { label: localize("CURSEBORNE.Item.Spell.CannotCastOk") },
+				rejectClose: false,
+			});
+		}
+
+		// Holding does not remove dice, the system only checks that enough are available
+		if (type === "bleed") await this.actor.update({ "system.curseDice.value": current - value });
+		ui.notifications.info(
+			game.i18n.format(`CURSEBORNE.Item.Spell.${type === "hold" ? "Held" : "Bled"}`, {
+				name,
+				cost: value,
+			}),
+		);
+	}
+
+	/**
+	 * Handle changes to the cost of an embedded spell advance, which owners may adjust.
+	 *
+	 * @param {Event} event - The change event
+	 */
+	async _onChangeAdvanceCost(event) {
+		const target = event.target;
+		if (!target.matches?.(".advance-cost-input")) return;
+		event.stopPropagation();
+		if (!this.actor.isOwner) return;
+		const item = this.getDocument(target);
+		const index = Number(target.closest("[data-advance-index]")?.dataset.advanceIndex);
+		if (!item || Number.isNaN(index)) return;
+		const advanceList = foundry.utils.deepClone(item.toObject().system.advanceList);
+		if (!advanceList[index]) return;
+		advanceList[index].cost.value = Math.max(0, Math.trunc(Number(target.value)) || 0);
+		return item.update({ "system.advanceList": advanceList });
+	}
+
+	/** @inheritDoc */
+	_attachFrameListeners() {
+		super._attachFrameListeners();
+		this.element.addEventListener("change", this._onChangeAdvanceCost.bind(this));
 	}
 
 	/**
