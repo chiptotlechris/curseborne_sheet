@@ -216,10 +216,11 @@ export class AccursedSheet extends CurseborneActorSheet {
 		healthContext.armor = {
 			enabled: armor.max > 0,
 			label: game.i18n.localize("CURSEBORNE.Actor.base.FIELDS.armor.value.label"),
+			// Reversed so that armor damage fills from left to right; indices are unchanged
 			boxes: Array.from({ length: Math.min(armor.max, 10) }, (_, i) => ({
 				index: i,
 				filled: i >= armor.value,
-			})),
+			})).reverse(),
 		};
 
 		// Injuries
