@@ -828,12 +828,6 @@
 			"Bane": "Bane",
 			"BaneHint": "e.g. running water, holy symbols, garlic",
 			"Rules": "Rules",
-			"Sync": "Update paths from compendium",
-			"SyncHint": "Copies the latest text, abilities and options from the Paths compendium onto this character's paths.",
-			"NoPack": "There is no Paths compendium yet. Import it first.",
-			"NothingToSync": "None of this character's paths were found in the Paths compendium.",
-			"Synced": "Paths updated from the compendium.",
-			"NoAbility": "This lineage has no ability data yet. Use the button below to update from the compendium.",
 			"PickShift": "Choose or drop this option",
 			"MandatoryHint": "In Damnation, the major path takes more options.",
 			"InDamnation": "You are at 0 curse dice: your Damnation applies. Some limits change and options become mandatory; see the texts below."

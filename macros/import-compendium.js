@@ -73,6 +73,7 @@ async function folderFor(path) {
 
 const OBSERVER = CONST.DOCUMENT_OWNERSHIP_LEVELS.OBSERVER;
 function systemData(entry) {
+	if (entry.system) return entry.system;
 	const base = { identifier: entry.identifier, description: entry.description ?? "" };
 	switch (entry.type) {
 		case "lineage":
