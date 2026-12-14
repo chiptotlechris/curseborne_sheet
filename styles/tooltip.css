@@ -145,3 +145,17 @@ document-embed .curseborne,
 		padding: 4px;
 	}
 }
+
+/* Cards sent to chat show their full text, instead of being cut off like hover tooltips */
+li.chat-message .curseborne-tooltip .enriched-field .enriched {
+	display: block;
+	max-height: none;
+	overflow: visible;
+	-webkit-line-clamp: unset;
+	text-overflow: clip;
+}
+
+li.chat-message .curseborne-tooltip {
+	max-height: none;
+	overflow: visible;
+}

@@ -41,14 +41,14 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 		</h1>
 		{{! Paths }}
 		<fieldset class="paths grid">
-			<legend class="flexrow">
+			<div class="paths-header flexrow">
 				<span>{{localize "CURSEBORNE.Paths"}}</span>
 				{{#if editable}}
 					<button type="button" class="unbutton add-item" data-action="addItem" data-item-type="path">
 						<i class="fa-solid fa-plus"></i>
 					</button>
 				{{/if}}
-			</legend>
+			</div>
 			<ul class="items-list unlist paths grid grid-3col">
 				{{#each paths}}
 					<li

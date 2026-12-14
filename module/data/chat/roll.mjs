@@ -155,8 +155,6 @@ export class CurseborneRollMessage extends foundry.abstract.TypeDataModel {
 							})
 						: "",
 				};
-			} else if (roll.data.alteredOutcome && roll.curseTerm?.results.length) {
-				altered = { kind: "checked" };
 			}
 		}
 

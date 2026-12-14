@@ -174,8 +174,16 @@
 					linear-gradient(180deg, rgb(0 0 0 / 0%), rgb(60 45 20 / 12%));
 				box-shadow: inset 0 0 14px rgb(60 45 20 / 25%);
 
-				legend {
-					color: var(--color-text);
+				.paths-header {
+					justify-content: center;
+					gap: 0.5rem;
+					align-items: center;
+					color: #000;
+					font-weight: bold;
+
+					.add-item {
+						color: #000;
+					}
 				}
 
 				h4,
