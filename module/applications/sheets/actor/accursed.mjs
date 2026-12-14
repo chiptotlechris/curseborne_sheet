@@ -1363,21 +1363,21 @@ export class AccursedSheet extends CurseborneActorSheet {
 		const options = lineage.system.shifts
 			.map((s) => `<option value="${s.id}">${esc(s.name)}</option>`)
 			.join("");
-		// Banes in groups, with the status effect each suggests
+		// Suggested banes, listed under the text box; clicking one fills it in
 		const groups = new Map();
 		for (const bane of ability.banes ?? []) {
 			if (!groups.has(bane.group)) groups.set(bane.group, []);
 			groups.get(bane.group).push(bane);
 		}
-		const baneOptions = [...groups]
+		const suggestions = [...groups]
 			.map(([group, list]) => {
 				const items = list
 					.map((b) => {
 						const text = b.status ? `${b.name} (${b.status})` : b.name;
-						return `<option value="${esc(text)}">${esc(text)}</option>`;
+						return `<li><a data-bane="${esc(text)}">${esc(text)}</a></li>`;
 					})
 					.join("");
-				return `<optgroup label="${esc(group)}">${items}</optgroup>`;
+				return `<div class="bane-group"><h4>${esc(group)}</h4><ul class="unlist">${items}</ul></div>`;
 			})
 			.join("");
 		const choice = await foundry.applications.api.DialogV2.prompt({
@@ -1385,12 +1385,22 @@ export class AccursedSheet extends CurseborneActorSheet {
 			content: `<div class="form-group"><label>${esc(ability.optionLabel || localize("CURSEBORNE.Curse.Option"))}</label>
 				<div class="form-fields"><select name="option" required>${options}</select></div></div>
 				<div class="form-group"><label>${localize("CURSEBORNE.Curse.Bane")}</label>
-				<div class="form-fields"><select name="bane" required><option value="">—</option>${baneOptions}</select></div></div>`,
+				<div class="form-fields"><input type="text" name="bane" required placeholder="${localize("CURSEBORNE.Curse.BaneHint")}"></div></div>
+				${suggestions ? `<div class="bane-suggestions">${suggestions}</div>` : ""}`,
+			render: (_event, dialog) => {
+				const input = dialog.element.querySelector("input[name=bane]");
+				dialog.element.querySelectorAll("a[data-bane]").forEach((a) =>
+					a.addEventListener("click", () => {
+						input.value = a.dataset.bane;
+						input.focus();
+					}),
+				);
+			},
 			ok: {
 				label: localize("CURSEBORNE.Curse.UseAbility"),
 				callback: (_event, button) => ({
 					option: button.form.elements.option.value,
-					bane: button.form.elements.bane.value,
+					bane: button.form.elements.bane.value.trim(),
 				}),
 			},
 			rejectClose: false,

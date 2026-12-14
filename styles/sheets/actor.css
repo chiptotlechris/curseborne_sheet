@@ -1383,3 +1383,23 @@
 		color: #e04040;
 	}
 }
+
+/* Suggested banes under the bane box in the Undead Strength dialog */
+.bane-suggestions {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+	gap: 0.4rem 0.8rem;
+	margin-top: 0.4rem;
+	max-height: 16rem;
+	overflow-y: auto;
+	font-size: var(--font-size-12);
+
+	h4 {
+		margin: 0 0 0.1rem;
+		border-bottom: 1px solid var(--color-light-5, #888);
+	}
+
+	a {
+		cursor: pointer;
+	}
+}
