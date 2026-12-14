@@ -123,7 +123,7 @@ export async function pickTag(kind) {
 		.join("");
 	const choice = await foundry.applications.api.DialogV2.prompt({
 		window: { title: localize("CURSEBORNE.Armor.AddTag") },
-		content: `<div class="form-group"><label>${localize("CURSEBORNE.Armor.Tag")}</label>
+		content: `<div class="form-group"><label>${localize(`CURSEBORNE.Tags.${kind}`)}</label>
 			<div class="form-fields"><select name="tag">${options}</select></div></div>
 			<div class="form-group"><label>${localize("CURSEBORNE.Armor.Note")}</label>
 			<div class="form-fields"><input type="text" name="note" placeholder="${localize("CURSEBORNE.Armor.NoteHint")}"></div></div>`,

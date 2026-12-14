@@ -10,6 +10,14 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 	data-group="primary"
 	data-tab="biography"
 >
+	{{! Entanglement }}
+	<fieldset class="entanglement-box">
+		<legend>{{localize "CURSEBORNE.Entanglement"}}</legend>
+		<div class="entanglement" data-tooltip="CURSEBORNE.Entanglement">
+			{{curse-formInput systemFields.entanglement formGroupOptions}}
+		</div>
+	</fieldset>
+
 	{{! Torments }}
 	{{#if hasTorments}}
 		<fieldset class="torments">

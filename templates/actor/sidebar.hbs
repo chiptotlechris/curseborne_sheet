@@ -32,39 +32,35 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 		<fieldset class="combat">
 			<legend>{{localize "CURSEBORNE.Combat"}}</legend>
 
-			{{! Integrity }}
-			<div class="integrity flexrow">
-				{{curse-formGroup
-					systemFields.integrity
-					formGroupOptions
-					editable=isEditable}}
-				<button type="button" data-action="rollIntegrity" data-tooltip="CURSEBORNE.RollIntegrity">
-					<i class="fa-solid fa-dice-d10"></i>
-				</button>
-			</div>
-
-			{{! Initiative }}
-			<div class="initiative flexrow">
-				<div class="form-group">
-					<label>{{localize "CURSEBORNE.Actor.base.FIELDS.initiative.label"}}</label>
-					<span class="form-fields value" data-tooltip aria-label="{{sidebar.initiative.tooltip}}">
-						{{sidebar.initiative.dice}}
-					</span>
+			{{! Integrity, Initiative and Defense: label, score, roller }}
+			<div class="combat-stats">
+				<div class="stat integrity">
+					<label>{{systemFields.integrity.label}}</label>
+					<div class="stat-value">
+						{{curse-formInput systemFields.integrity formGroupOptions editable=isEditable}}
+					</div>
+					<button type="button" data-action="rollIntegrity" data-tooltip="CURSEBORNE.RollIntegrity">
+						<i class="fa-solid fa-dice-d10"></i>
+					</button>
 				</div>
-				<button type="button" data-action="rollInitiative" data-tooltip="CURSEBORNE.RollInitiative">
-					<i class="fa-solid fa-dice-d10"></i>
-				</button>
-			</div>
-
-			{{! Defense }}
-			<div class="defense flexrow">
-				{{curse-formGroup
-					systemFields.defense
-					formGroupOptions
-					editable=isEditable}}
-				<button type="button" data-action="rollDefense" data-tooltip="CURSEBORNE.RollDefense">
-					<i class="fa-solid fa-dice-d10"></i>
-				</button>
+				<div class="stat initiative">
+					<label>{{localize "CURSEBORNE.Actor.base.FIELDS.initiative.label"}}</label>
+					<div class="stat-value" data-tooltip aria-label="{{sidebar.initiative.tooltip}}">
+						<span class="value">{{sidebar.initiative.dice}}</span>
+					</div>
+					<button type="button" data-action="rollInitiative" data-tooltip="CURSEBORNE.RollInitiative">
+						<i class="fa-solid fa-dice-d10"></i>
+					</button>
+				</div>
+				<div class="stat defense">
+					<label>{{systemFields.defense.label}}</label>
+					<div class="stat-value">
+						{{curse-formInput systemFields.defense formGroupOptions editable=isEditable}}
+					</div>
+					<button type="button" data-action="rollDefense" data-tooltip="CURSEBORNE.RollDefense">
+						<i class="fa-solid fa-dice-d10"></i>
+					</button>
+				</div>
 			</div>
 
 			{{! Injuries }}
@@ -116,12 +112,6 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 
 					{{#if armor.tags.length}}
 						<div class="armor-tags flexcol">
-							<div class="armor-tags-header flexrow">
-								<span class="track-label">{{localize "CURSEBORNE.Armor.Tags"}}</span>
-								<span class="tag-count {{armor.tagState}}" data-tooltip="CURSEBORNE.Tags.Limit">
-									{{armor.tagCount}}/2
-								</span>
-							</div>
 							<ul class="armor-tag-list unlist">
 								{{#each armor.tags}}
 									<li class="armor-tag flexrow" data-item-id="{{itemId}}" data-tag-index="{{index}}">
@@ -133,7 +123,39 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 					{{/if}}
 				</div>
 			{{/if}}
+
+
 		</fieldset>
+
+		{{! Active status effects, shown only while there are any; toggle one off to remove it from here }}
+		{{#if activeStatusEffects.length}}
+			<fieldset class="active-statuses">
+				<legend>{{localize "CURSEBORNE.StatusEffect.Active"}}</legend>
+				<ul class="active-status-list items-list unlist flexcol">
+					{{#each activeStatusEffects}}
+						<li
+							class="status-effect flexrow active"
+							data-action="sendStatusEffect"
+							data-status-effect-id="{{id}}"
+						>
+							<img class="icon" src="{{img}}" alt="{{name}}" height="24" width="24" />
+							<span class="title">{{name}}</span>
+							<span class="item-controls flexshrink align-right" data-tooltip-text="{{reason}}">
+								<button
+									type="button"
+									class="item-control unbutton"
+									data-action="toggleStatusEffect"
+									aria-label="{{localize 'CURSEBORNE.StatusEffect.Remove'}}"
+									{{#if locked}}disabled{{else if (not @root.isEditable)}}disabled{{/if}}
+								>
+									<i class="fa-solid fa-toggle-on"></i>
+								</button>
+							</span>
+						</li>
+					{{/each}}
+				</ul>
+			</fieldset>
+		{{/if}}
 
 		{{! Equipped weapons and tools; toggle one off to put it away }}
 		{{#if equipment.equipped.length}}
@@ -172,36 +194,6 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 									{{/each}}
 								</ul>
 							{{/if}}
-						</li>
-					{{/each}}
-				</ul>
-			</fieldset>
-		{{/if}}
-
-		{{! Active status effects, shown only while there are any; toggle one off to remove it from here }}
-		{{#if activeStatusEffects.length}}
-			<fieldset class="active-statuses">
-				<legend>{{localize "CURSEBORNE.StatusEffect.Active"}}</legend>
-				<ul class="active-status-list items-list unlist flexcol">
-					{{#each activeStatusEffects}}
-						<li
-							class="status-effect flexrow active"
-							data-action="sendStatusEffect"
-							data-status-effect-id="{{id}}"
-						>
-							<img class="icon" src="{{img}}" alt="{{name}}" height="24" width="24" />
-							<span class="title">{{name}}</span>
-							<span class="item-controls flexshrink align-right" data-tooltip-text="{{reason}}">
-								<button
-									type="button"
-									class="item-control unbutton"
-									data-action="toggleStatusEffect"
-									aria-label="{{localize 'CURSEBORNE.StatusEffect.Remove'}}"
-									{{#if locked}}disabled{{else if (not @root.isEditable)}}disabled{{/if}}
-								>
-									<i class="fa-solid fa-toggle-on"></i>
-								</button>
-							</span>
 						</li>
 					{{/each}}
 				</ul>

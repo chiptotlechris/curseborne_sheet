@@ -805,7 +805,7 @@
 			"Rating": "Armor",
 			"Tags": "Armor Tags",
 			"Tag": "Armor Tag",
-			"AddTag": "Add armor tag",
+			"AddTag": "Add tag",
 			"RemoveTag": "Remove tag",
 			"Note": "Note",
 			"NoteHint": "e.g. the element for Elemental Resistance",

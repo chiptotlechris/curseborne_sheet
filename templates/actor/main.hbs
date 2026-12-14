@@ -35,46 +35,6 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 				{{/each}}
 			</ul>
 		</fieldset>
-
-		{{! Edges}}
-		<fieldset class="edges standard-form">
-			<legend class="flexrow">
-				<span>{{localize "CURSEBORNE.Edges"}}</span>
-				{{#if editable}}
-					<button
-						type="button"
-						class="unbutton add-item"
-						data-action="createDoc"
-						data-tooltip
-						data-type="edge"
-						aria-label="{{localize 'DOCUMENT.Create' type=(localize 'TYPES.Item.edge')}}"
-					>
-						<i class="fa-solid fa-fw fa-plus"></i>
-					</button>
-				{{/if}}
-			</legend>
-			<ul class="edges items-list unlist">
-				{{#each edges}}
-					<li class="item edge flexrow" data-item-id="{{id}}">
-						<h4 class="item-name" data-tooltip="{{tooltip}}">{{name}}</h4>
-						{{
-							curse-formInput
-							dotField
-							formGroupOptions
-							value=system.dots
-							dataset=dataset
-							classes="align-right"
-							disabled=disabled
-						}}
-						{{#if @root.editable}}
-							<a class="item-control" data-action="contextMenu">
-								<i class="fa-solid fa-fw fa-ellipsis-v"></i>
-							</a>
-						{{/if}}
-					</li>
-				{{/each}}
-			</ul>
-		</fieldset>
 	</div>
 
 	<fieldset class="attributes grid grid-3col">
@@ -100,5 +60,45 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 				</ul>
 			</div>
 		{{/each}}
+	</fieldset>
+
+	{{! Edges}}
+	<fieldset class="edges standard-form">
+		<legend class="flexrow">
+			<span>{{localize "CURSEBORNE.Edges"}}</span>
+			{{#if editable}}
+				<button
+					type="button"
+					class="unbutton add-item"
+					data-action="createDoc"
+					data-tooltip
+					data-type="edge"
+					aria-label="{{localize 'DOCUMENT.Create' type=(localize 'TYPES.Item.edge')}}"
+				>
+					<i class="fa-solid fa-fw fa-plus"></i>
+				</button>
+			{{/if}}
+		</legend>
+		<ul class="edges items-list unlist">
+			{{#each edges}}
+				<li class="item edge flexrow" data-item-id="{{id}}">
+					<h4 class="item-name" data-tooltip="{{tooltip}}">{{name}}</h4>
+					{{
+						curse-formInput
+						dotField
+						formGroupOptions
+						value=system.dots
+						dataset=dataset
+						classes="align-right"
+						disabled=disabled
+					}}
+					{{#if @root.editable}}
+						<a class="item-control" data-action="contextMenu">
+							<i class="fa-solid fa-fw fa-ellipsis-v"></i>
+						</a>
+					{{/if}}
+				</li>
+			{{/each}}
+		</ul>
 	</fieldset>
 </section>

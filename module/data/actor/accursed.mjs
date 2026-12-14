@@ -311,6 +311,8 @@ export class Accursed extends CurseborneActorBase {
 	async rollDefense(options = {}) {
 		options = this._prepareCommonRollOptions(options);
 		options.data.difficulty ??= 0;
+		// Each new defense roll starts from the base score of 1
+		if (this.defense !== 1) await this.actor.update({ "system.defense": 1 });
 		return this._createRoll(ROLL_TYPE.DEFENSE, options);
 	}
 
@@ -329,6 +331,8 @@ export class Accursed extends CurseborneActorBase {
 			type: "attribute",
 			value: `@attributes.${this.attributes.resolve.value >= this.attributes.composure.value ? "resolve" : "composure"}.value`,
 		};
+		// Each new integrity roll starts from the base score of 1
+		if (this.integrity !== 1) await this.actor.update({ "system.integrity": 1 });
 		return this._createRoll(ROLL_TYPE.INTEGRITY, options);
 	}
 
