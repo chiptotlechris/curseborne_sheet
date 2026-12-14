@@ -61,7 +61,7 @@ export class CurseborneRollContext extends foundry.abstract.DataModel {
 
 			complications: new CollectionField(new fields.EmbeddedDataField(Complication)),
 			difficulties: new CollectionField(new fields.EmbeddedDataField(DifficultyChange)),
-			alteredOutcome: new fields.BooleanField({ initial: false }),
+			alteredOutcome: new fields.BooleanField({ initial: true }),
 			tricks: new CollectionField(
 				new fields.SchemaField({
 					id: new fields.StringField({ initial: randomID }),
