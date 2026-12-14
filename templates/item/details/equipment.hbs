@@ -13,7 +13,21 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 			<legend>
 				<span>{{localize "CURSEBORNE.Item.Equipment.FIELDS.type.Armor"}}</span>
 			</legend>
-			{{curse-formGroup systemFields.armor formGroupOptions}}
+			<div class="form-group">
+				<label>{{localize "CURSEBORNE.Item.Equipment.ArmorBoxes"}}</label>
+				<div class="form-fields armor-boxes">
+					{{#each armorChoices}}
+						<button
+							type="button"
+							class="rating-button {{ifThen active 'active' ''}}"
+							data-action="setItemArmor"
+							data-value="{{value}}"
+						>
+							{{value}}
+						</button>
+					{{/each}}
+				</div>
+			</div>
 		</fieldset>
 	{{/if}}
 
@@ -34,7 +48,7 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 
 	{{! Tags; click one to send it to chat, or drop one from the tag journal onto this sheet }}
 	<fieldset class="item-tags">
-		<legend>{{localize "CURSEBORNE.Armor.Tags"}}</legend>
+		<legend>{{localize "CURSEBORNE.Tags.Title"}}</legend>
 		<div class="armor-tags-header flexrow">
 			{{#if tagLimited}}
 				<span class="tag-count {{tagState}}" data-tooltip="CURSEBORNE.Tags.Limit">

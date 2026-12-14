@@ -208,3 +208,18 @@
 		}
 	}
 }
+
+.curseborne.item .armor-boxes {
+	gap: 4px;
+
+	.rating-button {
+		width: 32px;
+		height: 28px;
+		padding: 0;
+
+		&.active {
+			background: var(--color-secondary, rgba(255, 255, 255, 0.2));
+			font-weight: bold;
+		}
+	}
+}

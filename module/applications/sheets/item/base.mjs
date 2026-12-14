@@ -45,6 +45,7 @@ export class CurseborneItemSheet extends CurseborneModifiersMixin.mixin(
 			showArtwork: this._showArtwork,
 			addAdvance: this._addAdvance,
 			removeAdvance: this._removeAdvance,
+			setItemArmor: this._setItemArmor,
 			addItemTag: this._addItemTag,
 			removeItemTag: this._removeItemTag,
 			sendItemTag: this._sendItemTag,
@@ -76,6 +77,7 @@ export class CurseborneItemSheet extends CurseborneModifiersMixin.mixin(
 
 	static TABS = {
 		primary: {
+			initial: "details",
 			tabs: [
 				{ id: "description", icon: "fa-solid fa-book " },
 				{ id: "details", icon: "fa-solid fa-list" },
@@ -92,6 +94,11 @@ export class CurseborneItemSheet extends CurseborneModifiersMixin.mixin(
 		super._configureRenderOptions(options);
 		// Only show subset of tabs for limited permissions
 		if (this.document.limited) options.parts = ["header", "tabs", "description"];
+
+		// Open on the details tab, unless this item has none to show
+		if (!options.parts.includes("details") && this.tabGroups.primary === "details") {
+			this.tabGroups.primary = "description";
+		}
 
 		if (!["enhancements", "complications"].some((p) => this.document.system.schema.fields[p])) {
 			options.parts = options.parts.filter((p) => p !== "modifiers");
@@ -352,6 +359,18 @@ export class CurseborneItemSheet extends CurseborneModifiersMixin.mixin(
 			return addTag(this.item, { id: tag.id, note: "" });
 		}
 		return super._onDrop(event);
+	}
+
+	/**
+	 * Set the number of armor boxes this item gives.
+	 *
+	 * @this {CurseborneItemSheet}
+	 * @param {Event} _event - The triggering event
+	 * @param {HTMLElement} target - The button holding the value in `data-value`
+	 */
+	static async _setItemArmor(_event, target) {
+		if (!this.item.isOwner) return;
+		return this.item.update({ "system.armor": Math.clamp(Number(target.dataset.value) || 0, 0, 3) });
 	}
 
 	/**

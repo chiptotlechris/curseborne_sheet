@@ -180,6 +180,7 @@ export class Equipment extends LimitedActorTypesItem(CurseborneItemBase) {
 		context.skillChoices = Object.fromEntries(
 			Object.entries(EQUIPMENT_SKILLS).map(([id, label]) => [id, actorSkills[id]?.parent?.name ?? label]),
 		);
+		context.armorChoices = [0, 1, 2, 3].map((value) => ({ value, active: value === (this.armor || 0) }));
 		context.itemTags = this.tagContext;
 		context.tagState = this.tagState;
 		context.tagLimited = this.type !== "tool";

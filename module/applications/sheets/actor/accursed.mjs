@@ -234,21 +234,18 @@ export class AccursedSheet extends CurseborneActorSheet {
 
 		// Armor
 		const armor = this.actor.system.armor;
-		const tags = this.actor.system.armorTags.map((tag, index) => {
-			const name = getRulesPage("armorTags", tag.id)?.name ?? tag.id;
-			return { index, id: tag.id, label: tag.note ? `${name} (${tag.note})` : name };
-		});
+		// Tags come from the equipped armor; each chip belongs to the item it is on
+		const tags = this.actor.itemTypes.equipment
+			.filter((item) => item.system.type === "armor" && item.system.equipped)
+			.flatMap((item) =>
+				item.system.tagContext.map((tag) => ({ ...tag, itemId: item.id })),
+			);
 		healthContext.armor = {
-			// Rating buttons from 0 to 3, the chosen one being highlighted
-			ratings: [0, 1, 2, 3].map((value) => ({
-				value,
-				active: value === this.actor.system.armorRating,
-			})),
 			tags,
 			tagCount: tags.length,
 			// Two tags are normal, up to four are allowed for rare and special armor
 			tagState: tags.length > 4 ? "over" : tags.length > 2 ? "warn" : "",
-			enabled: armor.max > 0,
+			enabled: armor.max > 0 || tags.length > 0,
 			label: game.i18n.localize("CURSEBORNE.Actor.base.FIELDS.armor.value.label"),
 			// Reversed so that armor damage fills from left to right; indices are unchanged
 			boxes: Array.from({ length: Math.min(armor.max, 10) }, (_, i) => ({
@@ -1037,7 +1034,11 @@ export class AccursedSheet extends CurseborneActorSheet {
 		const item = this.getDocument(target);
 		if (!item) return;
 
-		return item.update({ "system.equipped": !item.system.equipped });
+		await item.update({ "system.equipped": !item.system.equipped });
+		// Putting armor on gives fresh, undamaged armor
+		if (item.system.type === "armor" && item.system.equipped) {
+			await this.actor.update({ "system.armor.value": this.actor.system.armor.max });
+		}
 	}
 
 	/**
@@ -1157,13 +1158,6 @@ export class AccursedSheet extends CurseborneActorSheet {
 		const tag = await tagFromDrop(data);
 		if (!tag) return super._onDrop(event);
 		if (!this.actor.isOwner) return;
-
-		// Armor tags go onto the actor's armor
-		if (tag.kind === "armorTags" && event.target.closest(".armor-section")) {
-			const armorTags = foundry.utils.deepClone(this.actor.toObject().system.armorTags);
-			armorTags.push({ id: tag.id, note: "" });
-			return this.actor.update({ "system.armorTags": armorTags });
-		}
 
 		const itemId = event.target.closest("[data-item-id]")?.dataset.itemId;
 		const item = itemId ? this.actor.items.get(itemId) : null;

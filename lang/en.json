@@ -154,6 +154,7 @@
 
 			"Equipment": {
 				"Create": "Add equipment",
+				"ArmorBoxes": "Armor boxes",
 				"ArmorEnhancementHeader": "Armor/Enhancement Bonus",
 				"FIELDS": {
 					"type": {
@@ -792,6 +793,7 @@
 
 		"StatusEffects": "Status Effects",
 		"Tags": {
+			"Title": "Tags",
 			"armorTags": "Armor Tag",
 			"weaponTags": "Weapon Tag",
 			"toolTags": "Tool Tag",
