@@ -48,7 +48,9 @@ export class AccursedSheet extends CurseborneActorSheet {
 			sendArmorTag: this._onSendArmorTag,
 			sendItemTag: this._onSendItemTag,
 			sendItemText: this._onSendItemText,
-			toggleWildForm: this._onToggleWildForm,
+			toggleAbility: this._onToggleAbility,
+			addInstance: this._onAddInstance,
+			removeInstance: this._onRemoveInstance,
 			toggleShift: this._onToggleShift,
 			sendShift: this._onSendShift,
 			sendCurseText: this._onSendCurseText,
@@ -1161,7 +1163,8 @@ export class AccursedSheet extends CurseborneActorSheet {
 	}
 
 	/**
-	 * Prepare what the Curse tab shows: the major path's inheritance, the damnation, and Wild Form shifts.
+	 * Prepare what the Curse tab shows: the lineage ability, the major path's inheritance and curse,
+	 * and the damnation.
 	 *
 	 * @param {object} _context - The sheet's context
 	 * @returns {Promise<object>} The curse context
@@ -1178,40 +1181,172 @@ export class AccursedSheet extends CurseborneActorSheet {
 			return enrichHTML(html, { relativeTo: item, secrets: item.isOwner });
 		};
 
-		// Shifts from each path that has them
-		const chosen = this.actor.system.shifts;
-		const groups = [];
-		for (const [source, path] of [
-			["lineage", lineage],
-			["family", family],
-		]) {
-			if (!path?.system.shifts?.length) continue;
-			const count = path.system.shifts.filter((s) => chosen.has(`${source}:${s.id}`)).length;
-			groups.push({
-				source,
-				name: path.name,
-				// Two shifts are chosen from each list, and Wild Form's cost is paid when changing them
-				count,
-				state: count > 2 ? "over" : count === 2 ? "full" : "",
-				shifts: path.system.shifts.map((s) => ({
-					key: `${source}:${s.id}`,
-					name: s.name,
-					chosen: chosen.has(`${source}:${s.id}`),
-					itemId: path.id,
-					shiftId: s.id,
-				})),
-			});
+		const inDamnation = this.actor.system.curseDice.value <= 0;
+		const ability = lineage?.system.ability;
+		let panel = null;
+		if (ability?.name) {
+			const stack = ability.mode === "stack";
+			const picks = this.actor.system.abilityPicks;
+
+			// One list of options per path that has some; in Damnation the major path takes more
+			const groups = [];
+			if (!stack) {
+				for (const [source, path] of [
+					["lineage", lineage],
+					["family", family],
+				]) {
+					if (!path?.system.shifts?.length) continue;
+					let required = ability.picks[source] ?? 0;
+					if (inDamnation && major?.id === path.id && path.system.damnationPicks) {
+						required = path.system.damnationPicks;
+					}
+					const count = path.system.shifts.filter((s) => picks.has(`${source}:${s.id}`)).length;
+					groups.push({
+						source,
+						name: path.name,
+						count,
+						required,
+						state: count > required ? "over" : count === required && required > 0 ? "full" : "",
+						mandatory: inDamnation && required > (ability.picks[source] ?? 0),
+						shifts: path.system.shifts.map((s) => ({
+							key: `${source}:${s.id}`,
+							name: s.name,
+							chosen: picks.has(`${source}:${s.id}`),
+							itemId: path.id,
+							shiftId: s.id,
+						})),
+					});
+				}
+			}
+
+			const instances = this.actor.system.abilityInstances.map((instance, index) => ({
+				index,
+				bane: instance.bane,
+				option: lineage.system.shifts.find((s) => s.id === instance.option)?.name ?? instance.option,
+			}));
+
+			panel = {
+				id: lineage.id,
+				name: ability.name,
+				mode: ability.mode,
+				stack,
+				toggleable: ability.mode === "toggle",
+				cost: ability.cost,
+				optionLabel: ability.optionLabel,
+				active: this.actor.system.abilityActive,
+				description: await enrichHTML(ability.description, { relativeTo: lineage }),
+				groups,
+				instances,
+			};
 		}
 
 		return {
 			lineage: lineage ? { id: lineage.id, name: lineage.name } : null,
 			family: family ? { id: family.id, name: family.name } : null,
 			major: major ? { id: major.id, name: major.name, type: major.type } : null,
+			inDamnation,
+			panel,
 			inheritance: major ? await enrich(major, "inheritance") : "",
 			damnation: await enrich(lineage, "damnation"),
 			majorDamnation: major ? await enrich(major, "majorDamnation") : "",
-			shifts: { groups, enabled: groups.length > 0, wildForm: this.actor.system.wildForm },
 		};
+	}
+
+	/**
+	 * Bleed curse dice for a lineage ability. This works at 0 curse dice too, it just takes nothing more.
+	 *
+	 * @param {number} cost - The number of dice
+	 * @returns {Promise<void>}
+	 */
+	async #bleedForAbility(cost) {
+		const current = this.actor.system.curseDice.value;
+		if (!(cost > 0) || current <= 0) return;
+		const taken = Math.min(cost, current);
+		await this.actor.update(
+			{ "system.curseDice.value": current - taken },
+			{ curseborneBleed: { amount: taken } },
+		);
+	}
+
+	/**
+	 * Switch the lineage ability on or off. Switching it on bleeds its cost in curse dice.
+	 *
+	 * @this {AccursedSheet}
+	 */
+	static async _onToggleAbility() {
+		if (!this.actor.isOwner) return;
+		const ability = this.actor.itemTypes.lineage[0]?.system.ability;
+		if (!ability?.name) return;
+		const turningOn = !this.actor.system.abilityActive;
+		if (turningOn) await this.#bleedForAbility(ability.cost);
+		return this.actor.update({ "system.abilityActive": turningOn });
+	}
+
+	/**
+	 * Choose or drop an option of the lineage ability.
+	 *
+	 * @this {AccursedSheet}
+	 * @param {Event} _event - The triggering event
+	 * @param {HTMLElement} target - The element carrying the option's key in `data-key`
+	 */
+	static async _onToggleShift(_event, target) {
+		if (!this.actor.isOwner) return;
+		const key = target.dataset.key;
+		const picks = new Set(this.actor.system.abilityPicks);
+		if (picks.has(key)) picks.delete(key);
+		else picks.add(key);
+		return this.actor.update({ "system.abilityPicks": [...picks] });
+	}
+
+	/**
+	 * Use a stacking ability once more: pick a benefit and name a bane, which costs curse dice.
+	 *
+	 * @this {AccursedSheet}
+	 */
+	static async _onAddInstance() {
+		if (!this.actor.isOwner) return;
+		const lineage = this.actor.itemTypes.lineage[0];
+		const ability = lineage?.system.ability;
+		if (!ability?.name) return;
+		const options = lineage.system.shifts
+			.map((s) => `<option value="${s.id}">${foundry.utils.escapeHTML(s.name)}</option>`)
+			.join("");
+		const choice = await foundry.applications.api.DialogV2.prompt({
+			window: { title: ability.name },
+			content: `<div class="form-group"><label>${foundry.utils.escapeHTML(ability.optionLabel || localize("CURSEBORNE.Curse.Option"))}</label>
+				<div class="form-fields"><select name="option">${options}</select></div></div>
+				<div class="form-group"><label>${localize("CURSEBORNE.Curse.Bane")}</label>
+				<div class="form-fields"><input type="text" name="bane" placeholder="${localize("CURSEBORNE.Curse.BaneHint")}"></div></div>`,
+			ok: {
+				label: localize("CURSEBORNE.Curse.UseAbility"),
+				callback: (_event, button) => ({
+					option: button.form.elements.option.value,
+					bane: button.form.elements.bane.value.trim(),
+				}),
+			},
+			rejectClose: false,
+		});
+		if (!choice) return;
+		await this.#bleedForAbility(ability.cost);
+		const instances = foundry.utils.deepClone(this.actor.toObject().system.abilityInstances);
+		instances.push(choice);
+		return this.actor.update({ "system.abilityInstances": instances });
+	}
+
+	/**
+	 * Remove one use of a stacking ability, for example when the scene ends.
+	 *
+	 * @this {AccursedSheet}
+	 * @param {Event} _event - The triggering event
+	 * @param {HTMLElement} target - An element inside the use's row, with `data-index`
+	 */
+	static async _onRemoveInstance(_event, target) {
+		if (!this.actor.isOwner) return;
+		const index = Number(target.closest("[data-index]")?.dataset.index);
+		const instances = foundry.utils.deepClone(this.actor.toObject().system.abilityInstances);
+		if (Number.isNaN(index) || !instances[index]) return;
+		instances.splice(index, 1);
+		return this.actor.update({ "system.abilityInstances": instances });
 	}
 
 	/**
@@ -1240,32 +1375,6 @@ export class AccursedSheet extends CurseborneActorSheet {
 	}
 
 	/**
-	 * Switch Wild Form on or off.
-	 *
-	 * @this {AccursedSheet}
-	 */
-	static async _onToggleWildForm() {
-		if (!this.actor.isOwner) return;
-		return this.actor.update({ "system.wildForm": !this.actor.system.wildForm });
-	}
-
-	/**
-	 * Choose or drop a Wild Form shift.
-	 *
-	 * @this {AccursedSheet}
-	 * @param {Event} _event - The triggering event
-	 * @param {HTMLElement} target - The element carrying the shift's key in `data-key`
-	 */
-	static async _onToggleShift(_event, target) {
-		if (!this.actor.isOwner) return;
-		const key = target.dataset.key;
-		const shifts = new Set(this.actor.system.shifts);
-		if (shifts.has(key)) shifts.delete(key);
-		else shifts.add(key);
-		return this.actor.update({ "system.shifts": [...shifts] });
-	}
-
-	/**
 	 * Send a Wild Form shift's text to chat.
 	 *
 	 * @this {AccursedSheet}
@@ -1281,7 +1390,7 @@ export class AccursedSheet extends CurseborneActorSheet {
 			speaker: ChatMessage.implementation.getSpeaker({ actor: this.actor }),
 			content: await buildTextCard({
 				title: shift.name,
-				subtitle: `${path.name} — ${localize("CURSEBORNE.Curse.Shift")}`,
+				subtitle: path.name,
 				img: path.img,
 				content: await foundry.applications.ux.TextEditor.implementation.enrichHTML(shift.text, {
 					relativeTo: path,
@@ -1300,18 +1409,22 @@ export class AccursedSheet extends CurseborneActorSheet {
 	static async _onSendCurseText(_event, target) {
 		const path = this.actor.items.get(target.dataset.itemId);
 		const field = target.dataset.field;
-		if (!path || !["inheritance", "damnation", "majorDamnation"].includes(field)) return;
+		if (!path || !["inheritance", "damnation", "majorDamnation", "ability"].includes(field)) return;
+		const html = field === "ability" ? path.system.ability.description : path.system[field];
+		const label =
+			field === "ability"
+				? path.system.ability.name
+				: localize(`CURSEBORNE.Item.Path.FIELDS.${field}.label`);
 		const { ChatMessage } = foundry.documents;
 		return ChatMessage.implementation.create({
 			speaker: ChatMessage.implementation.getSpeaker({ actor: this.actor }),
 			content: await buildTextCard({
 				title: path.name,
-				subtitle: localize(`CURSEBORNE.Item.Path.FIELDS.${field}.label`),
+				subtitle: label,
 				img: path.img,
-				content: await foundry.applications.ux.TextEditor.implementation.enrichHTML(
-					path.system[field],
-					{ relativeTo: path },
-				),
+				content: await foundry.applications.ux.TextEditor.implementation.enrichHTML(html, {
+					relativeTo: path,
+				}),
 			}),
 		});
 	}

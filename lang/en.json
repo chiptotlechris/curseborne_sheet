@@ -821,11 +821,16 @@
 			"NoMajor": "Choose a major path to see its inheritance here.",
 			"NoText": "No text has been added for this yet.",
 			"Send": "Send to chat",
-			"WildForm": "Wild Form",
-			"WildFormHint": "Switch Wild Form on or off. Entering it costs 1 curse die.",
-			"ShiftHint": "Choose 2 Lineage shifts and 2 Family shifts. Swapping a shift costs 1 curse die. Click a name to send it to chat.",
-			"PickShift": "Choose or drop this shift",
-			"Shift": "Wild Form Shift"
+			"AbilityHint": "Switch on, bleeding its cost in curse dice. This works at 0 curse dice too.",
+			"UseAbility": "Use it again (bleeds curse dice)",
+			"RemoveUse": "End this use",
+			"Option": "Option",
+			"Bane": "Bane",
+			"BaneHint": "e.g. running water, holy symbols, garlic",
+			"Rules": "Rules",
+			"PickShift": "Choose or drop this option",
+			"MandatoryHint": "In Damnation, the major path takes more options.",
+			"InDamnation": "You are at 0 curse dice: your Damnation applies. Some limits change and options become mandatory; see the texts below."
 		},
 		"Equipped": {
 			"Title": "Equipped",

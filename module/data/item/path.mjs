@@ -66,8 +66,19 @@ export class Path extends LimitedActorTypesItem(CurseborneItemBase) {
 				id: new fields.StringField({ required: true, blank: false }),
 				name: new fields.StringField({ required: true, blank: false }),
 				text: new fields.HTMLField({ required: true, blank: true }),
+				// What choosing the option does to rolls and armor; `target` is an attribute arena,
+				// "influence", "defense", "intimidation" or empty for everything
+				effect: new fields.SchemaField({
+					target: new fields.StringField({ required: true, blank: true, initial: "" }),
+					enhancement: new fields.NumberField({ required: true, integer: true, initial: 0 }),
+					hits: new fields.NumberField({ required: true, integer: true, initial: 0 }),
+					armor: new fields.NumberField({ required: true, integer: true, initial: 0 }),
+				}),
 			}),
 		);
+
+		// How many options are taken from this path's list while in Damnation, when it is the major path
+		schema.damnationPicks = new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 });
 
 		schema.enhancements = new CollectionField(new fields.EmbeddedDataField(Enhancement));
 		schema.complications = new CollectionField(new fields.EmbeddedDataField(Complication));

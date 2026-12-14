@@ -67,9 +67,16 @@ export class Accursed extends CurseborneActorBase {
 			}),
 		);
 
-		// Primal wild form: whether it is active, and which shifts are chosen ("lineage:id" or "family:id")
-		schema.wildForm = new fields.BooleanField({ required: true, initial: false });
-		schema.shifts = new fields.SetField(new fields.StringField({ required: true, blank: false }));
+		// The lineage ability: whether it is on, the options chosen ("lineage:id" or "family:id"),
+		// and, for abilities that stack, each use with its benefit and bane
+		schema.abilityActive = new fields.BooleanField({ required: true, initial: false });
+		schema.abilityPicks = new fields.SetField(new fields.StringField({ required: true, blank: false }));
+		schema.abilityInstances = new fields.ArrayField(
+			new fields.SchemaField({
+				option: new fields.StringField({ required: true, blank: true, initial: "" }),
+				bane: new fields.StringField({ required: true, blank: true, initial: "" }),
+			}),
+		);
 
 		schema.xp = new fields.SchemaField({
 			current: new fields.NumberField({
@@ -214,6 +221,83 @@ export class Accursed extends CurseborneActorBase {
 		}
 	}
 
+	/**
+	 * The effects of the lineage ability and the options chosen for it, while the ability is on.
+	 *
+	 * @returns {{key: string, label: string, effect: {target: string, enhancement: number, hits: number, armor: number}}[]}
+	 */
+	getAbilityEffects() {
+		const lineage = this.actor.itemTypes.lineage[0];
+		const family = this.actor.itemTypes.family[0];
+		const ability = lineage?.system.ability;
+		if (!ability?.name || ability.mode === "none") return [];
+		const stack = ability.mode === "stack";
+		if (stack ? !this.abilityInstances.length : !this.abilityActive) return [];
+
+		const has = (e) => e && (e.enhancement || e.hits || e.armor);
+		const out = [];
+		if (has(ability.effect)) out.push({ key: "ability", label: ability.name, effect: ability.effect });
+		if (stack) {
+			this.abilityInstances.forEach((instance, i) => {
+				const option = lineage.system.shifts.find((s) => s.id === instance.option);
+				if (has(option?.effect)) out.push({ key: `${option.id}-${i}`, label: option.name, effect: option.effect });
+			});
+		} else {
+			for (const [source, path] of [["lineage", lineage], ["family", family]]) {
+				for (const option of path?.system.shifts ?? []) {
+					if (this.abilityPicks.has(`${source}:${option.id}`) && has(option.effect)) {
+						out.push({ key: `${source}-${option.id}`, label: option.name, effect: option.effect });
+					}
+				}
+			}
+		}
+		return out;
+	}
+
+	/**
+	 * Enhancement choices and automatic hits that the lineage ability adds to a roll.
+	 * Choices that suit the roll are preselected; the rest can still be added in the roll window.
+	 *
+	 * @param {string} type - The type of roll
+	 * @param {object} data - The roll's data
+	 * @returns {{enhancements: Record<string, object>, autoHits: number}} The modifiers
+	 */
+	_getAbilityRollModifiers(type, data) {
+		const effects = this.getAbilityEffects();
+		const result = { enhancements: {}, autoHits: 0 };
+		if (!effects.length) return result;
+
+		// Work out what kind of roll this is, as far as the sources chosen so far tell
+		const categories = new Set();
+		if (type === "defense") categories.add("defense");
+		const socialSkills = ["persuasion", "empathy", "leadership", "culture"];
+		for (const source of Object.values(data.sources ?? {})) {
+			const value = String(source?.value ?? "");
+			const attribute = /@attributes\.(\w+)\./.exec(value)?.[1];
+			const skill = /@skills\.(\w+)\./.exec(value)?.[1];
+			const group = attribute && curseborne.config.attributes[attribute]?.group;
+			if (group) categories.add(group);
+			if (group === "social" || socialSkills.includes(skill)) categories.add("influence");
+		}
+		const applies = (target) => !target || target === "all" || (target !== "intimidation" && categories.has(target));
+
+		for (const { key, label, effect } of effects) {
+			if (effect.enhancement) {
+				const id = `ability-${key}`;
+				result.enhancements[id] = {
+					id,
+					label,
+					hint: effect.target ? `${label} (${effect.target})` : label,
+					value: String(effect.enhancement),
+					stacking: true,
+					active: applies(effect.target),
+				};
+			}
+			if (effect.hits && applies(effect.target)) result.autoHits += effect.hits;
+		}
+		return result;
+	}
+
 	/** @inheritDoc */
 	prepareDerivedData() {
 		super.prepareDerivedData();
@@ -223,6 +307,8 @@ export class Accursed extends CurseborneActorBase {
 			.filter((item) => item.system.type === "armor" && item.system.equipped)
 			.map((item) => item.system.armor || 0);
 		this.armor.max += Math.max(0, ...armorBoxes);
+		// Natural armor from the lineage ability
+		this.armor.max += this.getAbilityEffects().reduce((sum, { effect }) => sum + (effect.armor || 0), 0);
 
 		// Prepare Initiative data
 		this.initiative ??= {};

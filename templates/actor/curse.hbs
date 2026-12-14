@@ -10,7 +10,118 @@ SPDX-License-Identifier: CC0-1.0
 		<p class="hint">{{localize "CURSEBORNE.Curse.NoLineage"}}</p>
 	{{/unless}}
 
-	{{! Inheritance of the major path }}
+	{{#if curse.inDamnation}}
+		{{#if curse.lineage}}
+			<div class="damnation-banner">
+				<i class="fa-solid fa-triangle-exclamation"></i>
+				<span>{{localize "CURSEBORNE.Curse.InDamnation"}}</span>
+			</div>
+		{{/if}}
+	{{/if}}
+
+	{{! 1. Lineage ability }}
+	{{#if curse.panel}}
+		<fieldset class="lineage-ability {{ifThen curse.panel.active 'active' ''}}">
+			<legend class="flexrow">
+				<span>{{curse.panel.name}}</span>
+				{{#if curse.panel.toggleable}}
+					<button
+						type="button"
+						class="unbutton"
+						data-action="toggleAbility"
+						data-tooltip="CURSEBORNE.Curse.AbilityHint"
+						aria-label="{{curse.panel.name}}"
+					>
+						<i class="fa-solid fa-toggle-{{ifThen curse.panel.active 'on' 'off'}}"></i>
+					</button>
+				{{/if}}
+				{{#if curse.panel.stack}}
+					<button
+						type="button"
+						class="unbutton"
+						data-action="addInstance"
+						data-tooltip="CURSEBORNE.Curse.UseAbility"
+						aria-label="{{localize 'CURSEBORNE.Curse.UseAbility'}}"
+					>
+						<i class="fa-solid fa-plus"></i>
+					</button>
+				{{/if}}
+				<a
+					class="send-text"
+					data-action="sendCurseText"
+					data-item-id="{{curse.panel.id}}"
+					data-field="ability"
+					data-tooltip="CURSEBORNE.Curse.Send"
+				>
+					<i class="fa-solid fa-comment"></i>
+				</a>
+			</legend>
+
+			{{! Uses of a stacking ability, each with its benefit and bane }}
+			{{#if curse.panel.stack}}
+				<ul class="instances unlist flexcol">
+					{{#each curse.panel.instances}}
+						<li class="instance flexrow" data-index="{{index}}">
+							<strong>{{option}}</strong>
+							<span class="bane">{{#if bane}}{{bane}}{{else}}—{{/if}}</span>
+							<a
+								class="remove-instance"
+								data-action="removeInstance"
+								data-tooltip="CURSEBORNE.Curse.RemoveUse"
+							>
+								<i class="fa-solid fa-xmark"></i>
+							</a>
+						</li>
+					{{/each}}
+				</ul>
+			{{/if}}
+
+			{{! Options to choose from, per path }}
+			{{#if curse.panel.groups.length}}
+				<div class="shift-groups grid grid-2col">
+					{{#each curse.panel.groups}}
+						<div class="shift-group {{state}}">
+							<h4 class="flexrow">
+								<span>{{name}}</span>
+								<span class="shift-count" {{#if mandatory}}data-tooltip="CURSEBORNE.Curse.MandatoryHint"{{/if}}>
+									{{count}}/{{required}}{{#if mandatory}} !{{/if}}
+								</span>
+							</h4>
+							<ul class="shifts unlist flexcol">
+								{{#each shifts}}
+									<li class="shift flexrow {{ifThen chosen 'chosen' ''}}">
+										<a
+											class="shift-pick"
+											data-action="toggleShift"
+											data-key="{{key}}"
+											data-tooltip="CURSEBORNE.Curse.PickShift"
+										>
+											<i class="fa-{{ifThen chosen 'solid' 'regular'}} fa-square-check"></i>
+										</a>
+										<a
+											class="shift-name"
+											data-action="sendShift"
+											data-item-id="{{itemId}}"
+											data-shift-id="{{shiftId}}"
+										>
+											{{name}}
+										</a>
+									</li>
+								{{/each}}
+							</ul>
+						</div>
+					{{/each}}
+				</div>
+			{{/if}}
+
+			<details class="ability-rules">
+				<summary>{{localize "CURSEBORNE.Curse.Rules"}}</summary>
+				<div class="curse-body">{{{curse.panel.description}}}</div>
+			</details>
+		</fieldset>
+	{{/if}}
+
+	{{! 2. Inheritance of the major path }}
 	{{#if curse.major}}
 		<fieldset class="curse-text inheritance">
 			<legend>
@@ -37,7 +148,26 @@ SPDX-License-Identifier: CC0-1.0
 		{{/if}}
 	{{/if}}
 
-	{{! Damnation: the lineage's, and what the major path adds }}
+	{{! 3. What the major path adds to the curse (the urge, hunger, sacrifice...) }}
+	{{#if curse.majorDamnation}}
+		<fieldset class="curse-text major-damnation">
+			<legend>
+				{{localize "CURSEBORNE.Item.Path.FIELDS.majorDamnation.label"}} — {{curse.major.name}}
+			</legend>
+			<a
+				class="send-text"
+				data-action="sendCurseText"
+				data-item-id="{{curse.major.id}}"
+				data-field="majorDamnation"
+				data-tooltip="CURSEBORNE.Curse.Send"
+			>
+				<i class="fa-solid fa-comment"></i>
+			</a>
+			<div class="curse-body">{{{curse.majorDamnation}}}</div>
+		</fieldset>
+	{{/if}}
+
+	{{! 4. The lineage's damnation in full }}
 	{{#if curse.lineage}}
 		<fieldset class="curse-text damnation">
 			<legend>
@@ -57,75 +187,6 @@ SPDX-License-Identifier: CC0-1.0
 			{{else}}
 				<p class="hint">{{localize "CURSEBORNE.Curse.NoText"}}</p>
 			{{/if}}
-		</fieldset>
-
-		{{#if curse.majorDamnation}}
-			<fieldset class="curse-text major-damnation">
-				<legend>
-					{{localize "CURSEBORNE.Item.Path.FIELDS.majorDamnation.label"}} — {{curse.major.name}}
-				</legend>
-				<a
-					class="send-text"
-					data-action="sendCurseText"
-					data-item-id="{{curse.major.id}}"
-					data-field="majorDamnation"
-					data-tooltip="CURSEBORNE.Curse.Send"
-				>
-					<i class="fa-solid fa-comment"></i>
-				</a>
-				<div class="curse-body">{{{curse.majorDamnation}}}</div>
-			</fieldset>
-		{{/if}}
-	{{/if}}
-
-	{{! Wild Form shifts }}
-	{{#if curse.shifts.enabled}}
-		<fieldset class="wild-form">
-			<legend class="flexrow">
-				<span>{{localize "CURSEBORNE.Curse.WildForm"}}</span>
-				<button
-					type="button"
-					class="unbutton"
-					data-action="toggleWildForm"
-					data-tooltip="CURSEBORNE.Curse.WildFormHint"
-					aria-label="{{localize 'CURSEBORNE.Curse.WildForm'}}"
-				>
-					<i class="fa-solid fa-toggle-{{ifThen curse.shifts.wildForm 'on' 'off'}}"></i>
-				</button>
-			</legend>
-			<p class="hint">{{localize "CURSEBORNE.Curse.ShiftHint"}}</p>
-			<div class="shift-groups grid grid-2col">
-				{{#each curse.shifts.groups}}
-					<div class="shift-group {{state}}">
-						<h4 class="flexrow">
-							<span>{{name}}</span>
-							<span class="shift-count">{{count}}/2</span>
-						</h4>
-						<ul class="shifts unlist flexcol">
-							{{#each shifts}}
-								<li class="shift flexrow {{ifThen chosen 'chosen' ''}}">
-									<a
-										class="shift-pick"
-										data-action="toggleShift"
-										data-key="{{key}}"
-										data-tooltip="CURSEBORNE.Curse.PickShift"
-									>
-										<i class="fa-{{ifThen chosen 'solid' 'regular'}} fa-square-check"></i>
-									</a>
-									<a
-										class="shift-name"
-										data-action="sendShift"
-										data-item-id="{{itemId}}"
-										data-shift-id="{{shiftId}}"
-									>
-										{{name}}
-									</a>
-								</li>
-							{{/each}}
-						</ul>
-					</div>
-				{{/each}}
-			</div>
 		</fieldset>
 	{{/if}}
 

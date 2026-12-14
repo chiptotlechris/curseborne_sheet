@@ -247,6 +247,17 @@ export class CurseborneActorBase extends CurseborneTypeDataModel {
 			return progressRoll.promise;
 		}
 
+		// Actors may add modifiers of their own, such as a lineage ability's enhancements
+		const extra = this._getAbilityRollModifiers?.(type, data);
+		if (extra) {
+			dialogOptions.modifiers ??= {};
+			dialogOptions.modifiers.enhancements = {
+				...extra.enhancements,
+				...dialogOptions.modifiers.enhancements,
+			};
+			if (extra.autoHits) data.autoHits = (data.autoHits ?? 0) + extra.autoHits;
+		}
+
 		// If modifiers from the dialogOptions have been marked as `active`,
 		// directly add them to the roll data so they are preselected
 		for (const type of ["enhancements", "complications", "difficulties"]) {

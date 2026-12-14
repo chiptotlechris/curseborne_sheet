@@ -86,6 +86,9 @@ function systemData(entry) {
 				damnation: entry.damnation ?? "",
 				majorDamnation: entry.majorDamnation ?? "",
 				shifts: entry.shifts ?? [],
+				damnationPicks: entry.damnationPicks ?? 0,
+				// Only lineages have an ability
+				...(entry.type === "lineage" && entry.ability ? { ability: entry.ability } : {}),
 			};
 		case "edge":
 			return {

@@ -31,6 +31,30 @@ export class Lineage extends Path {
 			nullable: false,
 			initial: "",
 		});
+
+		// The lineage's special ability, which is switched on for a curse die
+		schema.ability = new fields.SchemaField({
+			name: new fields.StringField({ required: true, blank: true, initial: "" }),
+			// "toggle": on or off; "stack": each use adds a benefit and a bane; "none": reference only
+			mode: new fields.StringField({
+				required: true,
+				initial: "toggle",
+				choices: ["toggle", "stack", "none"],
+			}),
+			cost: new fields.NumberField({ required: true, integer: true, initial: 1, min: 0 }),
+			optionLabel: new fields.StringField({ required: true, blank: true, initial: "" }),
+			picks: new fields.SchemaField({
+				lineage: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 }),
+				family: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 }),
+			}),
+			effect: new fields.SchemaField({
+				target: new fields.StringField({ required: true, blank: true, initial: "" }),
+				enhancement: new fields.NumberField({ required: true, integer: true, initial: 0 }),
+				hits: new fields.NumberField({ required: true, integer: true, initial: 0 }),
+				armor: new fields.NumberField({ required: true, integer: true, initial: 0 }),
+			}),
+			description: new fields.HTMLField({ required: true, blank: true, initial: "" }),
+		});
 		return schema;
 	}
 

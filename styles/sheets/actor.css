@@ -1276,3 +1276,40 @@
 		}
 	}
 }
+
+.curseborne.sheet.accursed section.tab.curse {
+	.damnation-banner {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.4rem 0.6rem;
+		border: 1px solid var(--color-error, #b04040);
+		border-radius: 4px;
+		color: var(--color-error, #b04040);
+	}
+
+	.lineage-ability {
+		legend .send-text {
+			color: var(--color-text-subtle);
+		}
+
+		&.active {
+			border-color: var(--color-warm-2, #c9a227);
+		}
+
+		.instance {
+			align-items: center;
+			gap: 0.5rem;
+
+			.bane {
+				flex: 1;
+				color: var(--color-text-subtle);
+			}
+		}
+
+		.ability-rules summary {
+			cursor: pointer;
+			color: var(--color-text-subtle);
+		}
+	}
+}
