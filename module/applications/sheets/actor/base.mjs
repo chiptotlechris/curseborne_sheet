@@ -4,6 +4,7 @@
 
 import { DragDropMixin } from "@applications/common/drag-drop.mjs";
 import { CurseborneTooltipManager } from "@applications/tooltip.mjs";
+import { getStatusEffectHTML, getStatusPage } from "@helpers/status-effects.mjs";
 import { localize, staticID } from "@helpers/utils.mjs";
 import { TabsMixin } from "../../common/tabs.mjs";
 import { CurseborneDocumentSheetMixin } from "../document-mixin.mjs";
@@ -28,6 +29,7 @@ export class CurseborneActorSheet extends CurseborneDocumentSheetMixin(
 		actions: {
 			toggleEffect: this._toggleEffect,
 			toggleStatusEffect: this._toggleStatusEffect,
+			sendStatusEffect: this._sendStatusEffect,
 			setTrack: this._onSetTrack,
 			addItem: this._onAddItem,
 			rollInitiative: this._onRollInitiative,
@@ -54,6 +56,7 @@ export class CurseborneActorSheet extends CurseborneDocumentSheetMixin(
 	async _prepareContext(options) {
 		const context = await super._prepareContext(options);
 		context.statusEffects = await this._prepareStatusEffects(context, options);
+		context.activeStatusEffects = context.statusEffects.filter((effect) => effect.active);
 		return context;
 	}
 
@@ -109,13 +112,24 @@ export class CurseborneActorSheet extends CurseborneDocumentSheetMixin(
 					});
 				}
 
-				const tooltip = reference
-					? CurseborneTooltipManager.implementation.createPlaceholder({ uuid: reference })
-					: null;
+				// Rules text is loaded on hover from the status effect journal, if there is one;
+				// otherwise fall back to a reference configured for the status effect.
+				const statusImg = img || icon || "icons/svg/mystery-man.svg";
+				const tooltip = getStatusPage(id)
+					? CurseborneTooltipManager.implementation.createPlaceholder({
+							statusEffect: id,
+							img: statusImg,
+						})
+					: reference
+						? CurseborneTooltipManager.implementation.createPlaceholder({ uuid: reference })
+						: CurseborneTooltipManager.implementation.createPlaceholder({
+								statusEffect: id,
+								img: statusImg,
+							});
 
 				return {
 					name: localize(name),
-					img: img || icon || "icons/svg/mystery-man.svg",
+					img: statusImg,
 					id,
 					tooltip,
 					active: aeActive || statusActive,
@@ -137,10 +151,32 @@ export class CurseborneActorSheet extends CurseborneDocumentSheetMixin(
 	 * @param {HTMLElement} target   The capturing HTML element which defined a [data-action]
 	 * @returns {Promise<void>}
 	 */
-	static async _toggleStatusEffect(_event, target) {
+	static async _toggleStatusEffect(event, target) {
+		event.stopPropagation();
 		const { statusEffectId: id } = target.closest("[data-status-effect-id]")?.dataset ?? {};
 		if (!id) return;
 		return this.actor.toggleStatusEffect(id);
+	}
+
+	/**
+	 * Send the rules text of a Status Effect to chat.
+	 *
+	 * @this {CurseborneActorSheet}
+	 * @param {PointerEvent} _event   The originating click event
+	 * @param {HTMLElement} target   The capturing HTML element which defined a [data-action]
+	 * @returns {Promise<ChatMessage|undefined>} The created chat message
+	 */
+	static async _sendStatusEffect(_event, target) {
+		const row = target.closest("[data-status-effect-id]");
+		const { statusEffectId: id } = row?.dataset ?? {};
+		if (!id) return;
+		const content = await getStatusEffectHTML(id, { img: row.querySelector("img")?.getAttribute("src") });
+		if (!content) return;
+		const { ChatMessage } = foundry.documents;
+		return ChatMessage.implementation.create({
+			speaker: ChatMessage.implementation.getSpeaker({ actor: this.actor }),
+			content,
+		});
 	}
 
 	/**

@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 
+import { getStatusEffectHTML } from "@helpers/status-effects.mjs";
 import { SYSTEM_ID } from "@helpers/utils.mjs";
 
 /**
@@ -56,6 +57,18 @@ export class CurseborneTooltipManager extends foundry.helpers.interaction.Toolti
 		}
 
 		const loading = this.tooltip.querySelector(".loading");
+
+		// Status effects: loaded from the status effect journal instead of a UUID
+		if (loading?.dataset.statusEffect) {
+			const { statusEffect, img, tooltipDirection } = loading.dataset;
+			const html = await getStatusEffectHTML(statusEffect, { img });
+			if (!html) return;
+			this.tooltip.replaceChildren(foundry.utils.parseHTML(html));
+			this.tooltip.classList.add(SYSTEM_ID, `${SYSTEM_ID}-tooltip`);
+			requestAnimationFrame(() => this._positionItemTooltip(tooltipDirection));
+			return;
+		}
+
 		if (loading?.dataset.uuid) {
 			const { uuid, ...options } = foundry.utils.expandObject(loading.dataset ?? {});
 			const doc = await foundry.utils.fromUuid(uuid);

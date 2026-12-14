@@ -205,6 +205,30 @@
 		}
 	}
 
+	/* Active status effects on the main tab */
+	.active-statuses {
+		.status-effect {
+			align-items: center;
+			gap: 6px;
+			padding: 2px 4px;
+			cursor: pointer;
+
+			.title {
+				flex: 1;
+				font-weight: bold;
+			}
+
+			.icon {
+				flex: 0 0 24px;
+				border: none;
+			}
+
+			&:hover .title {
+				text-shadow: 0 0 5px var(--color-text);
+			}
+		}
+	}
+
 	.skills-edges {
 		display: grid;
 		grid-template-columns: 1fr;

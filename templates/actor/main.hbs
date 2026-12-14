@@ -117,6 +117,38 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 		</fieldset>
 	</div>
 
+	{{! Active status effects, shown only while there are any; toggle one off to remove it from here }}
+	{{#if activeStatusEffects.length}}
+		<fieldset class="active-statuses">
+			<legend>{{localize "CURSEBORNE.StatusEffect.Active"}}</legend>
+			<ul class="active-status-list items-list unlist grid grid-2col">
+				{{#each activeStatusEffects}}
+					<li
+						class="status-effect flexrow active"
+						data-action="sendStatusEffect"
+						data-tooltip="{{tooltip}}"
+						data-status-effect-id="{{id}}"
+					>
+						<img class="icon" src="{{img}}" alt="{{name}}" height="24" width="24" />
+						<span class="title">{{name}}</span>
+						<span class="item-controls flexshrink align-right" data-tooltip-text="{{reason}}">
+							<button
+								type="button"
+								class="item-control unbutton"
+								data-action="toggleStatusEffect"
+								aria-label="{{localize 'CURSEBORNE.StatusEffect.Remove'}}"
+								{{disabled locked}}
+								{{disabled (not @root.editable)}}
+							>
+								<i class="fa-solid fa-toggle-on"></i>
+							</button>
+						</span>
+					</li>
+				{{/each}}
+			</ul>
+		</fieldset>
+	{{/if}}
+
 	<fieldset class="attributes grid grid-3col">
 		<legend>{{localize "CURSEBORNE.Attributes"}}</legend>
 		{{#each attributes}}

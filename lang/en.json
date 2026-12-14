@@ -788,6 +788,12 @@
 		},
 
 		"StatusEffects": "Status Effects",
+		"StatusEffect": {
+			"Singular": "Status Effect",
+			"Active": "Active Status Effects",
+			"Remove": "Remove this status effect",
+			"NoText": "No rules text has been added for this status effect yet."
+		},
 		"STATUS_EFFECTS": {
 			"AggravatedWound": "Aggravated Wound",
 			"Agony": "Agony",
