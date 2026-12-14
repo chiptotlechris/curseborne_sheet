@@ -1223,3 +1223,56 @@
 		}
 	}
 }
+
+/* Curse tab */
+.curseborne.sheet.accursed section.tab.curse {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+
+	&:not(.active) {
+		display: none;
+	}
+
+	.curse-text {
+		position: relative;
+
+		.send-text {
+			position: absolute;
+			top: -0.2rem;
+			right: 0.5rem;
+			color: var(--color-text-subtle);
+		}
+
+		.curse-body table {
+			width: 100%;
+		}
+	}
+
+	.shift-group {
+		h4 {
+			justify-content: space-between;
+		}
+
+		&.full .shift-count {
+			color: var(--color-success, #4a8a4a);
+		}
+
+		&.over .shift-count {
+			color: var(--color-error, #b04040);
+		}
+	}
+
+	.shift {
+		align-items: center;
+		gap: 0.4rem;
+
+		&.chosen .shift-name {
+			font-weight: bold;
+		}
+
+		.shift-name {
+			cursor: pointer;
+		}
+	}
+}

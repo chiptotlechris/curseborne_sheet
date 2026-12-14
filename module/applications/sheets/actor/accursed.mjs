@@ -8,6 +8,7 @@ import { SessionSetting } from "@helpers/session-setting.mjs";
 import { localize, staticID, systemTemplate } from "@helpers/utils.mjs";
 import {
 	addTag,
+	buildTextCard,
 	getArmorTagHTML,
 	getRulesPage,
 	getRulesPages,
@@ -46,6 +47,10 @@ export class AccursedSheet extends CurseborneActorSheet {
 			removeArmorTag: this._onRemoveArmorTag,
 			sendArmorTag: this._onSendArmorTag,
 			sendItemTag: this._onSendItemTag,
+			toggleWildForm: this._onToggleWildForm,
+			toggleShift: this._onToggleShift,
+			sendShift: this._onSendShift,
+			sendCurseText: this._onSendCurseText,
 			deleteXpEntry: this._onDeleteXpEntry,
 		},
 	};
@@ -80,6 +85,10 @@ export class AccursedSheet extends CurseborneActorSheet {
 			template: systemTemplate("actor/social"),
 			scrollable: [""],
 		},
+		curse: {
+			template: systemTemplate("actor/curse"),
+			scrollable: [""],
+		},
 		biography: {
 			template: systemTemplate("actor/biography"),
 		},
@@ -98,6 +107,7 @@ export class AccursedSheet extends CurseborneActorSheet {
 				{ id: "equipment", icon: "fa-solid fa-backpack" },
 				{ id: "social", icon: "fa-solid fa-users" },
 				{ id: "effects", icon: "fa-solid fa-person-rays" },
+				{ id: "curse", icon: "fa-solid fa-dragon" },
 				{ id: "biography", icon: "fa-solid fa-feather" },
 			],
 			initial: "main",
@@ -156,6 +166,7 @@ export class AccursedSheet extends CurseborneActorSheet {
 		context.attributes = await this._prepareAttributes(context);
 		context.spells = await this._prepareSpells(context);
 		context.equipment = await this._prepareEquipment(context);
+		context.curse = await this._prepareCurse(context);
 		context.hasTorments = true;
 		context.torments = await this._prepareTorments(context);
 		context.aspirations = await this._prepareAspirations(context);
@@ -1145,6 +1156,137 @@ export class AccursedSheet extends CurseborneActorSheet {
 		return ChatMessage.implementation.create({
 			speaker: ChatMessage.implementation.getSpeaker({ actor: this.actor }),
 			content: await getArmorTagHTML(tag.id, tag.note),
+		});
+	}
+
+	/**
+	 * Prepare what the Curse tab shows: the major path's inheritance, the damnation, and Wild Form shifts.
+	 *
+	 * @param {object} _context - The sheet's context
+	 * @returns {Promise<object>} The curse context
+	 */
+	async _prepareCurse(_context) {
+		const lineage = this.actor.itemTypes.lineage[0];
+		const family = this.actor.itemTypes.family[0];
+		const majorId = this.actor.system.major?.id ?? this.actor.system.major;
+		const major = [lineage, family].find((p) => p?.id === majorId);
+		const { enrichHTML } = foundry.applications.ux.TextEditor.implementation;
+		const enrich = async (item, field) => {
+			const html = item?.system[field];
+			if (!html) return "";
+			return enrichHTML(html, { relativeTo: item, secrets: item.isOwner });
+		};
+
+		// Shifts from each path that has them
+		const chosen = this.actor.system.shifts;
+		const groups = [];
+		for (const [source, path] of [
+			["lineage", lineage],
+			["family", family],
+		]) {
+			if (!path?.system.shifts?.length) continue;
+			const count = path.system.shifts.filter((s) => chosen.has(`${source}:${s.id}`)).length;
+			groups.push({
+				source,
+				name: path.name,
+				// Two shifts are chosen from each list, and Wild Form's cost is paid when changing them
+				count,
+				state: count > 2 ? "over" : count === 2 ? "full" : "",
+				shifts: path.system.shifts.map((s) => ({
+					key: `${source}:${s.id}`,
+					name: s.name,
+					chosen: chosen.has(`${source}:${s.id}`),
+					itemId: path.id,
+					shiftId: s.id,
+				})),
+			});
+		}
+
+		return {
+			lineage: lineage ? { id: lineage.id, name: lineage.name } : null,
+			family: family ? { id: family.id, name: family.name } : null,
+			major: major ? { id: major.id, name: major.name, type: major.type } : null,
+			inheritance: major ? await enrich(major, "inheritance") : "",
+			damnation: await enrich(lineage, "damnation"),
+			majorDamnation: major ? await enrich(major, "majorDamnation") : "",
+			shifts: { groups, enabled: groups.length > 0, wildForm: this.actor.system.wildForm },
+		};
+	}
+
+	/**
+	 * Switch Wild Form on or off.
+	 *
+	 * @this {AccursedSheet}
+	 */
+	static async _onToggleWildForm() {
+		if (!this.actor.isOwner) return;
+		return this.actor.update({ "system.wildForm": !this.actor.system.wildForm });
+	}
+
+	/**
+	 * Choose or drop a Wild Form shift.
+	 *
+	 * @this {AccursedSheet}
+	 * @param {Event} _event - The triggering event
+	 * @param {HTMLElement} target - The element carrying the shift's key in `data-key`
+	 */
+	static async _onToggleShift(_event, target) {
+		if (!this.actor.isOwner) return;
+		const key = target.dataset.key;
+		const shifts = new Set(this.actor.system.shifts);
+		if (shifts.has(key)) shifts.delete(key);
+		else shifts.add(key);
+		return this.actor.update({ "system.shifts": [...shifts] });
+	}
+
+	/**
+	 * Send a Wild Form shift's text to chat.
+	 *
+	 * @this {AccursedSheet}
+	 * @param {Event} _event - The triggering event
+	 * @param {HTMLElement} target - The element with `data-item-id` and `data-shift-id`
+	 */
+	static async _onSendShift(_event, target) {
+		const path = this.actor.items.get(target.dataset.itemId);
+		const shift = path?.system.shifts.find((s) => s.id === target.dataset.shiftId);
+		if (!shift) return;
+		const { ChatMessage } = foundry.documents;
+		return ChatMessage.implementation.create({
+			speaker: ChatMessage.implementation.getSpeaker({ actor: this.actor }),
+			content: await buildTextCard({
+				title: shift.name,
+				subtitle: `${path.name} — ${localize("CURSEBORNE.Curse.Shift")}`,
+				img: path.img,
+				content: await foundry.applications.ux.TextEditor.implementation.enrichHTML(shift.text, {
+					relativeTo: path,
+				}),
+			}),
+		});
+	}
+
+	/**
+	 * Send a path's inheritance or damnation text to chat.
+	 *
+	 * @this {AccursedSheet}
+	 * @param {Event} _event - The triggering event
+	 * @param {HTMLElement} target - The element with `data-item-id` and `data-field`
+	 */
+	static async _onSendCurseText(_event, target) {
+		const path = this.actor.items.get(target.dataset.itemId);
+		const field = target.dataset.field;
+		if (!path || !["inheritance", "damnation", "majorDamnation"].includes(field)) return;
+		const { ChatMessage } = foundry.documents;
+		return ChatMessage.implementation.create({
+			speaker: ChatMessage.implementation.getSpeaker({ actor: this.actor }),
+			content: await buildTextCard({
+				title: path.name,
+				subtitle: localize(`CURSEBORNE.Item.Path.FIELDS.${field}.label`),
+				img: path.img,
+				content: await foundry.applications.ux.TextEditor.implementation.enrichHTML(
+					path.system[field],
+					{ relativeTo: path },
+				),
+			}),
 		});
 	}
 

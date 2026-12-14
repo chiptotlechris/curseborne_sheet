@@ -55,6 +55,20 @@ export async function buildRulesCard({ title, subtitle, img, page }) {
 				relativeTo: page,
 			})
 		: `<p><em>${localize("CURSEBORNE.RulesText.NoText")}</em></p>`;
+	return buildTextCard({ title, subtitle, img, content });
+}
+
+/**
+ * Build a card, in the style of the system's tooltips, around ready HTML.
+ *
+ * @param {object} options
+ * @param {string} options.title - The card's title
+ * @param {string} options.subtitle - The card's subtitle
+ * @param {string} [options.img] - An image for the card's header
+ * @param {string} options.content - The enriched HTML of the card's body
+ * @returns {Promise<string>} The card HTML
+ */
+export async function buildTextCard({ title, subtitle, img, content }) {
 	const html = await foundry.applications.handlebars.renderTemplate(
 		systemTemplate("item/tooltips/common"),
 		{

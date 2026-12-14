@@ -57,6 +57,18 @@ export class Path extends LimitedActorTypesItem(CurseborneItemBase) {
 		// TODO: Should this be a simple field or a full document (to be referenced?)
 		schema.inheritance = new fields.HTMLField({ required: true, blank: true });
 
+		// What a major path adds to the curse's damnation, such as a family's own urge or hunger
+		schema.majorDamnation = new fields.HTMLField({ required: true, nullable: false, initial: "" });
+
+		// Selectable Wild Form shifts (Primal lineages and families)
+		schema.shifts = new fields.ArrayField(
+			new fields.SchemaField({
+				id: new fields.StringField({ required: true, blank: false }),
+				name: new fields.StringField({ required: true, blank: false }),
+				text: new fields.HTMLField({ required: true, blank: true }),
+			}),
+		);
+
 		schema.enhancements = new CollectionField(new fields.EmbeddedDataField(Enhancement));
 		schema.complications = new CollectionField(new fields.EmbeddedDataField(Complication));
 
@@ -114,7 +126,7 @@ export class Path extends LimitedActorTypesItem(CurseborneItemBase) {
 			})),
 		};
 
-		for (const field of ["damnation", "inheritance"]) {
+		for (const field of ["damnation", "majorDamnation", "inheritance"]) {
 			if (this.item.system.schema.getField(field)) {
 				context[field] = {
 					enriched: await foundry.applications.ux.TextEditor.enrichHTML(this.item.system[field], {

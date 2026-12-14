@@ -34,6 +34,7 @@
 				"main": "Main",
 				"social": "Social",
 				"biography": "Personal",
+				"curse": "Curse",
 				"spells": "Spells",
 				"equipment": "Equipment",
 				"effects": "Effects"
@@ -192,6 +193,9 @@
 					},
 					"damnation": {
 						"label": "Damnation"
+					},
+					"majorDamnation": {
+						"label": "Major Path Damnation"
 					},
 					"inheritance": {
 						"label": "Inheritance"
@@ -811,6 +815,17 @@
 			"NoteHint": "e.g. the element for Elemental Resistance",
 			"TagLimit": "Armor normally has up to 2 tags. Rare and special armor can have up to 4.",
 			"NoTags": "No armor tags have been imported yet. Run the Import Armor Tags macro first."
+		},
+		"Curse": {
+			"NoLineage": "Add a Lineage path to see its curse here.",
+			"NoMajor": "Choose a major path to see its inheritance here.",
+			"NoText": "No text has been added for this yet.",
+			"Send": "Send to chat",
+			"WildForm": "Wild Form",
+			"WildFormHint": "Switch Wild Form on or off. Entering it costs 1 curse die.",
+			"ShiftHint": "Choose 2 Lineage shifts and 2 Family shifts. Swapping a shift costs 1 curse die. Click a name to send it to chat.",
+			"PickShift": "Choose or drop this shift",
+			"Shift": "Wild Form Shift"
 		},
 		"Equipped": {
 			"Title": "Equipped",

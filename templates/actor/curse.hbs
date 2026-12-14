@@ -1,0 +1,145 @@
+{{!--
+SPDX-FileCopyrightText: © 2025 chiptotlechris
+
+SPDX-License-Identifier: CC0-1.0
+--}}
+
+{{! Curse Tab: what the character's paths mean for the curse }}
+<section class="tab curse standard-form {{tab.cssClass}}" data-group="primary" data-tab="curse">
+	{{#unless curse.lineage}}
+		<p class="hint">{{localize "CURSEBORNE.Curse.NoLineage"}}</p>
+	{{/unless}}
+
+	{{! Inheritance of the major path }}
+	{{#if curse.major}}
+		<fieldset class="curse-text inheritance">
+			<legend>
+				{{localize "CURSEBORNE.Item.Path.FIELDS.inheritance.label"}} — {{curse.major.name}}
+			</legend>
+			{{#if curse.inheritance}}
+				<a
+					class="send-text"
+					data-action="sendCurseText"
+					data-item-id="{{curse.major.id}}"
+					data-field="inheritance"
+					data-tooltip="CURSEBORNE.Curse.Send"
+				>
+					<i class="fa-solid fa-comment"></i>
+				</a>
+				<div class="curse-body">{{{curse.inheritance}}}</div>
+			{{else}}
+				<p class="hint">{{localize "CURSEBORNE.Curse.NoText"}}</p>
+			{{/if}}
+		</fieldset>
+	{{else}}
+		{{#if curse.lineage}}
+			<p class="hint">{{localize "CURSEBORNE.Curse.NoMajor"}}</p>
+		{{/if}}
+	{{/if}}
+
+	{{! Damnation: the lineage's, and what the major path adds }}
+	{{#if curse.lineage}}
+		<fieldset class="curse-text damnation">
+			<legend>
+				{{localize "CURSEBORNE.Item.Path.FIELDS.damnation.label"}} — {{curse.lineage.name}}
+			</legend>
+			{{#if curse.damnation}}
+				<a
+					class="send-text"
+					data-action="sendCurseText"
+					data-item-id="{{curse.lineage.id}}"
+					data-field="damnation"
+					data-tooltip="CURSEBORNE.Curse.Send"
+				>
+					<i class="fa-solid fa-comment"></i>
+				</a>
+				<div class="curse-body">{{{curse.damnation}}}</div>
+			{{else}}
+				<p class="hint">{{localize "CURSEBORNE.Curse.NoText"}}</p>
+			{{/if}}
+		</fieldset>
+
+		{{#if curse.majorDamnation}}
+			<fieldset class="curse-text major-damnation">
+				<legend>
+					{{localize "CURSEBORNE.Item.Path.FIELDS.majorDamnation.label"}} — {{curse.major.name}}
+				</legend>
+				<a
+					class="send-text"
+					data-action="sendCurseText"
+					data-item-id="{{curse.major.id}}"
+					data-field="majorDamnation"
+					data-tooltip="CURSEBORNE.Curse.Send"
+				>
+					<i class="fa-solid fa-comment"></i>
+				</a>
+				<div class="curse-body">{{{curse.majorDamnation}}}</div>
+			</fieldset>
+		{{/if}}
+	{{/if}}
+
+	{{! Wild Form shifts }}
+	{{#if curse.shifts.enabled}}
+		<fieldset class="wild-form">
+			<legend class="flexrow">
+				<span>{{localize "CURSEBORNE.Curse.WildForm"}}</span>
+				<button
+					type="button"
+					class="unbutton"
+					data-action="toggleWildForm"
+					data-tooltip="CURSEBORNE.Curse.WildFormHint"
+					aria-label="{{localize 'CURSEBORNE.Curse.WildForm'}}"
+				>
+					<i class="fa-solid fa-toggle-{{ifThen curse.shifts.wildForm 'on' 'off'}}"></i>
+				</button>
+			</legend>
+			<p class="hint">{{localize "CURSEBORNE.Curse.ShiftHint"}}</p>
+			<div class="shift-groups grid grid-2col">
+				{{#each curse.shifts.groups}}
+					<div class="shift-group {{state}}">
+						<h4 class="flexrow">
+							<span>{{name}}</span>
+							<span class="shift-count">{{count}}/2</span>
+						</h4>
+						<ul class="shifts unlist flexcol">
+							{{#each shifts}}
+								<li class="shift flexrow {{ifThen chosen 'chosen' ''}}">
+									<a
+										class="shift-pick"
+										data-action="toggleShift"
+										data-key="{{key}}"
+										data-tooltip="CURSEBORNE.Curse.PickShift"
+									>
+										<i class="fa-{{ifThen chosen 'solid' 'regular'}} fa-square-check"></i>
+									</a>
+									<a
+										class="shift-name"
+										data-action="sendShift"
+										data-item-id="{{itemId}}"
+										data-shift-id="{{shiftId}}"
+									>
+										{{name}}
+									</a>
+								</li>
+							{{/each}}
+						</ul>
+					</div>
+				{{/each}}
+			</div>
+		</fieldset>
+	{{/if}}
+
+	{{! Motifs, as on the Spells tab }}
+	{{#if motifs.length}}
+		<fieldset class="motifs">
+			<legend>{{localize "CURSEBORNE.Item.Motif.label.other"}}</legend>
+			<ul class="motifs items-list unlist flexcol">
+				{{#each motifs}}
+					<li class="motif item flexrow" data-item-id="{{item.id}}" data-tooltip="{{tooltip}}">
+						<h4 class="item-name">{{item.name}}</h4>
+					</li>
+				{{/each}}
+			</ul>
+		</fieldset>
+	{{/if}}
+</section>

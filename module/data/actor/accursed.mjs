@@ -67,6 +67,10 @@ export class Accursed extends CurseborneActorBase {
 			}),
 		);
 
+		// Primal wild form: whether it is active, and which shifts are chosen ("lineage:id" or "family:id")
+		schema.wildForm = new fields.BooleanField({ required: true, initial: false });
+		schema.shifts = new fields.SetField(new fields.StringField({ required: true, blank: false }));
+
 		schema.xp = new fields.SchemaField({
 			current: new fields.NumberField({
 				...requiredInteger,
