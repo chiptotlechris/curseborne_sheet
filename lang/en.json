@@ -77,7 +77,7 @@
 							"short": "Long"
 						}
 					},
-					"initiativeOverride": { "label": "Initiative" },
+					"initiativeScore": { "label": "Initiative" },
 					"xp.current": { "label": "Current XP" }
 				}
 			},

@@ -346,7 +346,6 @@ export class AccursedSheet extends CurseborneActorSheet {
 		const formatter = game.i18n.getListFormatter({ type: "conjunction", style: "narrow" });
 		sidebar.initiative = {
 			dice,
-			auto: this.actor.system.initiative.autoDice,
 			tooltip: formatter.format(labels),
 		};
 

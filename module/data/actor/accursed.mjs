@@ -79,13 +79,11 @@ export class Accursed extends CurseborneActorBase {
 			}),
 		);
 
-		// Overrides the initiative pool worked out from skills and attributes; empty means automatic
-		schema.initiativeOverride = new fields.NumberField({
-			required: true,
-			nullable: true,
-			integer: true,
+		// The initiative score: the hits of the latest initiative roll, which can also be set by hand
+		schema.initiativeScore = new fields.NumberField({
+			...requiredInteger,
+			initial: 0,
 			min: 0,
-			initial: null,
 		});
 
 		schema.xp = new fields.SchemaField({
@@ -347,9 +345,8 @@ export class Accursed extends CurseborneActorBase {
 		this.initiative.skill = pool === "athletics" ? "athletics" : "empathy";
 		this.initiative.attribute = pool === "athletics" ? "cunning" : "dexterity";
 		this.initiative.injuryDice = pool === "athletics" ? athletics.injury : empathy.injury;
-		this.initiative.autoDice =
+		this.initiative.dice =
 			pool === "athletics" ? athletics.total + cunning : empathy.total + dexterity;
-		this.initiative.dice = this.initiativeOverride ?? this.initiative.autoDice;
 	}
 
 	/* --------------------------------------------------------------------------------------------- */
@@ -460,19 +457,11 @@ export class Accursed extends CurseborneActorBase {
 	/** @inheritDoc */
 	async rollInitiative(options = {}) {
 		options = this._prepareCommonRollOptions(options);
+		// Each new initiative roll starts from 0; the roll's hits are set once it is made
+		if (this.initiativeScore !== 0) await this.actor.update({ "system.initiativeScore": 0 });
 
 		// Add initiative skill and attribute
 		options.data.sources = options.data.sources || {};
-
-		// A set score replaces the pool from skill and attribute
-		if (this.initiativeOverride !== null) {
-			options.data.sources.pool ??= {
-				id: "pool",
-				type: "pool",
-				value: String(this.initiativeOverride),
-			};
-			return super.rollInitiative(options);
-		}
 
 		if (this.initiative.skill) {
 			options.data.sources.skill ??= {

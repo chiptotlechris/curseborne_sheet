@@ -75,6 +75,14 @@ export class CurseborneRollMessage extends foundry.abstract.TypeDataModel {
 
 		// Integrity/Defense rolls: adjust the associated actor's values based on the roll's tricks (Resist and Dodge)
 		const actor = this.parent.speakerActor;
+
+		// The hits of an initiative roll become the character's initiative score
+		if (type === ROLL_TYPE.INITIATIVE && actor?.isOwner && "initiativeScore" in actor.system) {
+			const score = Math.max(0, this.roll.surplus ?? 0);
+			if (actor.system.initiativeScore !== score) {
+				await actor.update({ "system.initiativeScore": score });
+			}
+		}
 		const typeData = {
 			[ROLL_TYPE.DEFENSE]: { trickIdentifier: "dodge", path: "defense" },
 			[ROLL_TYPE.INTEGRITY]: { trickIdentifier: "resist", path: "integrity" },
