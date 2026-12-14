@@ -57,8 +57,24 @@ SPDX-License-Identifier: CC0-1.0
 				</a>
 			</legend>
 
+			{{! Short summary, so the rules needn't be opened }}
+			{{#if curse.panel.summary.length}}
+				<ul class="ability-summary">
+					{{#each curse.panel.summary}}
+						<li>{{this}}</li>
+					{{/each}}
+				</ul>
+			{{/if}}
+
 			{{! Uses of a stacking ability, each with its benefit and bane }}
 			{{#if curse.panel.stack}}
+				{{#if curse.panel.instances.length}}
+					<div class="instance-head flexrow">
+						<strong>{{curse.panel.optionHeading}}</strong>
+						<strong class="bane">{{localize "CURSEBORNE.Curse.Bane"}}</strong>
+						<span class="spacer"></span>
+					</div>
+				{{/if}}
 				<ul class="instances unlist flexcol">
 					{{#each curse.panel.instances}}
 						<li class="instance flexrow" data-index="{{index}}">
@@ -80,7 +96,7 @@ SPDX-License-Identifier: CC0-1.0
 			{{#if curse.panel.groups.length}}
 				<div class="shift-groups grid grid-2col">
 					{{#each curse.panel.groups}}
-						<div class="shift-group {{state}}">
+						<div class="shift-group {{state}} {{ifThen compact 'compact' ''}}">
 							<h4 class="flexrow">
 								<span>{{name}}</span>
 								<span class="shift-count" {{#if mandatory}}data-tooltip="CURSEBORNE.Curse.MandatoryHint"{{/if}}>
@@ -97,6 +113,7 @@ SPDX-License-Identifier: CC0-1.0
 											data-tooltip="CURSEBORNE.Curse.PickShift"
 										>
 											<i class="fa-{{ifThen chosen 'solid' 'regular'}} fa-square-check"></i>
+											{{#if repeatable}}<span class="times">×{{taken}}</span>{{/if}}
 										</a>
 										<a
 											class="shift-name"
@@ -187,20 +204,6 @@ SPDX-License-Identifier: CC0-1.0
 			{{else}}
 				<p class="hint">{{localize "CURSEBORNE.Curse.NoText"}}</p>
 			{{/if}}
-		</fieldset>
-	{{/if}}
-
-	{{! Motifs, as on the Spells tab }}
-	{{#if motifs.length}}
-		<fieldset class="motifs">
-			<legend>{{localize "CURSEBORNE.Item.Motif.label.other"}}</legend>
-			<ul class="motifs items-list unlist flexcol">
-				{{#each motifs}}
-					<li class="motif item flexrow" data-item-id="{{item.id}}" data-tooltip="{{tooltip}}">
-						<h4 class="item-name">{{item.name}}</h4>
-					</li>
-				{{/each}}
-			</ul>
 		</fieldset>
 	{{/if}}
 </section>

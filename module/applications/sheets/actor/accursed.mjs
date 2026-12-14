@@ -107,10 +107,10 @@ export class AccursedSheet extends CurseborneActorSheet {
 			tabs: [
 				{ id: "main", icon: "fa-solid fa-list" },
 				{ id: "spells", icon: "fa-solid fa-hand-sparkles" },
+				{ id: "curse", icon: "fa-solid fa-dragon" },
 				{ id: "equipment", icon: "fa-solid fa-backpack" },
 				{ id: "social", icon: "fa-solid fa-users" },
 				{ id: "effects", icon: "fa-solid fa-person-rays" },
-				{ id: "curse", icon: "fa-solid fa-dragon" },
 				{ id: "biography", icon: "fa-solid fa-feather" },
 			],
 			initial: "main",
@@ -1196,22 +1196,28 @@ export class AccursedSheet extends CurseborneActorSheet {
 					["family", family],
 				]) {
 					if (!path?.system.shifts?.length) continue;
-					let required = ability.picks[source] ?? 0;
-					if (inDamnation && major?.id === path.id && path.system.damnationPicks) {
-						required = path.system.damnationPicks;
+					const normal = ability.picks[source] ?? 0;
+					let required = normal;
+					if (inDamnation && major) {
+						// In Damnation the major path's list gives the shifts, and the other path gives none
+						required = major.id === path.id ? path.system.damnationPicks || normal : 0;
 					}
-					const count = path.system.shifts.filter((s) => picks.has(`${source}:${s.id}`)).length;
+					const taken = (id) => picks.filter((k) => k === `${source}:${id}`).length;
+					const count = path.system.shifts.reduce((sum, s) => sum + taken(s.id), 0);
 					groups.push({
 						source,
-						name: path.name,
+						name: ability.groupLabel || path.name,
+						compact: path.system.shifts.length > 8,
 						count,
 						required,
 						state: count > required ? "over" : count === required && required > 0 ? "full" : "",
-						mandatory: inDamnation && required > (ability.picks[source] ?? 0),
+						mandatory: inDamnation && required !== normal,
 						shifts: path.system.shifts.map((s) => ({
 							key: `${source}:${s.id}`,
 							name: s.name,
-							chosen: picks.has(`${source}:${s.id}`),
+							taken: taken(s.id),
+							chosen: taken(s.id) > 0,
+							repeatable: s.max > 1,
 							itemId: path.id,
 							shiftId: s.id,
 						})),
@@ -1237,6 +1243,8 @@ export class AccursedSheet extends CurseborneActorSheet {
 				description: await enrichHTML(ability.description, { relativeTo: lineage }),
 				groups,
 				instances,
+				summary: ability.summary ?? [],
+				optionHeading: ability.optionLabel || localize("CURSEBORNE.Curse.Option"),
 			};
 		}
 
@@ -1292,10 +1300,18 @@ export class AccursedSheet extends CurseborneActorSheet {
 	static async _onToggleShift(_event, target) {
 		if (!this.actor.isOwner) return;
 		const key = target.dataset.key;
-		const picks = new Set(this.actor.system.abilityPicks);
-		if (picks.has(key)) picks.delete(key);
-		else picks.add(key);
-		return this.actor.update({ "system.abilityPicks": [...picks] });
+		const [source, id] = key.split(":");
+		const lineage = this.actor.itemTypes.lineage[0];
+		const family = this.actor.itemTypes.family[0];
+		const option = (source === "family" ? family : lineage)?.system.shifts.find((s) => s.id === id);
+		const max = option?.max ?? 1;
+		const picks = [...this.actor.system.abilityPicks];
+		const taken = picks.filter((k) => k === key).length;
+		// Take it once more, up to its maximum; after that it clears again
+		const rest = picks.filter((k) => k !== key);
+		const next = taken >= max ? 0 : taken + 1;
+		for (let i = 0; i < next; i++) rest.push(key);
+		return this.actor.update({ "system.abilityPicks": rest });
 	}
 
 	/**
@@ -1308,25 +1324,48 @@ export class AccursedSheet extends CurseborneActorSheet {
 		const lineage = this.actor.itemTypes.lineage[0];
 		const ability = lineage?.system.ability;
 		if (!ability?.name) return;
+		const esc = foundry.utils.escapeHTML;
 		const options = lineage.system.shifts
-			.map((s) => `<option value="${s.id}">${foundry.utils.escapeHTML(s.name)}</option>`)
+			.map((s) => `<option value="${s.id}">${esc(s.name)}</option>`)
+			.join("");
+		// Banes in groups, with the status effect each suggests
+		const groups = new Map();
+		for (const bane of ability.banes ?? []) {
+			if (!groups.has(bane.group)) groups.set(bane.group, []);
+			groups.get(bane.group).push(bane);
+		}
+		const baneOptions = [...groups]
+			.map(([group, list]) => {
+				const items = list
+					.map((b) => {
+						const text = b.status ? `${b.name} (${b.status})` : b.name;
+						return `<option value="${esc(text)}">${esc(text)}</option>`;
+					})
+					.join("");
+				return `<optgroup label="${esc(group)}">${items}</optgroup>`;
+			})
 			.join("");
 		const choice = await foundry.applications.api.DialogV2.prompt({
 			window: { title: ability.name },
-			content: `<div class="form-group"><label>${foundry.utils.escapeHTML(ability.optionLabel || localize("CURSEBORNE.Curse.Option"))}</label>
-				<div class="form-fields"><select name="option">${options}</select></div></div>
+			content: `<div class="form-group"><label>${esc(ability.optionLabel || localize("CURSEBORNE.Curse.Option"))}</label>
+				<div class="form-fields"><select name="option" required>${options}</select></div></div>
 				<div class="form-group"><label>${localize("CURSEBORNE.Curse.Bane")}</label>
-				<div class="form-fields"><input type="text" name="bane" placeholder="${localize("CURSEBORNE.Curse.BaneHint")}"></div></div>`,
+				<div class="form-fields"><select name="bane"><option value="">—</option>${baneOptions}</select></div></div>
+				<div class="form-group"><label>${localize("CURSEBORNE.Curse.OwnBane")}</label>
+				<div class="form-fields"><input type="text" name="custom" placeholder="${localize("CURSEBORNE.Curse.BaneHint")}"></div>
+				<p class="hint">${localize("CURSEBORNE.Curse.OwnBaneHint")}</p></div>`,
 			ok: {
 				label: localize("CURSEBORNE.Curse.UseAbility"),
 				callback: (_event, button) => ({
 					option: button.form.elements.option.value,
-					bane: button.form.elements.bane.value.trim(),
+					bane: button.form.elements.custom.value.trim() || button.form.elements.bane.value,
 				}),
 			},
 			rejectClose: false,
 		});
 		if (!choice) return;
+		// A bane is part of the price, so the use isn't recorded without one
+		if (!choice.bane) return ui.notifications.warn(localize("CURSEBORNE.Curse.BaneRequired"));
 		await this.#bleedForAbility(ability.cost);
 		const instances = foundry.utils.deepClone(this.actor.toObject().system.abilityInstances);
 		instances.push(choice);

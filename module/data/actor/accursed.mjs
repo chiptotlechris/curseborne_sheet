@@ -70,7 +70,8 @@ export class Accursed extends CurseborneActorBase {
 		// The lineage ability: whether it is on, the options chosen ("lineage:id" or "family:id"),
 		// and, for abilities that stack, each use with its benefit and bane
 		schema.abilityActive = new fields.BooleanField({ required: true, initial: false });
-		schema.abilityPicks = new fields.SetField(new fields.StringField({ required: true, blank: false }));
+		// An option taken twice appears twice
+		schema.abilityPicks = new fields.ArrayField(new fields.StringField({ required: true, blank: false }));
 		schema.abilityInstances = new fields.ArrayField(
 			new fields.SchemaField({
 				option: new fields.StringField({ required: true, blank: true, initial: "" }),
@@ -245,8 +246,10 @@ export class Accursed extends CurseborneActorBase {
 		} else {
 			for (const [source, path] of [["lineage", lineage], ["family", family]]) {
 				for (const option of path?.system.shifts ?? []) {
-					if (this.abilityPicks.has(`${source}:${option.id}`) && has(option.effect)) {
-						out.push({ key: `${source}-${option.id}`, label: option.name, effect: option.effect });
+					if (!has(option.effect)) continue;
+					const taken = this.abilityPicks.filter((k) => k === `${source}:${option.id}`).length;
+					for (let n = 0; n < taken; n++) {
+						out.push({ key: `${source}-${option.id}-${n}`, label: option.name, effect: option.effect });
 					}
 				}
 			}

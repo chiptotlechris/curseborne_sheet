@@ -66,6 +66,8 @@ export class Path extends LimitedActorTypesItem(CurseborneItemBase) {
 				id: new fields.StringField({ required: true, blank: false }),
 				name: new fields.StringField({ required: true, blank: false }),
 				text: new fields.HTMLField({ required: true, blank: true }),
+				// How many times the option can be taken
+				max: new fields.NumberField({ required: true, integer: true, initial: 1, min: 1 }),
 				// What choosing the option does to rolls and armor; `target` is an attribute arena,
 				// "influence", "defense", "intimidation" or empty for everything
 				effect: new fields.SchemaField({

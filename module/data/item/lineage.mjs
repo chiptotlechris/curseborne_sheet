@@ -54,6 +54,18 @@ export class Lineage extends Path {
 				armor: new fields.NumberField({ required: true, integer: true, initial: 0 }),
 			}),
 			description: new fields.HTMLField({ required: true, blank: true, initial: "" }),
+			// A few short lines shown before the full rules are expanded
+			summary: new fields.ArrayField(new fields.StringField({ required: true, blank: false })),
+			// A heading for the option lists, when the path's name doesn't fit (e.g. "Weapon tags")
+			groupLabel: new fields.StringField({ required: true, blank: true, initial: "" }),
+			// Suggested banes for abilities that ask for one
+			banes: new fields.ArrayField(
+				new fields.SchemaField({
+					group: new fields.StringField({ required: true, blank: true, initial: "" }),
+					name: new fields.StringField({ required: true, blank: false }),
+					status: new fields.StringField({ required: true, blank: true, initial: "" }),
+				}),
+			),
 		});
 		return schema;
 	}
