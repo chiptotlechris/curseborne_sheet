@@ -1389,12 +1389,12 @@ export class AccursedSheet extends CurseborneActorSheet {
 				${suggestions ? `<div class="bane-suggestions">${suggestions}</div>` : ""}`,
 			render: (_event, dialog) => {
 				const input = dialog.element.querySelector("input[name=bane]");
-				dialog.element.querySelectorAll("a[data-bane]").forEach((a) =>
+				for (const a of dialog.element.querySelectorAll("a[data-bane]")) {
 					a.addEventListener("click", () => {
 						input.value = a.dataset.bane;
 						input.focus();
-					}),
-				);
+					});
+				}
 			},
 			ok: {
 				label: localize("CURSEBORNE.Curse.UseAbility"),
