@@ -478,7 +478,13 @@ export class Accursed extends CurseborneActorBase {
 			};
 		}
 
-		return super.rollInitiative(options);
+		const result = await super.rollInitiative(options);
+		// The roll's hits become the initiative score; buying Tricks on the message adjusts it later
+		if (result?.roll) {
+			const score = Math.max(0, result.roll.surplus ?? result.roll.total ?? 0);
+			await this.actor.update({ "system.initiativeScore": score });
+		}
+		return result;
 	}
 
 	/**
