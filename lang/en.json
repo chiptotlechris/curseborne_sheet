@@ -33,7 +33,7 @@
 			"Tabs": {
 				"main": "Main",
 				"social": "Social",
-				"biography": "Biography",
+				"biography": "Personal",
 				"spells": "Spells",
 				"equipment": "Equipment",
 				"effects": "Effects"
@@ -76,7 +76,7 @@
 							"short": "Long"
 						}
 					},
-					"xp.current": { "label": "XP" }
+					"xp.current": { "label": "Current XP" }
 				}
 			},
 
@@ -793,8 +793,10 @@
 			"Amount": "XP",
 			"Add": "Add XP",
 			"Spend": "Spend XP",
-			"Earned": "Total XP earned",
-			"Spent": "Total XP spent",
+			"Earned": "Earned",
+			"Spent": "Spent",
+			"EarnedLog": "XP earned",
+			"SpentLog": "XP spent",
 			"EarnedNote": "Note, e.g. date or session",
 			"SpentNote": "What is it being spent on?",
 			"EnterAmount": "Enter an amount of XP first.",

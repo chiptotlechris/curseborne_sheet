@@ -1023,7 +1023,7 @@ export class AccursedSheet extends CurseborneActorSheet {
 	/**
 	 * Prepare the XP summary and log for display on the biography tab.
 	 *
-	 * @returns {{ current: number, earned: number, spent: number, entries: object[] }} The XP context
+	 * @returns {{ current: number, earned: number, spent: number, gains: object[], spends: object[] }} The XP context
 	 */
 	_prepareXp() {
 		const { current, log } = this.actor.system.xp;
@@ -1037,7 +1037,13 @@ export class AccursedSheet extends CurseborneActorSheet {
 				date: new Date(entry.timestamp).toLocaleDateString(game.i18n.lang),
 			}))
 			.reverse(); // Newest first
-		return { current, earned: sum("gain"), spent: sum("spend"), entries };
+		return {
+			current,
+			earned: sum("gain"),
+			spent: sum("spend"),
+			gains: entries.filter((entry) => entry.gain),
+			spends: entries.filter((entry) => !entry.gain),
+		};
 	}
 
 	/**

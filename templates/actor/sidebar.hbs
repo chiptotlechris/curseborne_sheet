@@ -67,46 +67,6 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 				</button>
 			</div>
 
-			{{! Cover }}
-			{{#if cover.enabled}}
-				<div class="cover">
-					<div class="header flexrow">
-						<button type="button" class="unbutton cover align-left" data-action="expandCover">
-							<span class="label flexshrink">{{localize cover.label}}</span>
-							<i class="fa-solid fa-chevron-{{ifThen cover.expanded 'up' 'down' }}"></i>
-						</button>
-					</div>
-					<div class="cover-details grid grid-4col {{ifThen cover.expanded 'expanded' ''}}">
-						{{! Input for Cover value}}
-						{{
-							curse-formInput systemFields.cover formGroupOptions classes="align-left" editable=isEditable
-						}}
-
-						{{! Reset Cover }}
-						<button
-							type="button"
-							class=""
-							data-action="setCover"
-							data-cover="reset"
-							data-tooltip="CURSEBORNE.COVER.None"
-						>
-							<i class="fa-solid fa-shield-slash"></i>
-						</button>
-						{{#each cover.buttons}}
-							<button
-								type="button"
-								class="{{cssClass}}"
-								data-action="setCover"
-								data-cover="{{id}}"
-								data-tooltip="{{label}}"
-							>
-								<i class="{{icon}}"></i>
-							</button>
-						{{/each}}
-					</div>
-				</div>
-			{{/if}}
-
 			{{! Armor }}
 			{{#if armor.enabled}}
 				<div class="track armor flexcol" data-field="system.armor">
