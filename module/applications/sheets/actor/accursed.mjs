@@ -49,6 +49,7 @@ export class AccursedSheet extends CurseborneActorSheet {
 			sendItemTag: this._onSendItemTag,
 			sendItemText: this._onSendItemText,
 			toggleAbility: this._onToggleAbility,
+			syncPaths: this._onSyncPaths,
 			addInstance: this._onAddInstance,
 			removeInstance: this._onRemoveInstance,
 			toggleShift: this._onToggleShift,
@@ -1250,6 +1251,46 @@ export class AccursedSheet extends CurseborneActorSheet {
 			damnation: await enrich(lineage, "damnation"),
 			majorDamnation: major ? await enrich(major, "majorDamnation") : "",
 		};
+	}
+
+	/**
+	 * Refresh the character's lineage, family and role from the Paths compendium, so changes made there
+	 * (new text, abilities, shifts) reach characters that already have the paths.
+	 *
+	 * @this {AccursedSheet}
+	 */
+	static async _onSyncPaths() {
+		if (!this.actor.isOwner) return;
+		const pack = game.packs.get("world.paths");
+		if (!pack) return ui.notifications.warn(localize("CURSEBORNE.Curse.NoPack"));
+		const index = await pack.getIndex({ fields: ["system.identifier"] });
+		const fields = [
+			"description",
+			"skills",
+			"attributes",
+			"inheritance",
+			"damnation",
+			"majorDamnation",
+			"shifts",
+			"damnationPicks",
+			"ability",
+		];
+		const updates = [];
+		for (const type of ["lineage", "family", "role"]) {
+			const item = this.actor.itemTypes[type][0];
+			if (!item) continue;
+			const entry = index.find(
+				(i) => i.type === type && i.system?.identifier === item.system.identifier,
+			);
+			if (!entry) continue;
+			const source = (await pack.getDocument(entry._id)).toObject().system;
+			const system = {};
+			for (const field of fields) if (field in source) system[field] = source[field];
+			updates.push({ _id: item.id, system });
+		}
+		if (!updates.length) return ui.notifications.warn(localize("CURSEBORNE.Curse.NothingToSync"));
+		await this.actor.updateEmbeddedDocuments("Item", updates);
+		ui.notifications.info(localize("CURSEBORNE.Curse.Synced"));
 	}
 
 	/**

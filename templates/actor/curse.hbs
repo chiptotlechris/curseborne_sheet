@@ -10,6 +10,22 @@ SPDX-License-Identifier: CC0-1.0
 		<p class="hint">{{localize "CURSEBORNE.Curse.NoLineage"}}</p>
 	{{/unless}}
 
+	{{#if curse.lineage}}
+		<div class="sync-paths flexrow">
+			{{#unless curse.panel}}
+				<span class="hint">{{localize "CURSEBORNE.Curse.NoAbility"}}</span>
+			{{/unless}}
+			<button
+				type="button"
+				data-action="syncPaths"
+				data-tooltip="CURSEBORNE.Curse.SyncHint"
+			>
+				<i class="fa-solid fa-rotate"></i>
+				{{localize "CURSEBORNE.Curse.Sync"}}
+			</button>
+		</div>
+	{{/if}}
+
 	{{#if curse.inDamnation}}
 		{{#if curse.lineage}}
 			<div class="damnation-banner">
