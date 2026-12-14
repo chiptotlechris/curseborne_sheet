@@ -788,6 +788,21 @@
 		},
 
 		"StatusEffects": "Status Effects",
+		"Experience": {
+			"Title": "Experience",
+			"Amount": "XP",
+			"Add": "Add XP",
+			"Spend": "Spend XP",
+			"Earned": "Total XP earned",
+			"Spent": "Total XP spent",
+			"EarnedNote": "Note, e.g. date or session",
+			"SpentNote": "What is it being spent on?",
+			"EnterAmount": "Enter an amount of XP first.",
+			"NotEnough": "Not enough XP: you are trying to spend {amount}, but only have {current}.",
+			"DeleteTitle": "Delete entry",
+			"DeleteContent": "Delete this entry? Your XP total will be adjusted to undo it.",
+			"Empty": "No XP has been recorded yet."
+		},
 		"StatusEffect": {
 			"Singular": "Status Effect",
 			"Active": "Active Status Effects",

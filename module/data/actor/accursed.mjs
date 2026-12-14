@@ -59,6 +59,20 @@ export class Accursed extends CurseborneActorBase {
 				initial: 0,
 				min: 0,
 			}),
+			// A record of XP earned and spent, newest last
+			log: new fields.ArrayField(
+				new fields.SchemaField({
+					type: new fields.StringField({
+						required: true,
+						blank: false,
+						choices: ["gain", "spend"],
+						initial: "gain",
+					}),
+					amount: new fields.NumberField({ ...requiredInteger, initial: 1, min: 1 }),
+					note: new fields.StringField({ required: true, blank: true, initial: "" }),
+					timestamp: new fields.NumberField({ ...requiredInteger, initial: () => Date.now() }),
+				}),
+			),
 		});
 
 		// Optional UI flags persisted on the character

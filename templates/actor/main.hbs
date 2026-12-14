@@ -6,46 +6,6 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 
 {{! Main Tab }}
 <section class="tab main standard-form {{tab.cssClass}}" data-group="primary" data-tab="main">
-	{{! Paths }}
-	<fieldset class="paths grid">
-		<legend class="flexrow">
-			<span>{{localize "CURSEBORNE.Paths"}}</span>
-			{{#if editable}}
-				<button type="button" class="unbutton add-item" data-action="addItem" data-item-type="path">
-					<i class="fa-solid fa-plus"></i>
-				</button>
-			{{/if}}
-		</legend>
-		<ul class="items-list unlist paths grid grid-3col">
-			{{#each paths}}
-				<li
-					class="path item flexrow {{type}}"
-					data-item-id="{{id}}"
-					data-drag
-					data-tooltip="{{tooltip}}"
-				>
-					<div class="item-name">
-						{{#if img}}
-							<img
-								class="item-image align-right flexshrink"
-								src="{{img}}"
-								alt="{{name}}"
-								width="30"
-								height="30"
-							>
-						{{/if}}
-						<h4 class="item-name">{{name}}</h4>
-					</div>
-					{{#if @root.editable}}
-						<a class="item-control" data-action="contextMenu">
-							<i class="fa-solid fa-fw fa-ellipsis-v"></i>
-						</a>
-					{{/if}}
-				</li>
-			{{/each}}
-		</ul>
-	</fieldset>
-
 	<div class="skills-edges">
 		{{! Skills }}
 		<fieldset class="skills">
@@ -116,38 +76,6 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 			</ul>
 		</fieldset>
 	</div>
-
-	{{! Active status effects, shown only while there are any; toggle one off to remove it from here }}
-	{{#if activeStatusEffects.length}}
-		<fieldset class="active-statuses">
-			<legend>{{localize "CURSEBORNE.StatusEffect.Active"}}</legend>
-			<ul class="active-status-list items-list unlist grid grid-2col">
-				{{#each activeStatusEffects}}
-					<li
-						class="status-effect flexrow active"
-						data-action="sendStatusEffect"
-						data-tooltip="{{tooltip}}"
-						data-status-effect-id="{{id}}"
-					>
-						<img class="icon" src="{{img}}" alt="{{name}}" height="24" width="24" />
-						<span class="title">{{name}}</span>
-						<span class="item-controls flexshrink align-right" data-tooltip-text="{{reason}}">
-							<button
-								type="button"
-								class="item-control unbutton"
-								data-action="toggleStatusEffect"
-								aria-label="{{localize 'CURSEBORNE.StatusEffect.Remove'}}"
-								{{disabled locked}}
-								{{disabled (not @root.editable)}}
-							>
-								<i class="fa-solid fa-toggle-on"></i>
-							</button>
-						</span>
-					</li>
-				{{/each}}
-			</ul>
-		</fieldset>
-	{{/if}}
 
 	<fieldset class="attributes grid grid-3col">
 		<legend>{{localize "CURSEBORNE.Attributes"}}</legend>

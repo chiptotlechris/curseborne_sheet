@@ -6,20 +6,31 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 
 {{! Accursed Sheet Header }}
 <header class="sheet-header">
-	{{! Avatar }}
+	{{! Avatar: the actor image, or the prototype token's image }}
 	<div class="header-left">
 		<img
 			class="profile-img"
-			src="{{actor.img}}"
+			src="{{sidebar.image}}"
+			alt="{{sidebar.imageName}}"
+			height="128"
+			width="128"
+			{{#if editable}}
 			data-edit="img"
 			data-action="onEditImage"
-			alt="{{actor.name}}"
-			height="60"
-			width="60"
+			{{/if}}
 		/>
+		<button
+			type="button"
+			class="unbutton image-toggle"
+			data-action="toggleActorImage"
+			data-tooltip="{{sidebar.imageLabel}}"
+			aria-label="{{localize sidebar.imageLabel}}"
+		>
+			<i class="fa-solid fa-toggle-{{ifThen sidebar.showToken 'on' 'off'}}"></i>
+		</button>
 	</div>
 
-	{{! Name and Entanglement }}
+	{{! Name, Entanglement and Paths }}
 	<div class="header-center">
 		<h1 class="document-name">
 			{{#if editable}}
@@ -31,22 +42,45 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 		<div class="entanglement" data-tooltip="CURSEBORNE.Entanglement">
 			{{curse-formInput systemFields.entanglement formGroupOptions}}
 		</div>
-	</div>
 
-	{{! XP and Time Controls }}
-	<div class="header-right">
-		{{curse-formGroup
-			systemFields.xp.fields.current
-			formGroupOptions
-			classes="xp"}}
-
-		<div class="time-controls flexrow">
-			<button type="button" data-action="nextScene" data-tooltip="CURSEBORNE.NextScene">
-				<i class="fa-solid fa-arrow-right"></i>
-			</button>
-			<button type="button" data-action="nextSession" data-tooltip="CURSEBORNE.NextSession">
-				<i class="fa-solid fa-fast-forward"></i>
-			</button>
-		</div>
+		{{! Paths }}
+		<fieldset class="paths grid">
+			<legend class="flexrow">
+				<span>{{localize "CURSEBORNE.Paths"}}</span>
+				{{#if editable}}
+					<button type="button" class="unbutton add-item" data-action="addItem" data-item-type="path">
+						<i class="fa-solid fa-plus"></i>
+					</button>
+				{{/if}}
+			</legend>
+			<ul class="items-list unlist paths grid grid-3col">
+				{{#each paths}}
+					<li
+						class="path item flexrow {{type}}"
+						data-item-id="{{id}}"
+						data-drag
+						data-tooltip="{{tooltip}}"
+					>
+						<div class="item-name">
+							{{#if img}}
+								<img
+									class="item-image align-right flexshrink"
+									src="{{img}}"
+									alt="{{name}}"
+									width="30"
+									height="30"
+								>
+							{{/if}}
+							<h4 class="item-name">{{name}}</h4>
+						</div>
+						{{#if @root.editable}}
+							<a class="item-control" data-action="contextMenu">
+								<i class="fa-solid fa-fw fa-ellipsis-v"></i>
+							</a>
+						{{/if}}
+					</li>
+				{{/each}}
+			</ul>
+		</fieldset>
 	</div>
 </header>

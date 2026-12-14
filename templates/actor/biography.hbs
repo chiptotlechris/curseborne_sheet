@@ -10,6 +10,103 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 	data-group="primary"
 	data-tab="biography"
 >
+	{{! Experience }}
+	<fieldset class="experience">
+		<legend>{{localize "CURSEBORNE.Experience.Title"}}</legend>
+
+		<div class="xp-summary flexrow">
+			{{curse-formGroup
+				systemFields.xp.fields.current
+				formGroupOptions
+				classes="xp"
+				editable=isEditable}}
+			<span class="xp-stat" data-tooltip="CURSEBORNE.Experience.Earned">
+				<i class="fa-solid fa-arrow-trend-up"></i> {{xp.earned}}
+			</span>
+			<span class="xp-stat" data-tooltip="CURSEBORNE.Experience.Spent">
+				<i class="fa-solid fa-arrow-trend-down"></i> {{xp.spent}}
+			</span>
+		</div>
+
+		{{! Add XP: an amount and a free-text note, such as a date or session }}
+		<div class="xp-entry flexrow">
+			<input
+				type="number"
+				class="xp-amount"
+				min="1"
+				step="1"
+				placeholder="{{localize 'CURSEBORNE.Experience.Amount'}}"
+				{{disabled (not isEditable)}}
+			>
+			<input
+				type="text"
+				class="xp-note"
+				placeholder="{{localize 'CURSEBORNE.Experience.EarnedNote'}}"
+				{{disabled (not isEditable)}}
+			>
+			<button
+				type="button"
+				data-action="logXp"
+				data-xp-type="gain"
+				{{disabled (not isEditable)}}
+			>
+				<i class="fa-solid fa-plus"></i>
+				{{localize "CURSEBORNE.Experience.Add"}}
+			</button>
+		</div>
+
+		{{! Spend XP: an amount and what it is being spent on }}
+		<div class="xp-entry flexrow">
+			<input
+				type="number"
+				class="xp-amount"
+				min="1"
+				step="1"
+				placeholder="{{localize 'CURSEBORNE.Experience.Amount'}}"
+				{{disabled (not isEditable)}}
+			>
+			<input
+				type="text"
+				class="xp-note"
+				placeholder="{{localize 'CURSEBORNE.Experience.SpentNote'}}"
+				{{disabled (not isEditable)}}
+			>
+			<button
+				type="button"
+				data-action="logXp"
+				data-xp-type="spend"
+				{{disabled (not isEditable)}}
+			>
+				<i class="fa-solid fa-minus"></i>
+				{{localize "CURSEBORNE.Experience.Spend"}}
+			</button>
+		</div>
+
+		{{! Log, newest first }}
+		{{#if xp.entries.length}}
+			<ul class="xp-log unlist">
+				{{#each xp.entries}}
+					<li class="xp-log-entry flexrow {{ifThen gain 'gain' 'spend'}}" data-xp-index="{{index}}">
+						<span class="xp-date">{{date}}</span>
+						<span class="xp-amount-label">{{ifThen gain "+" "−"}}{{amount}}</span>
+						<span class="xp-note-label">{{note}}</span>
+						{{#if @root.isEditable}}
+							<a
+								class="item-control"
+								data-action="deleteXpEntry"
+								data-tooltip="CURSEBORNE.Experience.DeleteTitle"
+							>
+								<i class="fa-solid fa-trash"></i>
+							</a>
+						{{/if}}
+					</li>
+				{{/each}}
+			</ul>
+		{{else}}
+			<p class="xp-empty">{{localize "CURSEBORNE.Experience.Empty"}}</p>
+		{{/if}}
+	</fieldset>
+
 	{{! Torments }}
 	{{#if hasTorments}}
 		<fieldset class="torments">

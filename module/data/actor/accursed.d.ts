@@ -30,6 +30,7 @@ declare module "./accursed.mjs" {
 
 		xp: {
 			current: number;
+			log: { type: "gain" | "spend"; amount: number; note: string; timestamp: number }[];
 		};
 
 		ui: {

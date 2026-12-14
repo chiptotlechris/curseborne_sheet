@@ -99,7 +99,7 @@
 		margin-left: var(--sidebar-width);
 	}
 
-	/* Accursed sheet header, containing portrait, name, xp, and time controls */
+	/* Accursed sheet header, containing the portrait, name, entanglement and paths */
 	header.sheet-header {
 		display: flex;
 		align-items: center;
@@ -107,26 +107,40 @@
 		padding: 0.5rem;
 		padding-right: 1rem;
 		color: var(--color-text);
-		min-height: 80px;
-		max-height: 80px;
-		overflow: hidden;
-		gap: 0.5rem;
+		min-height: 150px;
+		gap: 0.75rem;
 
 		.header-left {
+			position: relative;
+			flex: 0 0 auto;
 			align-self: flex-start;
 		}
 
 		.profile-img {
-			width: 60px;
-			height: 60px;
-			border-radius: 50%;
-			object-fit: cover;
-			border: 2px solid var(--color-secondary);
+			display: block;
+			width: 134px;
+			height: 134px;
+			border-radius: 8px;
+			object-fit: contain;
+			border: 1px solid var(--color-border);
+			background: var(--color-background-75);
+		}
+
+		/* Toggles between the actor image and its token image */
+		.image-toggle {
+			position: absolute;
+			right: 4px;
+			bottom: 4px;
+			padding: 2px 5px;
+			border-radius: 4px;
+			background: rgba(0, 0, 0, 0.6);
+			color: var(--color-text);
 		}
 
 		.header-center {
 			flex: 1;
 			text-align: center;
+			min-width: 0;
 
 			input {
 				text-align: center;
@@ -138,30 +152,11 @@
 				max-width: min-content;
 				justify-self: center;
 			}
-		}
 
-		.header-right {
-			display: flex;
-			flex-direction: column;
-			align-items: flex-end;
-		}
-
-		.xp {
-			display: flex;
-			align-items: center;
-			gap: 0.25rem;
-			input {
-				text-align: center;
-				max-width: 40px;
+			.paths {
+				margin-top: 0.25rem;
+				text-align: left;
 			}
-		}
-		.time-controls {
-			gap: 0.5rem;
-		}
-		.time-controls button {
-			margin-top: 0.25rem;
-			padding: 0.3rem 0.5rem;
-			cursor: pointer;
 		}
 	}
 
@@ -201,30 +196,6 @@
 			}
 			.item-control {
 				min-width: 10px;
-			}
-		}
-	}
-
-	/* Active status effects on the main tab */
-	.active-statuses {
-		.status-effect {
-			align-items: center;
-			gap: 6px;
-			padding: 2px 4px;
-			cursor: pointer;
-
-			.title {
-				flex: 1;
-				font-weight: bold;
-			}
-
-			.icon {
-				flex: 0 0 24px;
-				border: none;
-			}
-
-			&:hover .title {
-				text-shadow: 0 0 5px var(--color-text);
 			}
 		}
 	}
@@ -343,44 +314,27 @@
 			}
 		}
 
-		/* Actor Image */
-		.actor-image {
-			display: flex;
-			justify-content: center;
-			align-items: center;
-			border: 1px solid var(--color-border);
-			border-radius: 8px;
-			margin: 0 5px;
+		/* Active status effects */
+		.active-statuses {
+			.status-effect {
+				align-items: center;
+				gap: 6px;
+				padding: 2px 4px;
+				cursor: pointer;
 
-			min-width: 212px;
-			min-height: 212px;
-
-			button {
-				display: none;
-				position: absolute;
-				border-radius: 8px 8px 0 0;
-				top: 16px;
-				left: 5px;
-				right: 20px;
-				background: rgba(0, 0, 0, 0.6);
-				color: var(--color-text);
-				text-align: center;
-				font-size: 0.8rem;
-				font-weight: bold;
-				padding: 0.5rem;
-
-				&:is(.actor-image.editable &):not(.sidebar-collapsed &) {
-					display: block;
+				.title {
+					flex: 1;
+					font-weight: bold;
 				}
-			}
 
-			img {
-				width: auto;
-				min-height: 210px;
-				min-width: 210px;
-				/* height: 100%; */
-				object-fit: contain; /* Maintain aspect ratio and ensure visibility */
-				border-radius: 8px; /* Subtle corner rounding */
+				.icon {
+					flex: 0 0 24px;
+					border: none;
+				}
+
+				&:hover .title {
+					text-shadow: 0 0 5px var(--color-text);
+				}
 			}
 		}
 
@@ -788,6 +742,85 @@
 					}
 				}
 			}
+		}
+	}
+
+	section.tab.biography .experience {
+		display: flex;
+		flex-direction: column;
+		gap: 0.4rem;
+
+		.xp-summary {
+			align-items: center;
+			gap: 1rem;
+
+			.xp input {
+				text-align: center;
+				max-width: 60px;
+			}
+		}
+
+		.xp-stat {
+			color: var(--color-text-subtle);
+			white-space: nowrap;
+		}
+
+		.xp-entry {
+			gap: 0.4rem;
+			align-items: center;
+
+			.xp-amount {
+				flex: 0 0 70px;
+				text-align: center;
+			}
+
+			.xp-note {
+				flex: 1;
+			}
+
+			button {
+				flex: 0 0 auto;
+				white-space: nowrap;
+			}
+		}
+
+		.xp-log {
+			max-height: 200px;
+			overflow-y: auto;
+
+			.xp-log-entry {
+				gap: 0.5rem;
+				align-items: center;
+				padding: 2px 4px;
+				border-bottom: 1px solid var(--color-border);
+
+				.xp-date {
+					flex: 0 0 80px;
+					color: var(--color-text-subtle);
+				}
+
+				.xp-amount-label {
+					flex: 0 0 50px;
+					font-weight: bold;
+				}
+
+				.xp-note-label {
+					flex: 1;
+				}
+
+				&.gain .xp-amount-label {
+					color: var(--color-success, #4a9a4a);
+				}
+
+				&.spend .xp-amount-label {
+					color: var(--color-error, #b04040);
+				}
+			}
+		}
+
+		.xp-empty {
+			margin: 0;
+			color: var(--color-text-subtle);
 		}
 	}
 

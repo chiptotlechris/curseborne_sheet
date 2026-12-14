@@ -32,6 +32,8 @@ export class AccursedSheet extends CurseborneActorSheet {
 			sendAdvance: this._onSendAdvance,
 			spendCost: this._onSpendCost,
 			toggleAdvances: this._onToggleAdvances,
+			logXp: this._onLogXp,
+			deleteXpEntry: this._onDeleteXpEntry,
 		},
 	};
 
@@ -144,6 +146,7 @@ export class AccursedSheet extends CurseborneActorSheet {
 		context.hasTorments = true;
 		context.torments = await this._prepareTorments(context);
 		context.aspirations = await this._prepareAspirations(context);
+		context.xp = this._prepareXp();
 
 		const { bonds, contacts } = await this._prepareSocials(context);
 		Object.assign(context, { bonds, contacts });
@@ -1015,6 +1018,87 @@ export class AccursedSheet extends CurseborneActorSheet {
 		if (!advanceList[index]) return;
 		advanceList[index].owned = !advanceList[index].owned;
 		return item.update({ "system.advanceList": advanceList });
+	}
+
+	/**
+	 * Prepare the XP summary and log for display on the biography tab.
+	 *
+	 * @returns {{ current: number, earned: number, spent: number, entries: object[] }} The XP context
+	 */
+	_prepareXp() {
+		const { current, log } = this.actor.system.xp;
+		const sum = (type) =>
+			log.filter((entry) => entry.type === type).reduce((total, entry) => total + entry.amount, 0);
+		const entries = log
+			.map((entry, index) => ({
+				...entry,
+				index,
+				gain: entry.type === "gain",
+				date: new Date(entry.timestamp).toLocaleDateString(game.i18n.lang),
+			}))
+			.reverse(); // Newest first
+		return { current, earned: sum("gain"), spent: sum("spend"), entries };
+	}
+
+	/**
+	 * Add XP to, or spend XP from, the actor, recording it in the XP log.
+	 *
+	 * @this {AccursedSheet}
+	 * @param {Event} _event - The triggering event
+	 * @param {HTMLElement} target - The button, with the type of entry in its `data-xp-type`
+	 */
+	static async _onLogXp(_event, target) {
+		if (!this.actor.isOwner) return;
+		const type = target.dataset.xpType === "spend" ? "spend" : "gain";
+		const box = target.closest(".xp-entry");
+		const amount = Math.trunc(Number(box?.querySelector(".xp-amount")?.value));
+		const note = box?.querySelector(".xp-note")?.value.trim() ?? "";
+		if (!(amount > 0)) {
+			return ui.notifications.warn(localize("CURSEBORNE.Experience.EnterAmount"));
+		}
+
+		const { current } = this.actor.system.xp;
+		if (type === "spend" && amount > current) {
+			return ui.notifications.warn(
+				game.i18n.format("CURSEBORNE.Experience.NotEnough", { amount, current }),
+			);
+		}
+
+		const log = foundry.utils.deepClone(this.actor.toObject().system.xp.log);
+		log.push({ type, amount, note, timestamp: Date.now() });
+		return this.actor.update({
+			"system.xp.current": type === "gain" ? current + amount : current - amount,
+			"system.xp.log": log,
+		});
+	}
+
+	/**
+	 * Remove an entry from the XP log, undoing its effect on the XP total.
+	 *
+	 * @this {AccursedSheet}
+	 * @param {Event} _event - The triggering event
+	 * @param {HTMLElement} target - The target element
+	 */
+	static async _onDeleteXpEntry(_event, target) {
+		if (!this.actor.isOwner) return;
+		const index = Number(target.closest("[data-xp-index]")?.dataset.xpIndex);
+		const log = foundry.utils.deepClone(this.actor.toObject().system.xp.log);
+		const [entry] = Number.isNaN(index) ? [] : log.splice(index, 1);
+		if (!entry) return;
+
+		const confirmed = await foundry.applications.api.DialogV2.confirm({
+			window: { title: localize("CURSEBORNE.Experience.DeleteTitle") },
+			content: `<p>${localize("CURSEBORNE.Experience.DeleteContent")}</p>`,
+			rejectClose: false,
+		});
+		if (!confirmed) return;
+
+		const { current } = this.actor.system.xp;
+		const delta = entry.type === "gain" ? -entry.amount : entry.amount;
+		return this.actor.update({
+			"system.xp.current": Math.max(0, current + delta),
+			"system.xp.log": log,
+		});
 	}
 
 	/**

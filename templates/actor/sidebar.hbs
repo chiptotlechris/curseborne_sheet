@@ -13,27 +13,6 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 
 	{{! Actual sidebar contents}}
 	<div class="sidebar-content standard-form">
-		{{! Actor Portrait / Token Image }}
-		<div class="actor-image {{ifThen editable 'editable' ''}}">
-			{{! Toggle between token and actor image }}
-			<button type="button" class="unbutton" data-action="toggleActorImage">
-				<i class="fa-solid fa-toggle-{{ifThen sidebar.showToken 'on' 'off'}}"></i>
-				{{localize sidebar.imageLabel}}
-			</button>
-
-			{{! Actual image }}
-			<img
-				src="{{sidebar.image}}"
-				alt="{{sidebar.imageName}}"
-				width="210"
-				height="210"
-				{{#if editable }}
-				data-action="onEditImage"
-				data-edit="img"
-				{{/if }}
-			/>
-		</div>
-
 		<fieldset class="curse">
 			<legend>{{localize "CURSEBORNE.TheCurse"}}</legend>
 			{{! Curse Dice }}
@@ -179,5 +158,34 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 				</div>
 			</div>
 		</fieldset>
+		{{! Active status effects, shown only while there are any; toggle one off to remove it from here }}
+		{{#if activeStatusEffects.length}}
+			<fieldset class="active-statuses">
+				<legend>{{localize "CURSEBORNE.StatusEffect.Active"}}</legend>
+				<ul class="active-status-list items-list unlist flexcol">
+					{{#each activeStatusEffects}}
+						<li
+							class="status-effect flexrow active"
+							data-action="sendStatusEffect"
+							data-status-effect-id="{{id}}"
+						>
+							<img class="icon" src="{{img}}" alt="{{name}}" height="24" width="24" />
+							<span class="title">{{name}}</span>
+							<span class="item-controls flexshrink align-right" data-tooltip-text="{{reason}}">
+								<button
+									type="button"
+									class="item-control unbutton"
+									data-action="toggleStatusEffect"
+									aria-label="{{localize 'CURSEBORNE.StatusEffect.Remove'}}"
+									{{#if locked}}disabled{{else if (not @root.isEditable)}}disabled{{/if}}
+								>
+									<i class="fa-solid fa-toggle-on"></i>
+								</button>
+							</span>
+						</li>
+					{{/each}}
+				</ul>
+			</fieldset>
+		{{/if}}
 	</div>
 </section>

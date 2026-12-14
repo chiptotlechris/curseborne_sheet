@@ -3,8 +3,7 @@
 // SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 
 import { DragDropMixin } from "@applications/common/drag-drop.mjs";
-import { CurseborneTooltipManager } from "@applications/tooltip.mjs";
-import { getStatusEffectHTML, getStatusPage } from "@helpers/status-effects.mjs";
+import { getStatusEffectHTML } from "@helpers/status-effects.mjs";
 import { localize, staticID } from "@helpers/utils.mjs";
 import { TabsMixin } from "../../common/tabs.mjs";
 import { CurseborneDocumentSheetMixin } from "../document-mixin.mjs";
@@ -87,7 +86,7 @@ export class CurseborneActorSheet extends CurseborneDocumentSheetMixin(
 	async _prepareStatusEffects(_context, _options) {
 		const effects = Object.entries(curseborne.config.STATUS_EFFECTS)
 			.map(([id, effect]) => {
-				const { name, reference, img: icon, pseudo = false } = effect;
+				const { name, img: icon, pseudo = false } = effect;
 				if (pseudo) return undefined;
 				const docId = staticID(`curse${id}`);
 				const existingEffect = this.actor.effects.get(docId);
@@ -112,26 +111,12 @@ export class CurseborneActorSheet extends CurseborneDocumentSheetMixin(
 					});
 				}
 
-				// Rules text is loaded on hover from the status effect journal, if there is one;
-				// otherwise fall back to a reference configured for the status effect.
 				const statusImg = img || icon || "icons/svg/mystery-man.svg";
-				const tooltip = getStatusPage(id)
-					? CurseborneTooltipManager.implementation.createPlaceholder({
-							statusEffect: id,
-							img: statusImg,
-						})
-					: reference
-						? CurseborneTooltipManager.implementation.createPlaceholder({ uuid: reference })
-						: CurseborneTooltipManager.implementation.createPlaceholder({
-								statusEffect: id,
-								img: statusImg,
-							});
 
 				return {
 					name: localize(name),
 					img: statusImg,
 					id,
-					tooltip,
 					active: aeActive || statusActive,
 					locked: !aeActive && this.actor.statuses.has(id),
 					cssClass: active ? "active" : "",
