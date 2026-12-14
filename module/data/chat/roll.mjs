@@ -526,7 +526,12 @@ export class CurseborneRollMessage extends foundry.abstract.TypeDataModel {
 				return true;
 			},
 			position,
-			relevantTypes: relevantTrickTypes(this.roll.data),
+			// Curse dice tricks follow the groups that suit the roll itself
+			relevantTypes: [
+				...relevantTrickTypes(this.roll.data).filter((t) => t !== "general"),
+				...(this.roll.curseTerm.total >= 1 ? ["curseDice"] : []),
+				"general",
+			],
 			id: `trick-selector-${this.parent.id}`,
 		});
 		const trickData = {
