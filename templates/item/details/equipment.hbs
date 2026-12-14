@@ -19,7 +19,49 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 
 	{{#if (not (eq system.type "armor"))}}
 		{{curse-formGroup systemFields.enhancement formGroupOptions}}
+
+		{{! The skill that is rolled by default when the item is used }}
+		<div class="form-group">
+			<label>{{localize "CURSEBORNE.Equipped.Skill"}}</label>
+			<div class="form-fields">
+				<select name="system.skill">
+					{{selectOptions skillChoices selected=system.skill blank=(localize "CURSEBORNE.Equipped.NoSkill")}}
+				</select>
+			</div>
+			<p class="hint">{{localize "CURSEBORNE.Equipped.SkillHint"}}</p>
+		</div>
 	{{/if}}
+
+	{{! Tags; click one to send it to chat, or drop one from the tag journal onto this sheet }}
+	<fieldset class="item-tags">
+		<legend>{{localize "CURSEBORNE.Armor.Tags"}}</legend>
+		<div class="armor-tags-header flexrow">
+			{{#if tagLimited}}
+				<span class="tag-count {{tagState}}" data-tooltip="CURSEBORNE.Tags.Limit">
+					{{system.tags.length}}/2
+				</span>
+			{{/if}}
+			<button
+				type="button"
+				class="unbutton add-tag"
+				data-action="addItemTag"
+				data-tooltip="CURSEBORNE.Armor.AddTag"
+				aria-label="{{localize 'CURSEBORNE.Armor.AddTag'}}"
+			>
+				<i class="fa-solid fa-plus"></i>
+			</button>
+		</div>
+		<ul class="armor-tag-list unlist">
+			{{#each itemTags}}
+				<li class="armor-tag flexrow" data-tag-index="{{index}}">
+					<a class="tag-name" data-action="sendItemTag">{{label}}</a>
+					<a class="tag-remove" data-action="removeItemTag" data-tooltip="CURSEBORNE.Armor.RemoveTag">
+						<i class="fa-solid fa-xmark"></i>
+					</a>
+				</li>
+			{{/each}}
+		</ul>
+	</fieldset>
 
 	{{! Equipped State, if the item is embedded in an actor}}
 	{{#if item.parent}}

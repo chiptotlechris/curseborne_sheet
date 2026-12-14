@@ -173,6 +173,17 @@ export class TrickSelector extends ApplicationV2 {
 			context.groups.get(type).choices.push(choice);
 		}
 
+		// List the groups that suit the roll first, marked as relevant, and all others after them
+		const relevant = this.options.relevantTypes ?? [];
+		const ordered = new foundry.utils.Collection();
+		for (const type of relevant) {
+			if (context.groups.has(type)) ordered.set(type, { ...context.groups.get(type), relevant: true });
+		}
+		for (const [type, group] of context.groups.entries()) {
+			if (!ordered.has(type)) ordered.set(type, group);
+		}
+		context.groups = ordered;
+
 		context.searchInput = this._searchText;
 		context.needsSearch = choices.length > 10;
 
@@ -200,14 +211,15 @@ export class TrickSelector extends ApplicationV2 {
 		elements.push(content);
 
 		// Create one element for each group of tricks, containing a header and an ul of tricks
-		for (const { type, label, choices } of context.groups) {
+		for (const { type, label, choices, relevant } of context.groups) {
 			if (choices.length === 0) continue;
 			const trickList = document.createElement("ul");
 			trickList.classList.add("tricks", "unlist");
+			if (relevant) trickList.classList.add("relevant");
 			trickList.insertAdjacentHTML(
 				"beforeend",
 				`<li class="flexrow header" data-type="${type}">
-							<span class="name">${game.i18n.localize(label)}</span>
+							<span class="name">${game.i18n.localize(label)}</span>${relevant ? '<i class="fa-solid fa-star relevant-mark" data-tooltip="CURSEBORNE.Item.Trick.Relevant"></i>' : ""}
 						</li>`,
 			);
 			for (const trick of choices) {

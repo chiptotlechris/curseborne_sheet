@@ -6,7 +6,14 @@ import { CurseborneTooltipManager } from "@applications/tooltip.mjs";
 import { CurseborneItem } from "@documents/item.mjs";
 import { SessionSetting } from "@helpers/session-setting.mjs";
 import { localize, staticID, systemTemplate } from "@helpers/utils.mjs";
-import { getArmorTagHTML, getRulesPage, getRulesPages } from "@helpers/rules-text.mjs";
+import {
+	addTag,
+	getArmorTagHTML,
+	getRulesPage,
+	getRulesPages,
+	sendItemTag,
+	tagFromDrop,
+} from "@helpers/rules-text.mjs";
 import { costLabel } from "@models/item/spell.mjs";
 import { CurseborneActorSheet } from "./base.mjs";
 
@@ -38,6 +45,7 @@ export class AccursedSheet extends CurseborneActorSheet {
 			addArmorTag: this._onAddArmorTag,
 			removeArmorTag: this._onRemoveArmorTag,
 			sendArmorTag: this._onSendArmorTag,
+			sendItemTag: this._onSendItemTag,
 			deleteXpEntry: this._onDeleteXpEntry,
 		},
 	};
@@ -710,6 +718,19 @@ export class AccursedSheet extends CurseborneActorSheet {
 			});
 		}
 
+		// Equipped weapons and tools are also shown in the sidebar
+		equipmentContext.equipped = items
+			.filter((item) => item.system.equipped && item.system.type !== "armor")
+			.sort((a, b) => a.sort - b.sort)
+			.map((item) => ({
+				id: item.id,
+				name: item.name,
+				img: item.img,
+				enhancement: item.system.enhancement,
+				skill: item.system.skill,
+				tags: item.system.tagContext,
+			}));
+
 		// Sort equipment items by their sort value within each section
 		for (const section of Object.values(equipmentContext.sections)) {
 			section.items.sort((a, b) => a.item.sort - b.item.sort);
@@ -1124,6 +1145,45 @@ export class AccursedSheet extends CurseborneActorSheet {
 			speaker: ChatMessage.implementation.getSpeaker({ actor: this.actor }),
 			content: await getArmorTagHTML(tag.id, tag.note),
 		});
+	}
+
+	/**
+	 * Accept tags dragged from the tag journals onto an item or onto the armor.
+	 *
+	 * @inheritDoc
+	 */
+	async _onDrop(event) {
+		const data = foundry.applications.ux.TextEditor.getDragEventData(event);
+		const tag = await tagFromDrop(data);
+		if (!tag) return super._onDrop(event);
+		if (!this.actor.isOwner) return;
+
+		// Armor tags go onto the actor's armor
+		if (tag.kind === "armorTags" && event.target.closest(".armor-section")) {
+			const armorTags = foundry.utils.deepClone(this.actor.toObject().system.armorTags);
+			armorTags.push({ id: tag.id, note: "" });
+			return this.actor.update({ "system.armorTags": armorTags });
+		}
+
+		const itemId = event.target.closest("[data-item-id]")?.dataset.itemId;
+		const item = itemId ? this.actor.items.get(itemId) : null;
+		if (item?.type !== "equipment" || item.system.tagKind !== tag.kind) {
+			return ui.notifications.warn(localize("CURSEBORNE.Tags.NoItem"));
+		}
+		return addTag(item, { id: tag.id, note: "" });
+	}
+
+	/**
+	 * Send one of an equipped item's tags to chat.
+	 *
+	 * @this {AccursedSheet}
+	 * @param {Event} _event - The triggering event
+	 * @param {HTMLElement} target - The target element
+	 */
+	static async _onSendItemTag(_event, target) {
+		const item = this.actor.items.get(target.closest("[data-item-id]")?.dataset.itemId);
+		const index = Number(target.closest("[data-tag-index]")?.dataset.tagIndex);
+		if (item) return sendItemTag(item, index);
 	}
 
 	/**

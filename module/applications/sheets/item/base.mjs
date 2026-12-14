@@ -5,7 +5,8 @@
 import { DragDropMixin } from "@applications/_module.mjs";
 import { CurseborneModifiersMixin } from "@applications/common/modifiers.mjs";
 import { CurseborneItem } from "@documents/item.mjs";
-import { systemTemplate } from "../../../helpers/utils.mjs";
+import { addTag, pickTag, sendItemTag, tagFromDrop } from "../../../helpers/rules-text.mjs";
+import { localize, systemTemplate } from "../../../helpers/utils.mjs";
 import { TabsMixin } from "../../common/tabs.mjs";
 import { CurseborneDocumentSheetMixin } from "../document-mixin.mjs";
 
@@ -44,6 +45,9 @@ export class CurseborneItemSheet extends CurseborneModifiersMixin.mixin(
 			showArtwork: this._showArtwork,
 			addAdvance: this._addAdvance,
 			removeAdvance: this._removeAdvance,
+			addItemTag: this._addItemTag,
+			removeItemTag: this._removeItemTag,
+			sendItemTag: this._sendItemTag,
 		},
 	};
 
@@ -335,6 +339,59 @@ export class CurseborneItemSheet extends CurseborneModifiersMixin.mixin(
 	}
 
 	/* --------------------------------------------------------------------------------------------- */
+
+	/** @inheritDoc */
+	async _onDrop(event) {
+		const data = foundry.applications.ux.TextEditor.getDragEventData(event);
+		const tag = await tagFromDrop(data);
+		if (tag && this.item.type === "equipment") {
+			if (!this.item.isOwner) return;
+			if (tag.kind !== this.item.system.tagKind) {
+				return ui.notifications.warn(localize("CURSEBORNE.Tags.NoItem"));
+			}
+			return addTag(this.item, { id: tag.id, note: "" });
+		}
+		return super._onDrop(event);
+	}
+
+	/**
+	 * Add a tag to this item, picked from a list.
+	 *
+	 * @this {CurseborneItemSheet}
+	 */
+	static async _addItemTag() {
+		if (!this.item.isOwner) return;
+		const choice = await pickTag(this.item.system.tagKind);
+		if (choice) return addTag(this.item, choice);
+	}
+
+	/**
+	 * Remove one of this item's tags.
+	 *
+	 * @this {CurseborneItemSheet}
+	 * @param {Event} _event - The triggering event
+	 * @param {HTMLElement} target - The target element
+	 */
+	static async _removeItemTag(_event, target) {
+		if (!this.item.isOwner) return;
+		const index = Number(target.closest("[data-tag-index]")?.dataset.tagIndex);
+		const tags = foundry.utils.deepClone(this.item.toObject().system.tags);
+		if (Number.isNaN(index) || !tags[index]) return;
+		tags.splice(index, 1);
+		return this.item.update({ "system.tags": tags });
+	}
+
+	/**
+	 * Send one of this item's tags to chat.
+	 *
+	 * @this {CurseborneItemSheet}
+	 * @param {Event} _event - The triggering event
+	 * @param {HTMLElement} target - The target element
+	 */
+	static async _sendItemTag(_event, target) {
+		const index = Number(target.closest("[data-tag-index]")?.dataset.tagIndex);
+		return sendItemTag(this.item, index);
+	}
 
 	/**
 	 * Handle dropping of an item reference or item data onto an Actor Sheet

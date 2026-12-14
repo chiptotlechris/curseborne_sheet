@@ -67,6 +67,35 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 				</button>
 			</div>
 
+			{{! Injuries }}
+			<div class="track injuries flexcol" data-field="system.injuries">
+				<span class="track-label">{{injuries.label}}</span>
+				<div class="injury-levels">
+					{{#each injuries.levels}}
+						<div class="injury-level">
+							<div
+								class="injury-label {{ifThen active 'active' ''}}"
+								data-tooltip="{{label}}"
+								data-tooltip-direction="UP"
+							>
+								<i class="{{icon}}"></i>
+							</div>
+							<div class="track-boxes">
+								{{#each boxes}}
+									<div
+										class="track-box {{ifThen filled 'filled' ''}}"
+										data-index="{{index}}"
+										data-action="setTrack"
+									>
+										<i class="fa-regular fa-square"></i>
+									</div>
+								{{/each}}
+							</div>
+						</div>
+					{{/each}}
+				</div>
+			</div>
+
 			{{! Armor: the number of boxes, the boxes themselves, and the armor's tags }}
 			<div class="armor-section flexcol">
 				<div class="armor-rating flexrow">
@@ -145,36 +174,49 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 					</ul>
 				</div>
 			</div>
-
-			{{! Injuries }}
-			<div class="track injuries flexcol" data-field="system.injuries">
-				<span class="track-label">{{injuries.label}}</span>
-				<div class="injury-levels">
-					{{#each injuries.levels}}
-						<div class="injury-level">
-							<div
-								class="injury-label {{ifThen active 'active' ''}}"
-								data-tooltip="{{label}}"
-								data-tooltip-direction="UP"
-							>
-								<i class="{{icon}}"></i>
-							</div>
-							<div class="track-boxes">
-								{{#each boxes}}
-									<div
-										class="track-box {{ifThen filled 'filled' ''}}"
-										data-index="{{index}}"
-										data-action="setTrack"
-									>
-										<i class="fa-regular fa-square"></i>
-									</div>
-								{{/each}}
-							</div>
-						</div>
-					{{/each}}
-				</div>
-			</div>
 		</fieldset>
+
+		{{! Equipped weapons and tools; toggle one off to put it away }}
+		{{#if equipment.equipped.length}}
+			<fieldset class="equipped-items">
+				<legend>{{localize "CURSEBORNE.Equipped.Title"}}</legend>
+				<ul class="equipped-list items-list unlist flexcol">
+					{{#each equipment.equipped}}
+						<li class="equipped-item flexcol" data-item-id="{{id}}">
+							<div class="equipped-main flexrow">
+								<img class="icon" src="{{img}}" alt="{{name}}" height="24" width="24" />
+								<a
+									class="title"
+									data-action="roll"
+									data-tooltip="CURSEBORNE.Equipped.Roll"
+								>
+									{{name}}
+								</a>
+								<span class="enhancement flexshrink" data-tooltip="CURSEBORNE.Item.Equipment.FIELDS.enhancement.label">
+									+{{enhancement}}
+								</span>
+								<button
+									type="button"
+									class="item-control unbutton flexshrink"
+									data-action="toggleEquipped"
+									{{#if (not @root.isEditable)}}disabled{{/if}}
+								>
+									<i class="fa-solid fa-toggle-on"></i>
+								</button>
+							</div>
+							{{#if tags.length}}
+								<ul class="armor-tag-list unlist">
+									{{#each tags}}
+										<li class="armor-tag flexrow" data-tag-index="{{index}}">
+											<a class="tag-name" data-action="sendItemTag">{{label}}</a>
+										</li>
+									{{/each}}
+								</ul>
+							{{/if}}
+						</li>
+					{{/each}}
+				</ul>
+			</fieldset>
 		{{! Active status effects, shown only while there are any; toggle one off to remove it from here }}
 		{{#if activeStatusEffects.length}}
 			<fieldset class="active-statuses">

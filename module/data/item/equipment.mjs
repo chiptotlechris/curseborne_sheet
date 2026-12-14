@@ -2,10 +2,34 @@
 //
 // SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 
+import { getRulesPage } from "@helpers/rules-text.mjs";
 import { requiredInteger, toLabelObject } from "@helpers/utils.mjs";
 import { CollectionField } from "@models/fields/object.mjs";
 import { Complication, Enhancement } from "@models/modifiers.mjs";
 import { CurseborneItemBase, LimitedActorTypesItem } from "./base.mjs";
+
+/** The kind of tag each type of equipment can have. */
+export const EQUIPMENT_TAG_KINDS = { weapon: "weaponTags", tool: "toolTags", armor: "armorTags" };
+
+/** Skills an item can be associated with; close and ranged combat come first. */
+export const EQUIPMENT_SKILLS = {
+	closeCombat: "Close Combat",
+	rangedCombat: "Ranged Combat",
+	artistry: "Artistry",
+	athletics: "Athletics",
+	culture: "Culture",
+	empathy: "Empathy",
+	enigmas: "Enigmas",
+	esoterica: "Esoterica",
+	larceny: "Larceny",
+	leadership: "Leadership",
+	medicine: "Medicine",
+	persuasion: "Persuasion",
+	pilot: "Pilot",
+	science: "Science",
+	survival: "Survival",
+	technology: "Technology",
+};
 
 export class Equipment extends LimitedActorTypesItem(CurseborneItemBase) {
 	/** @inheritDoc */
@@ -40,6 +64,17 @@ export class Equipment extends LimitedActorTypesItem(CurseborneItemBase) {
 			integer: true,
 			min: 0,
 		});
+
+		// The skill that is rolled by default when this item is used
+		schema.skill = new fields.StringField({ required: true, blank: true, initial: "" });
+
+		// Tags, picked from the imported tag journals
+		schema.tags = new fields.ArrayField(
+			new fields.SchemaField({
+				id: new fields.StringField({ required: true, blank: false }),
+				note: new fields.StringField({ required: true, blank: true, initial: "" }),
+			}),
+		);
 
 		schema.enhancement = new fields.NumberField({
 			...requiredInteger,
@@ -80,6 +115,74 @@ export class Equipment extends LimitedActorTypesItem(CurseborneItemBase) {
 				),
 			);
 		}
+	}
+
+	/**
+	 * The kind of tags this item can have.
+	 *
+	 * @type {string}
+	 */
+	get tagKind() {
+		return EQUIPMENT_TAG_KINDS[this.type] ?? "weaponTags";
+	}
+
+	/**
+	 * The item's tags prepared for display.
+	 *
+	 * @type {{index: number, id: string, label: string}[]}
+	 */
+	get tagContext() {
+		return this.tags.map((tag, index) => {
+			const name = getRulesPage(this.tagKind, tag.id)?.name ?? tag.id;
+			return { index, id: tag.id, label: tag.note ? `${name} (${tag.note})` : name };
+		});
+	}
+
+	/**
+	 * Whether the number of tags is within what is normal, over it, or beyond the maximum.
+	 * Tools have no limit.
+	 *
+	 * @type {"" | "warn" | "over"}
+	 */
+	get tagState() {
+		if (this.type === "tool") return "";
+		return this.tags.length > 4 ? "over" : this.tags.length > 2 ? "warn" : "";
+	}
+
+	/**
+	 * Roll the skill associated with this item, with the item's enhancement preselected.
+	 * The roll window still allows changing the skill and everything else.
+	 *
+	 * @param {object} [options] - Additional roll options
+	 * @returns {Promise<unknown>} The roll
+	 */
+	async roll(options = {}) {
+		const actor = this.actor;
+		if (!actor) return;
+		const choices = actor.system._getModifierChoices("enhancements");
+		const own = this.enhancements.get("enhancement");
+		const choice =
+			(own?.slug && choices[own.slug]) ||
+			Object.values(choices).find((c) => c.label === this.parent.name);
+
+		const data = {};
+		if (choice) data.enhancements = { [choice.id]: choice };
+		return actor.system.roll(this.skill ? [this.skill] : [], {
+			...options,
+			data: { ...options.data, ...data },
+		});
+	}
+
+	/** @inheritDoc */
+	async prepareSheetContext(context) {
+		await super.prepareSheetContext?.(context);
+		const actorSkills = this.actor?.system.skills ?? {};
+		context.skillChoices = Object.fromEntries(
+			Object.entries(EQUIPMENT_SKILLS).map(([id, label]) => [id, actorSkills[id]?.parent?.name ?? label]),
+		);
+		context.itemTags = this.tagContext;
+		context.tagState = this.tagState;
+		context.tagLimited = this.type !== "tool";
 	}
 
 	/** @inheritDoc */

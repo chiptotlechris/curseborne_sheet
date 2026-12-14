@@ -153,6 +153,7 @@
 			},
 
 			"Equipment": {
+				"Create": "Add equipment",
 				"ArmorEnhancementHeader": "Armor/Enhancement Bonus",
 				"FIELDS": {
 					"type": {
@@ -219,6 +220,7 @@
 			},
 
 			"Trick": {
+				"Relevant": "Suits this roll",
 				"FIELDS": {
 					"type": {
 						"label": "Trick Type",
@@ -229,6 +231,7 @@
 						"Melee": "Combat — Melee",
 						"Ranged": "Combat — Ranged",
 						"Defense": "Defense",
+						"Weapon": "Weapon Tags",
 
 						"Influence": "Influence",
 						"Integrity": "Integrity",
@@ -788,6 +791,14 @@
 		},
 
 		"StatusEffects": "Status Effects",
+		"Tags": {
+			"armorTags": "Armor Tag",
+			"weaponTags": "Weapon Tag",
+			"toolTags": "Tool Tag",
+			"NoneImported": "No tags of that kind have been imported yet. Run the Import Equipment Tags macro first.",
+			"Limit": "Weapons and armor normally have up to 2 tags. Rare and special ones can have up to 4.",
+			"NoItem": "Drop the tag onto one of your items."
+		},
 		"Armor": {
 			"Rating": "Armor",
 			"Tags": "Armor Tags",
@@ -798,6 +809,13 @@
 			"NoteHint": "e.g. the element for Elemental Resistance",
 			"TagLimit": "Armor normally has up to 2 tags. Rare and special armor can have up to 4.",
 			"NoTags": "No armor tags have been imported yet. Run the Import Armor Tags macro first."
+		},
+		"Equipped": {
+			"Title": "Equipped",
+			"Roll": "Roll with this item",
+			"Skill": "Skill",
+			"NoSkill": "None",
+			"SkillHint": "The skill rolled when this item is used. It can still be changed in the roll window."
 		},
 		"RulesText": {
 			"NoText": "No rules text has been added for this yet."

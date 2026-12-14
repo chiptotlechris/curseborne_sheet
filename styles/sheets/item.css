@@ -163,3 +163,48 @@
 		padding-right: 4px;
 	}
 }
+
+/* Tags on equipment items */
+.curseborne.item .item-tags {
+	.armor-tags-header {
+		justify-content: flex-end;
+		align-items: center;
+		gap: 0.4rem;
+
+		.tag-count {
+			color: var(--color-text-subtle);
+
+			&.warn {
+				color: var(--color-warning, #d4a017);
+			}
+
+			&.over {
+				color: var(--color-error, #b04040);
+			}
+		}
+	}
+
+	.armor-tag-list {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px;
+	}
+
+	.armor-tag {
+		align-items: center;
+		gap: 4px;
+		padding: 1px 6px;
+		border: 1px solid var(--color-border);
+		border-radius: 10px;
+		flex: 0 0 auto;
+
+		.tag-name {
+			cursor: pointer;
+		}
+
+		.tag-remove {
+			color: var(--color-text-subtle);
+			font-size: 0.8em;
+		}
+	}
+}

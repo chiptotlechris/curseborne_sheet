@@ -38,6 +38,7 @@ export const trickTypes = /** @type {const} */ ({
 	melee: { label: "CURSEBORNE.Item.Trick.FIELDS.type.Melee" },
 	ranged: { label: "CURSEBORNE.Item.Trick.FIELDS.type.Ranged" },
 	defense: { label: "CURSEBORNE.Item.Trick.FIELDS.type.Defense" },
+	weapon: { label: "CURSEBORNE.Item.Trick.FIELDS.type.Weapon" },
 
 	influence: { label: "CURSEBORNE.Item.Trick.FIELDS.type.Influence" },
 	integrity: { label: "CURSEBORNE.Item.Trick.FIELDS.type.Integrity" },

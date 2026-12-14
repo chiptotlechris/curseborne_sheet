@@ -76,3 +76,12 @@
 		}
 	}
 }
+
+/* Groups that suit the current roll are listed first and marked with a star */
+.curseborne.trick-selector .tricks.relevant .header {
+	border-bottom-color: var(--color-warm-2, #c9a227);
+
+	.relevant-mark {
+		color: var(--color-warm-2, #c9a227);
+	}
+}

@@ -12,7 +12,7 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 		data-flip-id="{{@root.rootId}}-{{item.id}}"
 	>
 		{{! Item Name and Image }}
-		<div class="item-name flexrow" data-tooltip="{{tooltip}}">
+		<div class="item-name flexrow" data-tooltip="{{tooltip}}" {{#if (not (eq system.type "armor"))}}data-action="roll"{{/if}}>
 			<div class="item-image">
 				<img src="{{item.img}}" alt="{{item.name}}" width="24" height="24">
 			</div>
@@ -87,6 +87,18 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 			class="equipment-search"
 			placeholder="{{localize 'Search'}}"
 		>
+		{{#if editable}}
+			<button
+				type="button"
+				class="item-create inline-control icon"
+				data-action="createDoc"
+				data-type="equipment"
+				data-tooltip="CURSEBORNE.Item.Equipment.Create"
+				aria-label="{{localize 'CURSEBORNE.Item.Equipment.Create'}}"
+			>
+				<i class="fa-solid fa-plus"></i>
+			</button>
+		{{/if}}
 	</search>
 
 	{{! Equipment Sections }}
@@ -123,9 +135,4 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 		{{/if}}
 	{{/each}}
 
-	{{#if editable}}
-		<button type="button" class="item-create" data-action="createDoc" data-type="equipment">
-			<i class="fa-solid fa-plus"></i>
-		</button>
-	{{/if}}
 </section>

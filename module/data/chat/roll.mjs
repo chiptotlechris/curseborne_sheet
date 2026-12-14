@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 
 import { TrickSelector } from "@applications/dialogs/trick-selector.mjs";
+import { relevantTrickTypes } from "@helpers/trick-relevance.mjs";
 import { Momentum } from "@applications/momentum.mjs";
 import { CurseborneTooltipManager } from "@applications/tooltip.mjs";
 import { ROLL_TYPE } from "@config/dice.mjs";
@@ -525,6 +526,7 @@ export class CurseborneRollMessage extends foundry.abstract.TypeDataModel {
 				return true;
 			},
 			position,
+			relevantTypes: relevantTrickTypes(this.roll.data),
 			id: `trick-selector-${this.parent.id}`,
 		});
 		const trickData = {

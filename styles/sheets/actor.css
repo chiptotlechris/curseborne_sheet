@@ -348,6 +348,46 @@
 			gap: 0.5rem;
 		}
 
+		/* Equipped weapons and tools */
+		.equipped-items {
+			.equipped-list {
+				gap: 0.4rem;
+			}
+
+			.equipped-item {
+				gap: 2px;
+			}
+
+			.equipped-main {
+				align-items: center;
+				gap: 0.4rem;
+
+				.title {
+					flex: 1;
+					cursor: pointer;
+				}
+
+				.enhancement {
+					color: var(--color-text-subtle);
+				}
+			}
+
+			.armor-tag-list {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 4px;
+				padding-left: 2rem;
+			}
+
+			.armor-tag {
+				padding: 1px 6px;
+				border: 1px solid var(--color-border);
+				border-radius: 10px;
+				font-size: var(--font-size-12);
+				flex: 0 0 auto;
+			}
+		}
+
 		/* Armor rating, boxes and tags */
 		.armor-section {
 			gap: 0.4rem;
@@ -546,6 +586,17 @@
 					/* mirror properties of .motifs grid */
 					margin: 5px 0;
 				}
+			}
+		}
+
+		search {
+			button.item-create {
+				position: static;
+				flex: 0 0 2.5rem;
+				width: 2.5rem;
+				border-right: none;
+				border-left: 1px solid var(--color-border);
+				border-radius: 0 4px 4px 0;
 			}
 		}
 
