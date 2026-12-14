@@ -109,6 +109,17 @@ export class Path extends LimitedActorTypesItem(CurseborneItemBase) {
 		}
 	}
 
+	/** @inheritDoc */
+	async _onDelete(options, userId) {
+		await super._onDelete?.(options, userId);
+
+		// An actor holds one path of each type; if duplicates slipped in, removing one removes them all,
+		// rather than having the next one appear in its place
+		if (userId !== game.user.id || !this.actor) return;
+		const others = this.actor.itemTypes[this.parent.type].filter((p) => p.id !== this.parent.id);
+		if (others.length) await this.actor.deleteEmbeddedDocuments("Item", others.map((p) => p.id));
+	}
+
 	/** @override */
 	async prepareSheetContext(context) {
 		await super.prepareSheetContext(context);

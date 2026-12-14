@@ -47,6 +47,7 @@ export class AccursedSheet extends CurseborneActorSheet {
 			removeArmorTag: this._onRemoveArmorTag,
 			sendArmorTag: this._onSendArmorTag,
 			sendItemTag: this._onSendItemTag,
+			sendItemText: this._onSendItemText,
 			toggleWildForm: this._onToggleWildForm,
 			toggleShift: this._onToggleShift,
 			sendShift: this._onSendShift,
@@ -1211,6 +1212,31 @@ export class AccursedSheet extends CurseborneActorSheet {
 			majorDamnation: major ? await enrich(major, "majorDamnation") : "",
 			shifts: { groups, enabled: groups.length > 0, wildForm: this.actor.system.wildForm },
 		};
+	}
+
+	/**
+	 * Send an item's description, such as an edge or a torment, to chat.
+	 *
+	 * @this {AccursedSheet}
+	 * @param {Event} _event - The triggering event
+	 * @param {HTMLElement} target - An element inside a row carrying `data-item-id`
+	 */
+	static async _onSendItemText(_event, target) {
+		const item = this.actor.items.get(target.closest("[data-item-id]")?.dataset.itemId);
+		if (!item) return;
+		const { ChatMessage } = foundry.documents;
+		return ChatMessage.implementation.create({
+			speaker: ChatMessage.implementation.getSpeaker({ actor: this.actor }),
+			content: await buildTextCard({
+				title: item.name,
+				subtitle: localize(`TYPES.Item.${item.type}`),
+				img: item.img,
+				content: await foundry.applications.ux.TextEditor.implementation.enrichHTML(
+					item.system.description ?? "",
+					{ relativeTo: item },
+				),
+			}),
+		});
 	}
 
 	/**
