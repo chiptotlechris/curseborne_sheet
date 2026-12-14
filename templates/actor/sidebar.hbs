@@ -46,7 +46,13 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 				<div class="stat initiative">
 					<label>{{localize "CURSEBORNE.Actor.base.FIELDS.initiative.label"}}</label>
 					<div class="stat-value" data-tooltip aria-label="{{sidebar.initiative.tooltip}}">
-						<span class="value">{{sidebar.initiative.dice}}</span>
+						{{
+							curse-formInput
+							systemFields.initiativeOverride
+							formGroupOptions
+							editable=isEditable
+							placeholder=sidebar.initiative.auto
+						}}
 					</div>
 					<button type="button" data-action="rollInitiative" data-tooltip="CURSEBORNE.RollInitiative">
 						<i class="fa-solid fa-dice-d10"></i>

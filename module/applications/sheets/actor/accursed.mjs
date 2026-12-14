@@ -28,6 +28,7 @@ export class AccursedSheet extends CurseborneActorSheet {
 		actions: {
 			toggleActorImage: this._onToggleActorImage,
 			roll: this._onRoll,
+			rollInitiative: this._onRollInitiative,
 			rollDefense: this._onRollDefense,
 			rollIntegrity: this._onRollIntegrity,
 			rollClash: this._onRollClash,
@@ -345,6 +346,7 @@ export class AccursedSheet extends CurseborneActorSheet {
 		const formatter = game.i18n.getListFormatter({ type: "conjunction", style: "narrow" });
 		sidebar.initiative = {
 			dice,
+			auto: this.actor.system.initiative.autoDice,
 			tooltip: formatter.format(labels),
 		};
 
@@ -928,6 +930,23 @@ export class AccursedSheet extends CurseborneActorSheet {
 		if (!this.actor.isOwner) return;
 
 		return this.actor.system.rollDefense({ skipDialog: event.shiftKey });
+	}
+
+	/**
+	 * Roll initiative. In a combat the actor is part of, the result is also set on the combatant.
+	 *
+	 * @this {AccursedSheet}
+	 * @param {Event} event - The triggering event
+	 * @param {HTMLElement} _target - The target element
+	 * @returns {Promise<void>}
+	 */
+	static async _onRollInitiative(event, _target) {
+		if (!this.actor.isOwner) return;
+		const combatant = game.combat?.combatants.find((c) => c.actor?.id === this.actor.id);
+		if (combatant && !game.combat.started) {
+			return combatant.rollInitiative({ skipDialog: event.shiftKey });
+		}
+		return this.actor.system.rollInitiative({ skipDialog: event.shiftKey });
 	}
 
 	/**
