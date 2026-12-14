@@ -348,6 +348,79 @@
 			gap: 0.5rem;
 		}
 
+		/* Armor rating, boxes and tags */
+		.armor-section {
+			gap: 0.4rem;
+
+			.armor-rating {
+				align-items: center;
+				justify-content: space-between;
+			}
+
+			.rating-buttons {
+				gap: 3px;
+				flex: 0 0 auto;
+			}
+
+			.rating-button {
+				width: 28px;
+				height: 24px;
+				padding: 0;
+				line-height: 1;
+
+				&.active {
+					background: var(--color-secondary, rgba(255, 255, 255, 0.2));
+					color: var(--color-text);
+					font-weight: bold;
+				}
+			}
+
+			.armor-tags-header {
+				align-items: center;
+				gap: 0.4rem;
+
+				.track-label {
+					flex: 1;
+				}
+
+				.tag-count {
+					color: var(--color-text-subtle);
+
+					&.warn {
+						color: var(--color-warning, #d4a017);
+					}
+
+					&.over {
+						color: var(--color-error, #b04040);
+					}
+				}
+			}
+
+			.armor-tag-list {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 4px;
+			}
+
+			.armor-tag {
+				align-items: center;
+				gap: 4px;
+				padding: 1px 6px;
+				border: 1px solid var(--color-border);
+				border-radius: 10px;
+				flex: 0 0 auto;
+
+				.tag-name {
+					cursor: pointer;
+				}
+
+				.tag-remove {
+					color: var(--color-text-subtle);
+					font-size: 0.8em;
+				}
+			}
+		}
+
 		.integrity,
 		.initiative,
 		.defense {

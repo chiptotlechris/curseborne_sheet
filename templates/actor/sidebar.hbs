@@ -67,27 +67,84 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 				</button>
 			</div>
 
-			{{! Armor }}
-			{{#if armor.enabled}}
-				<div class="track armor flexcol" data-field="system.armor">
-					<span class="track-label">{{armor.label}}</span>
-					<div class="track-boxes">
-						{{#each armor.boxes}}
-							<div
-								class="
-									track-box
-									{{#if filled }}
-									filled{{/if }}
-								"
-								data-index="{{index }}"
-								data-action="setTrack"
+			{{! Armor: the number of boxes, the boxes themselves, and the armor's tags }}
+			<div class="armor-section flexcol">
+				<div class="armor-rating flexrow">
+					<span class="track-label">{{localize "CURSEBORNE.Armor.Rating"}}</span>
+					<div class="rating-buttons flexrow">
+						{{#each armor.ratings}}
+							<button
+								type="button"
+								class="rating-button {{ifThen active 'active' ''}}"
+								data-action="setArmorRating"
+								data-rating="{{value}}"
+								{{disabled (not @root.isEditable)}}
 							>
-								<i class="fa-regular fa-square"></i>
-							</div>
+								{{value}}
+							</button>
 						{{/each}}
 					</div>
 				</div>
-			{{/if}}
+
+				{{#if armor.enabled}}
+					<div class="track armor flexcol" data-field="system.armor">
+						<div class="track-boxes">
+							{{#each armor.boxes}}
+								<div
+									class="
+										track-box
+										{{#if filled }}
+										filled{{/if }}
+									"
+									data-index="{{index }}"
+									data-action="setTrack"
+								>
+									<i class="fa-regular fa-square"></i>
+								</div>
+							{{/each}}
+						</div>
+					</div>
+				{{/if}}
+
+				<div class="armor-tags flexcol">
+					<div class="armor-tags-header flexrow">
+						<span class="track-label">{{localize "CURSEBORNE.Armor.Tags"}}</span>
+						<span
+							class="tag-count {{armor.tagState}}"
+							data-tooltip="CURSEBORNE.Armor.TagLimit"
+						>
+							{{armor.tagCount}}/2
+						</span>
+						{{#if @root.isEditable}}
+							<button
+								type="button"
+								class="unbutton add-tag"
+								data-action="addArmorTag"
+								data-tooltip="CURSEBORNE.Armor.AddTag"
+								aria-label="{{localize 'CURSEBORNE.Armor.AddTag'}}"
+							>
+								<i class="fa-solid fa-plus"></i>
+							</button>
+						{{/if}}
+					</div>
+					<ul class="armor-tag-list unlist">
+						{{#each armor.tags}}
+							<li class="armor-tag flexrow" data-tag-index="{{index}}">
+								<a class="tag-name" data-action="sendArmorTag">{{label}}</a>
+								{{#if @root.isEditable}}
+									<a
+										class="tag-remove"
+										data-action="removeArmorTag"
+										data-tooltip="CURSEBORNE.Armor.RemoveTag"
+									>
+										<i class="fa-solid fa-xmark"></i>
+									</a>
+								{{/if}}
+							</li>
+						{{/each}}
+					</ul>
+				</div>
+			</div>
 
 			{{! Injuries }}
 			<div class="track injuries flexcol" data-field="system.injuries">

@@ -53,6 +53,20 @@ export class Accursed extends CurseborneActorBase {
 			{ required: true, label: "CURSEBORNE.CurseDice.other" },
 		);
 
+		// The number of armor boxes, chosen on the sheet, and the tags of the armor
+		schema.armorRating = new fields.NumberField({
+			...requiredInteger,
+			initial: 0,
+			min: 0,
+			max: 3,
+		});
+		schema.armorTags = new fields.ArrayField(
+			new fields.SchemaField({
+				id: new fields.StringField({ required: true, blank: false }),
+				note: new fields.StringField({ required: true, blank: true, initial: "" }),
+			}),
+		);
+
 		schema.xp = new fields.SchemaField({
 			current: new fields.NumberField({
 				...requiredInteger,
@@ -200,12 +214,8 @@ export class Accursed extends CurseborneActorBase {
 	prepareDerivedData() {
 		super.prepareDerivedData();
 
-		// Add armor from equipment
-		for (const item of this.parent.itemTypes.equipment) {
-			if (item.system.armor && item.system.isActive) {
-				this.armor.max += item.system.armor;
-			}
-		}
+		// Armor boxes are set directly on the sheet, rather than coming from equipment
+		this.armor.max += this.armorRating;
 
 		// Prepare Initiative data
 		this.initiative ??= {};

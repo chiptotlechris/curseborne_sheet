@@ -788,6 +788,20 @@
 		},
 
 		"StatusEffects": "Status Effects",
+		"Armor": {
+			"Rating": "Armor",
+			"Tags": "Armor Tags",
+			"Tag": "Armor Tag",
+			"AddTag": "Add armor tag",
+			"RemoveTag": "Remove tag",
+			"Note": "Note",
+			"NoteHint": "e.g. the element for Elemental Resistance",
+			"TagLimit": "Armor normally has up to 2 tags. Rare and special armor can have up to 4.",
+			"NoTags": "No armor tags have been imported yet. Run the Import Armor Tags macro first."
+		},
+		"RulesText": {
+			"NoText": "No rules text has been added for this yet."
+		},
 		"Experience": {
 			"Title": "Experience",
 			"Amount": "XP",

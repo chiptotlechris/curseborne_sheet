@@ -6,6 +6,7 @@ import { CurseborneTooltipManager } from "@applications/tooltip.mjs";
 import { CurseborneItem } from "@documents/item.mjs";
 import { SessionSetting } from "@helpers/session-setting.mjs";
 import { localize, staticID, systemTemplate } from "@helpers/utils.mjs";
+import { getArmorTagHTML, getRulesPage, getRulesPages } from "@helpers/rules-text.mjs";
 import { costLabel } from "@models/item/spell.mjs";
 import { CurseborneActorSheet } from "./base.mjs";
 
@@ -33,6 +34,10 @@ export class AccursedSheet extends CurseborneActorSheet {
 			spendCost: this._onSpendCost,
 			toggleAdvances: this._onToggleAdvances,
 			logXp: this._onLogXp,
+			setArmorRating: this._onSetArmorRating,
+			addArmorTag: this._onAddArmorTag,
+			removeArmorTag: this._onRemoveArmorTag,
+			sendArmorTag: this._onSendArmorTag,
 			deleteXpEntry: this._onDeleteXpEntry,
 		},
 	};
@@ -221,7 +226,20 @@ export class AccursedSheet extends CurseborneActorSheet {
 
 		// Armor
 		const armor = this.actor.system.armor;
+		const tags = this.actor.system.armorTags.map((tag, index) => {
+			const name = getRulesPage("armorTags", tag.id)?.name ?? tag.id;
+			return { index, id: tag.id, label: tag.note ? `${name} (${tag.note})` : name };
+		});
 		healthContext.armor = {
+			// Rating buttons from 0 to 3, the chosen one being highlighted
+			ratings: [0, 1, 2, 3].map((value) => ({
+				value,
+				active: value === this.actor.system.armorRating,
+			})),
+			tags,
+			tagCount: tags.length,
+			// Two tags are normal, up to four are allowed for rare and special armor
+			tagState: tags.length > 4 ? "over" : tags.length > 2 ? "warn" : "",
 			enabled: armor.max > 0,
 			label: game.i18n.localize("CURSEBORNE.Actor.base.FIELDS.armor.value.label"),
 			// Reversed so that armor damage fills from left to right; indices are unchanged
@@ -1018,6 +1036,94 @@ export class AccursedSheet extends CurseborneActorSheet {
 		if (!advanceList[index]) return;
 		advanceList[index].owned = !advanceList[index].owned;
 		return item.update({ "system.advanceList": advanceList });
+	}
+
+	/**
+	 * Set the number of armor boxes. Changing armor gives the character fresh, undamaged armor.
+	 *
+	 * @this {AccursedSheet}
+	 * @param {Event} _event - The triggering event
+	 * @param {HTMLElement} target - The button with the new rating in its `data-rating`
+	 */
+	static async _onSetArmorRating(_event, target) {
+		if (!this.actor.isOwner) return;
+		const rating = Math.clamp(Math.trunc(Number(target.dataset.rating)) || 0, 0, 3);
+		if (rating === this.actor.system.armorRating) return;
+		await this.actor.update({ "system.armorRating": rating });
+		// Separate update, as the armor value is clamped to the maximum from before the first one
+		return this.actor.update({ "system.armor.value": this.actor.system.armor.max });
+	}
+
+	/**
+	 * Add an armor tag, picked from the armor tags journal.
+	 *
+	 * @this {AccursedSheet}
+	 * @returns {Promise<Actor|undefined>} The updated actor
+	 */
+	static async _onAddArmorTag() {
+		if (!this.actor.isOwner) return;
+		const pages = getRulesPages("armorTags");
+		if (!pages.length) {
+			return ui.notifications.warn(localize("CURSEBORNE.Armor.NoTags"));
+		}
+
+		const options = pages
+			.map((page) => `<option value="${page.getFlag("curseborne", "ruleId")}">${foundry.utils.escapeHTML(page.name)}</option>`)
+			.join("");
+		const choice = await foundry.applications.api.DialogV2.prompt({
+			window: { title: localize("CURSEBORNE.Armor.AddTag") },
+			content: `<div class="form-group"><label>${localize("CURSEBORNE.Armor.Tag")}</label>
+				<div class="form-fields"><select name="tag">${options}</select></div></div>
+				<div class="form-group"><label>${localize("CURSEBORNE.Armor.Note")}</label>
+				<div class="form-fields"><input type="text" name="note" placeholder="${localize("CURSEBORNE.Armor.NoteHint")}"></div></div>`,
+			ok: {
+				label: localize("CURSEBORNE.Armor.AddTag"),
+				callback: (_event, button) => ({
+					id: button.form.elements.tag.value,
+					note: button.form.elements.note.value.trim(),
+				}),
+			},
+			rejectClose: false,
+		});
+		if (!choice?.id) return;
+
+		const armorTags = foundry.utils.deepClone(this.actor.toObject().system.armorTags);
+		armorTags.push(choice);
+		return this.actor.update({ "system.armorTags": armorTags });
+	}
+
+	/**
+	 * Remove an armor tag.
+	 *
+	 * @this {AccursedSheet}
+	 * @param {Event} _event - The triggering event
+	 * @param {HTMLElement} target - The target element
+	 */
+	static async _onRemoveArmorTag(_event, target) {
+		if (!this.actor.isOwner) return;
+		const index = Number(target.closest("[data-tag-index]")?.dataset.tagIndex);
+		const armorTags = foundry.utils.deepClone(this.actor.toObject().system.armorTags);
+		if (Number.isNaN(index) || !armorTags[index]) return;
+		armorTags.splice(index, 1);
+		return this.actor.update({ "system.armorTags": armorTags });
+	}
+
+	/**
+	 * Send an armor tag's rules text to chat.
+	 *
+	 * @this {AccursedSheet}
+	 * @param {Event} _event - The triggering event
+	 * @param {HTMLElement} target - The target element
+	 */
+	static async _onSendArmorTag(_event, target) {
+		const index = Number(target.closest("[data-tag-index]")?.dataset.tagIndex);
+		const tag = this.actor.system.armorTags[index];
+		if (!tag) return;
+		const { ChatMessage } = foundry.documents;
+		return ChatMessage.implementation.create({
+			speaker: ChatMessage.implementation.getSpeaker({ actor: this.actor }),
+			content: await getArmorTagHTML(tag.id, tag.note),
+		});
 	}
 
 	/**

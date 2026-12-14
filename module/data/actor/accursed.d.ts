@@ -28,6 +28,11 @@ declare module "./accursed.mjs" {
 
 		curseDice: DotsData;
 
+		/** The number of armor boxes, from 0 to 3. */
+		armorRating: number;
+
+		armorTags: { id: string; note: string }[];
+
 		xp: {
 			current: number;
 			log: { type: "gain" | "spend"; amount: number; note: string; timestamp: number }[];
