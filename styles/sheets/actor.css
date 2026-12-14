@@ -1270,8 +1270,21 @@
 
 	.shift-group.compact .shifts {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
 		gap: 0.1rem 0.75rem;
+	}
+
+	/* Tick box directly beside its name */
+	.shift {
+		justify-content: flex-start;
+
+		.shift-pick {
+			flex: 0 0 auto;
+		}
+
+		.shift-name {
+			flex: 0 1 auto;
+		}
 	}
 
 	.shift-pick .times {
@@ -1357,5 +1370,16 @@
 			cursor: pointer;
 			color: var(--color-text-subtle);
 		}
+	}
+}
+
+/* Zero curse dice means Damnation: the box turns blood red */
+.curseborne.sheet.accursed .sidebar fieldset.curse.damned {
+	border-color: #8a0303;
+	background: color-mix(in srgb, #8a0303 28%, transparent);
+	box-shadow: inset 0 0 12px #5c0000;
+
+	legend {
+		color: #e04040;
 	}
 }

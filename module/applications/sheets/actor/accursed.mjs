@@ -79,6 +79,10 @@ export class AccursedSheet extends CurseborneActorSheet {
 			scrollable: [""],
 			search: { callback: this._onSpellSearch },
 		},
+		curse: {
+			template: systemTemplate("actor/curse"),
+			scrollable: [""],
+		},
 		equipment: {
 			template: systemTemplate("actor/equipment"),
 			scrollable: [""],
@@ -86,10 +90,6 @@ export class AccursedSheet extends CurseborneActorSheet {
 		},
 		social: {
 			template: systemTemplate("actor/social"),
-			scrollable: [""],
-		},
-		curse: {
-			template: systemTemplate("actor/curse"),
 			scrollable: [""],
 		},
 		biography: {
@@ -1170,6 +1170,7 @@ export class AccursedSheet extends CurseborneActorSheet {
 	 * @returns {Promise<object>} The curse context
 	 */
 	async _prepareCurse(_context) {
+		await this.#refreshStaleLineage();
 		const lineage = this.actor.itemTypes.lineage[0];
 		const family = this.actor.itemTypes.family[0];
 		const majorId = this.actor.system.major?.id ?? this.actor.system.major;
@@ -1258,6 +1259,40 @@ export class AccursedSheet extends CurseborneActorSheet {
 			damnation: await enrich(lineage, "damnation"),
 			majorDamnation: major ? await enrich(major, "majorDamnation") : "",
 		};
+	}
+
+	#refreshing = false;
+
+	/**
+	 * A character's lineage is a copy made when it was dropped, so it can lack data added to the Paths
+	 * compendium later (summary, banes...). When that is the case, bring those fields across.
+	 * Only fields missing on the character are filled; nothing else is touched.
+	 */
+	async #refreshStaleLineage() {
+		const lineage = this.actor.itemTypes.lineage[0];
+		if (this.#refreshing || !this.actor.isOwner || !lineage?.system.ability?.name) return;
+		const ability = lineage.system.ability;
+		const pack = game.packs.get("world.paths");
+		if (!pack) return;
+		this.#refreshing = true;
+		try {
+			const index = await pack.getIndex({ fields: ["system.identifier"] });
+			const entry = index.find(
+				(i) => i.type === "lineage" && i.system?.identifier === lineage.system.identifier,
+			);
+			if (!entry) return;
+			const source = (await pack.getDocument(entry._id)).toObject().system;
+			const update = {};
+			if (!ability.summary?.length && source.ability?.summary?.length) {
+				for (const field of ["summary", "groupLabel", "banes", "optionLabel"]) {
+					update[`system.ability.${field}`] = source.ability[field];
+				}
+				update["system.shifts"] = source.shifts;
+			}
+			if (Object.keys(update).length) await lineage.update(update);
+		} finally {
+			this.#refreshing = false;
+		}
 	}
 
 	/**
@@ -1350,15 +1385,12 @@ export class AccursedSheet extends CurseborneActorSheet {
 			content: `<div class="form-group"><label>${esc(ability.optionLabel || localize("CURSEBORNE.Curse.Option"))}</label>
 				<div class="form-fields"><select name="option" required>${options}</select></div></div>
 				<div class="form-group"><label>${localize("CURSEBORNE.Curse.Bane")}</label>
-				<div class="form-fields"><select name="bane"><option value="">—</option>${baneOptions}</select></div></div>
-				<div class="form-group"><label>${localize("CURSEBORNE.Curse.OwnBane")}</label>
-				<div class="form-fields"><input type="text" name="custom" placeholder="${localize("CURSEBORNE.Curse.BaneHint")}"></div>
-				<p class="hint">${localize("CURSEBORNE.Curse.OwnBaneHint")}</p></div>`,
+				<div class="form-fields"><select name="bane" required><option value="">—</option>${baneOptions}</select></div></div>`,
 			ok: {
 				label: localize("CURSEBORNE.Curse.UseAbility"),
 				callback: (_event, button) => ({
 					option: button.form.elements.option.value,
-					bane: button.form.elements.custom.value.trim() || button.form.elements.bane.value,
+					bane: button.form.elements.bane.value,
 				}),
 			},
 			rejectClose: false,

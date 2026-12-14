@@ -13,7 +13,7 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 
 	{{! Actual sidebar contents}}
 	<div class="sidebar-content standard-form">
-		<fieldset class="curse">
+		<fieldset class="curse{{#unless system.curseDice.value}} damned{{/unless}}">
 			<legend>{{localize "CURSEBORNE.TheCurse"}}</legend>
 			{{! Curse Dice }}
 			<div class="curse-dice">
