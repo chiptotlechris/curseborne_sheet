@@ -566,6 +566,11 @@
 			"Disaster": "Disaster",
 			"WickedSuccess": "Wicked Success",
 			"CruelFailure": "Cruel Failure",
+			"WickedCallout": "Wicked success: the curse gives you more than you asked for",
+			"CruelCallout": "Cruel failure: the curse recoils",
+			"AlteredChecked": "Checked for altered outcomes: nothing happens",
+			"Suggestions": "Suggestions",
+			"CheckNext": "Your next roll checks for altered outcomes.",
 
 			"FIELDS": {
 				"dieSources": {

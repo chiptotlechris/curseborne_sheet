@@ -116,3 +116,50 @@
 		}
 	}
 }
+
+/* Wicked successes and cruel failures */
+.roll-content.curseborne .altered-outcome {
+	display: flex;
+	flex-direction: column;
+	gap: 0.2rem;
+	padding: 0.35rem 0.5rem;
+	border-radius: 4px;
+	border: 1px solid currentcolor;
+
+	&.wicked {
+		color: #6b3fa0;
+		background: color-mix(in srgb, #6b3fa0 14%, transparent);
+	}
+
+	&.cruel {
+		color: #a01818;
+		background: color-mix(in srgb, #a01818 14%, transparent);
+	}
+
+	&.checked {
+		flex-direction: row;
+		gap: 0.4rem;
+		border-style: dashed;
+		opacity: 0.7;
+		font-size: var(--font-size-12);
+	}
+
+	.altered-head {
+		gap: 0.4rem;
+		align-items: center;
+	}
+
+	summary {
+		cursor: pointer;
+	}
+
+	.altered-suggestions {
+		color: var(--color-text-primary);
+		font-size: var(--font-size-12);
+
+		ul {
+			margin: 0.2rem 0 0;
+			padding-left: 1.1rem;
+		}
+	}
+}

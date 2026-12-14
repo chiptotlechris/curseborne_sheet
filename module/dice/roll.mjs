@@ -97,30 +97,58 @@ export class CurseborneRoll extends foundry.dice.Roll {
 	}
 
 	/**
-	 * Whether this roll is a wicked success, i.e. a success with at least one curse die being a hit.
+	 * Whether this roll is a success that still carries a Complication nobody bought off.
+	 *
+	 * @returns {undefined | boolean}
+	 */
+	get isSuccessWithConsequence() {
+		if (!this._evaluated) return undefined;
+		return Boolean(this.isSuccess && this.data.complications.some((c) => !c.boughtOff));
+	}
+
+	/**
+	 * Whether this roll is an extraordinary success: every Complication has been dealt with, and
+	 * hits are left over beyond the difficulty and all of the Complications.
+	 *
+	 * @returns {undefined | boolean}
+	 */
+	get isExtraordinarySuccess() {
+		if (!this._evaluated) return undefined;
+		if (!this.isSuccess || this.isSuccessWithConsequence) return false;
+		const { complications, difficulty } = this.data;
+		if (difficulty === null || !complications.size) return false;
+		const complicationSum = complications.reduce((acc, c) => acc + c.value, 0);
+		return this.total > difficulty + complicationSum;
+	}
+
+	/**
+	 * Whether this roll is a wicked success: a success with consequences or an extraordinary success,
+	 * in which at least one of the rolled curse dice is a hit. Only checked when the roll is
+	 * marked for altered outcomes.
 	 *
 	 * @returns {undefined | boolean}
 	 */
 	get isWickedSuccess() {
 		if (!this._evaluated) return undefined;
-		return (
-			this.isSuccess &&
+		return Boolean(
 			this.data.alteredOutcome &&
-			this.curseTerm.results.some((r) => r.result >= this.data.target)
+				(this.isSuccessWithConsequence || this.isExtraordinarySuccess) &&
+				this.curseTerm?.results.some((r) => r.result >= this.data.target),
 		);
 	}
 
 	/**
-	 * Whether this roll is a cruel failure, i.e. a failure with at least one curse die being a hit.
+	 * Whether this roll is a cruel failure: a failure in which at least one of the rolled curse dice
+	 * is not a hit. Only checked when the roll is marked for altered outcomes.
 	 *
 	 * @returns {undefined | boolean}
 	 */
 	get isCruelFailure() {
 		if (!this._evaluated) return undefined;
-		return (
-			this.isFailure &&
+		return Boolean(
 			this.data.alteredOutcome &&
-			this.curseTerm.results.some((r) => r.result >= this.data.target)
+				this.isFailure &&
+				this.curseTerm?.results.some((r) => r.result < this.data.target),
 		);
 	}
 

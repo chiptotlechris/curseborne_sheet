@@ -269,6 +269,12 @@ export class CurseborneActorBase extends CurseborneTypeDataModel {
 			}
 		}
 
+		// After buying a curse dice trick, the next roll has to check for altered outcomes
+		if (this.actor.getFlag("curseborne", "checkAltered")) {
+			data.alteredOutcome = true;
+			this.actor.unsetFlag("curseborne", "checkAltered");
+		}
+
 		data.type = type;
 		const actor = options.actor || this.actor;
 		const rollData = new CurseborneRollContext(data, { parent: actor });

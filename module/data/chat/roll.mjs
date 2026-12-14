@@ -7,6 +7,7 @@ import { relevantTrickTypes } from "@helpers/trick-relevance.mjs";
 import { Momentum } from "@applications/momentum.mjs";
 import { CurseborneTooltipManager } from "@applications/tooltip.mjs";
 import { ROLL_TYPE } from "@config/dice.mjs";
+import { getRulesPage } from "@helpers/rules-text.mjs";
 import { randomID, SYSTEM_ID, systemTemplate } from "@helpers/utils.mjs";
 
 export class CurseborneRollMessage extends foundry.abstract.TypeDataModel {
@@ -117,22 +118,9 @@ export class CurseborneRollMessage extends foundry.abstract.TypeDataModel {
 			if (roll.isWickedSuccess) resultString = "CURSEBORNE.DICE.WickedSuccess";
 			else if (roll.isCruelFailure) resultString = "CURSEBORNE.DICE.CruelFailure";
 			else if (roll.isSuccess) {
-				if (roll.data.complications.some((c) => !c.boughtOff)) {
-					resultString = "CURSEBORNE.DICE.SuccessWithConsequence";
-				} else {
-					const hasComplications = roll.data.complications.size;
-					const hasDifficulty = roll.data.difficulty !== null;
-					const complicationSum = roll.data.complications.reduce((acc, c) => acc + c.value, 0);
-					if (
-						hasDifficulty &&
-						hasComplications &&
-						roll.total > roll.data.difficulty + complicationSum
-					) {
-						resultString = "CURSEBORNE.DICE.ExtraordinarySuccess";
-					} else {
-						resultString = "CURSEBORNE.DICE.Success";
-					}
-				}
+				if (roll.isSuccessWithConsequence) resultString = "CURSEBORNE.DICE.SuccessWithConsequence";
+				else if (roll.isExtraordinarySuccess) resultString = "CURSEBORNE.DICE.ExtraordinarySuccess";
+				else resultString = "CURSEBORNE.DICE.Success";
 			} else if (roll.isFailure) {
 				if (roll.data.complications.some((c) => c.boughtOff)) {
 					resultString = "CURSEBORNE.DICE.Disaster";
@@ -142,6 +130,26 @@ export class CurseborneRollMessage extends foundry.abstract.TypeDataModel {
 			}
 		} else if (isPrivate) {
 			resultString = "???";
+		}
+
+		// Altered outcomes: call out wicked successes and cruel failures, with the suggestions if they were imported
+		let altered = null;
+		if (!isPrivate && roll.data.target) {
+			const kind = roll.isWickedSuccess ? "wicked" : roll.isCruelFailure ? "cruel" : "";
+			if (kind) {
+				const page = getRulesPage("alteredOutcomes", kind);
+				altered = {
+					kind,
+					icon: kind === "wicked" ? "fa-wand-sparkles" : "fa-skull-crossbones",
+					suggestions: page?.text?.content
+						? await foundry.applications.ux.TextEditor.implementation.enrichHTML(page.text.content, {
+								relativeTo: page,
+							})
+						: "",
+				};
+			} else if (roll.data.alteredOutcome) {
+				altered = { kind: "checked" };
+			}
 		}
 
 		// Gather formula parts for result summary
@@ -292,6 +300,7 @@ export class CurseborneRollMessage extends foundry.abstract.TypeDataModel {
 
 			canToggleAlteredOutcome,
 			alteredOutcome: roll.data.alteredOutcome,
+			altered,
 
 			showComplications: game.user.isGM || (complications.length > 0 && !isPrivate),
 			canBuyComplications: game.user.isGM,
@@ -540,6 +549,12 @@ export class CurseborneRollMessage extends foundry.abstract.TypeDataModel {
 			value: cost,
 		};
 		this.roll.data.updateSource({ [`tricks.${trickData.id}`]: trickData });
+		// Buying a curse dice trick means the next roll must check for altered outcomes
+		const actor = this.parent.speakerActor;
+		if (trick.system.type === "curseDice" && actor?.isOwner) {
+			await actor.setFlag(SYSTEM_ID, "checkAltered", true);
+			ui.notifications.info(game.i18n.localize("CURSEBORNE.DICE.CheckNext"));
+		}
 		this.parent.update(
 			{ rolls: [this.roll] },
 			{ [SYSTEM_ID]: { bolsterDelta: trick.system.identifier === "bolster" ? cost : undefined } },
