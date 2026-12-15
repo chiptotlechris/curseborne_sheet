@@ -141,6 +141,7 @@ function iconFor(doc, chain) {
 
 let changed = 0;
 let matched = 0;
+const used = new Set();
 let kept = 0;
 const packIds = [];
 if (settings.packs !== "spells") packIds.push("world.paths");
@@ -165,6 +166,7 @@ for (const id of packIds) {
 			continue;
 		}
 		matched++;
+		used.add(icon);
 		iconByIdentifier.set(`${doc.type}:${doc.system.identifier}`, icon);
 		if (settings.overwrite || isDefault(doc.img)) {
 			if (doc.img !== icon) updates.push({ _id: doc.id, img: icon });
@@ -193,10 +195,22 @@ if (settings.actors) {
 }
 
 const list = [...unmatched].sort();
+const baseName = (file) => decodeURIComponent(file.split("/").pop());
+const unused = [...icons.values()].filter((f) => !used.has(f)).map(baseName).sort();
+const report = [
+	`ITEMS WITH NO ICON (${list.length}):`,
+	...list,
+	"",
+	`ICON FILES NOT USED (${unused.length}):`,
+	...unused,
+].join("\n");
+console.log(`[apply-icons] report\n${report}`);
 await foundry.applications.api.DialogV2.prompt({
 	window: { title: "Icons applied" },
+	position: { width: 520 },
 	content: `<p>${icons.size} icons found. ${matched} compendium items matched an icon; ${changed} updated${kept ? `, ${kept} left alone because they already have their own icon (tick "Replace existing icons" to change them)` : ""}. ${onActors} items on characters updated.</p>
-		${list.length ? `<p>No icon found for ${list.length}:</p><div style="max-height:14rem;overflow:auto"><ul>${list.map((n) => `<li>${foundry.utils.escapeHTML(n)}</li>`).join("")}</ul></div>` : ""}`,
+		<p>Items with no icon, and icon files that matched nothing (select all and copy):</p>
+		<textarea readonly rows="14" style="width:100%;font-family:monospace">${foundry.utils.escapeHTML(report)}</textarea>`,
 	ok: { label: "Close" },
 });
 }
