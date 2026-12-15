@@ -15,7 +15,8 @@
 // matching icon, and a report lists them.
 
 const TYPES = ["lineage", "family", "role", "spell"];
-const DEFAULTS = new Set(["", "icons/svg/item-bag.svg", "icons/svg/mystery-man.svg"]);
+// Foundry's built-in placeholder icons and the system's own count as "default"
+const isDefault = (img) => !img || img.startsWith("icons/svg/") || img.includes("systems/curseborne/");
 
 const settings = await foundry.applications.api.DialogV2.prompt({
 	window: { title: "Apply icons" },
@@ -123,6 +124,8 @@ function iconFor(doc, chain) {
 }
 
 let changed = 0;
+let matched = 0;
+let kept = 0;
 const packIds = [];
 if (settings.packs !== "spells") packIds.push("world.paths");
 if (settings.packs !== "paths") packIds.push("world.spells");
@@ -145,10 +148,11 @@ for (const id of packIds) {
 			unmatched.add(`${doc.name} (${doc.type})`);
 			continue;
 		}
+		matched++;
 		iconByIdentifier.set(`${doc.type}:${doc.system.identifier}`, icon);
-		if (settings.overwrite || DEFAULTS.has(doc.img)) {
+		if (settings.overwrite || isDefault(doc.img)) {
 			if (doc.img !== icon) updates.push({ _id: doc.id, img: icon });
-		}
+		} else kept++;
 	}
 	if (updates.length) await Item.updateDocuments(updates, { pack: id });
 	changed += updates.length;
@@ -163,7 +167,7 @@ if (settings.actors) {
 			if (!TYPES.includes(item.type)) continue;
 			const icon = iconByIdentifier.get(`${item.type}:${item.system.identifier}`);
 			if (!icon || item.img === icon) continue;
-			if (settings.overwrite || DEFAULTS.has(item.img)) updates.push({ _id: item.id, img: icon });
+			if (settings.overwrite || isDefault(item.img)) updates.push({ _id: item.id, img: icon });
 		}
 		if (updates.length) {
 			await actor.updateEmbeddedDocuments("Item", updates);
@@ -175,7 +179,7 @@ if (settings.actors) {
 const list = [...unmatched].sort();
 await foundry.applications.api.DialogV2.prompt({
 	window: { title: "Icons applied" },
-	content: `<p>${changed} compendium items and ${onActors} items on characters updated, from ${icons.size} icons found.</p>
+	content: `<p>${icons.size} icons found. ${matched} compendium items matched an icon; ${changed} updated${kept ? `, ${kept} left alone because they already have their own icon (tick "Replace existing icons" to change them)` : ""}. ${onActors} items on characters updated.</p>
 		${list.length ? `<p>No icon found for ${list.length}:</p><div style="max-height:14rem;overflow:auto"><ul>${list.map((n) => `<li>${foundry.utils.escapeHTML(n)}</li>`).join("")}</ul></div>` : ""}`,
 	ok: { label: "Close" },
 });
