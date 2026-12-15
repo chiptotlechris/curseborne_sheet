@@ -1,3 +1,11 @@
+/* The character name font, from the table's own asset library */
+@font-face {
+	font-family: "Curseborne Name";
+	src: url("https://assets.forge-vtt.com/68dfe75c28e91c3cf5fb646f/assets/curseborne/CB%20Fonts/Rubik_Glitch/RubikGlitch-Regular.ttf")
+		format("truetype");
+	font-display: swap;
+}
+
 /*
  * SPDX-FileCopyrightText: © 2025 Ethaks <ethaks@pm.me>
  *
@@ -95,7 +103,7 @@
 }
 
 .curseborne.sheet.accursed {
-	--accursed-header-height: 196px;
+	--accursed-header-height: 200px;
 
 	section.tab {
 		margin-left: var(--sidebar-width);
@@ -104,7 +112,7 @@
 	/* Accursed sheet header, containing the portrait, name, entanglement and paths */
 	header.sheet-header {
 		display: flex;
-		align-items: center;
+		align-items: stretch;
 		justify-content: space-between;
 		padding: 0.5rem;
 		padding-right: 1rem;
@@ -122,10 +130,12 @@
 			align-self: flex-start;
 		}
 
+		/* The portrait fills the header's height, so its bottom lines up with the Paths panel */
 		.profile-img {
 			display: block;
-			width: 134px;
-			height: 134px;
+			box-sizing: border-box;
+			width: calc(var(--accursed-header-height) - 1rem);
+			height: calc(var(--accursed-header-height) - 1rem);
 			border-radius: 8px;
 			object-fit: contain;
 			border: 1px solid var(--color-border);
@@ -145,13 +155,27 @@
 
 		.header-center {
 			flex: 1;
+			display: flex;
+			flex-direction: column;
 			text-align: center;
 			min-width: 0;
+
+			h1.document-name {
+				flex: 0 0 auto;
+				margin: 0;
+			}
+
+			input,
+			h1.document-name span {
+				font-family: "Curseborne Name", var(--font-header);
+				letter-spacing: 0.04em;
+			}
 
 			input {
 				text-align: center;
 				width: 80%;
 				height: 45px;
+				font-size: var(--font-size-28, 1.75rem);
 			}
 
 			.entanglement {
@@ -160,7 +184,10 @@
 			}
 
 			.paths {
-				margin-top: 0.25rem;
+				flex: 1 1 auto;
+				align-content: center;
+				position: relative;
+				margin: 0.25rem 0 0;
 				text-align: left;
 
 				/* A light, lightly textured panel so that path icons stand out */
@@ -179,10 +206,8 @@
 				padding: 0.2rem 0.5rem 0.35rem;
 
 				.paths-header {
-					display: flex;
-					justify-content: center;
-					gap: 0.5rem;
-					align-items: center;
+					display: block;
+					position: relative;
 					width: 100%;
 					line-height: 1.1;
 					text-align: center;
@@ -190,11 +215,15 @@
 					font-weight: bold;
 
 					span {
-						flex: 0 1 auto;
+						display: block;
 						text-align: center;
 					}
 
+					/* Out of the flow, so it doesn't push the title off centre */
 					.add-item {
+						position: absolute;
+						right: 0;
+						top: 0;
 						color: #000;
 					}
 				}

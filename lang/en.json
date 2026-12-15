@@ -825,6 +825,11 @@
 		"Ambitions": {
 			"Title": "Ambitions",
 			"Send": "Send to chat",
+			"Chat": {
+				"short1": "Short-term Ambition",
+				"short2": "Short-term Ambition",
+				"long": "Long-term Ambition"
+			},
 			"short1": "Short-term 1",
 			"short2": "Short-term 2",
 			"long": "Long-term"

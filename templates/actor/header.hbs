@@ -41,7 +41,7 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 		</h1>
 		{{! Paths }}
 		<fieldset class="paths grid">
-			<div class="paths-header flexrow">
+			<div class="paths-header">
 				<span>{{localize "CURSEBORNE.Paths"}}</span>
 				{{#if editable}}
 					<button type="button" class="unbutton add-item" data-action="addItem" data-item-type="path">
@@ -79,7 +79,7 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 			</ul>
 
 			{{! Ambitions }}
-			<div class="paths-header ambitions-header flexrow">
+			<div class="paths-header ambitions-header">
 				<span>{{localize "CURSEBORNE.Ambitions.Title"}}</span>
 			</div>
 			<div class="ambitions grid grid-3col">
@@ -89,7 +89,7 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 							name="system.aspirations.{{key}}"
 							rows="1"
 							placeholder="{{placeholder}}"
-							{{#unless @root.editable}}disabled{{/unless}}
+							{{#unless @root.isEditable}}disabled{{/unless}}
 						>{{text}}</textarea>
 						<button
 							type="button"

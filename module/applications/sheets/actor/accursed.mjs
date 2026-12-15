@@ -1458,7 +1458,7 @@ export class AccursedSheet extends CurseborneActorSheet {
 		return ChatMessage.implementation.create({
 			speaker: ChatMessage.implementation.getSpeaker({ actor: this.actor }),
 			content: await buildTextCard({
-				title: localize(`CURSEBORNE.Ambitions.${key}`),
+				title: localize(`CURSEBORNE.Ambitions.Chat.${key}`),
 				subtitle: this.actor.name,
 				img: this.actor.img,
 				content: `<p>${escaped}</p>`,
