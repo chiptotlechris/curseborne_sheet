@@ -6,10 +6,13 @@
 // Attaches icons from a folder in your own assets to the items in the Paths and Spells compendiums
 // (and, if you like, to the copies already on your characters).
 //
-// An icon matches an item when its file name, ignoring case, spaces, dashes and underscores, is the
-// item's name: "Get of Lyka" matches "get-of-lyka.webp" or "Get_of_Lyka.png". Spells fall back to
-// the icon of their sub-practice folder, then their practice folder (e.g. "Emotional Manipulation",
-// "Haunting"). Nothing is changed for items that have no matching icon, and a report lists them.
+// Icons are matched by file name, ignoring case, spaces, dashes and underscores:
+//   lineages: SymbolLineageDead.webp (plural also fine: SymbolLineageOutcasts.webp)
+//   families: SymbolSorcererFamilyFaceless.webp (lineage, "Family", family name)
+//   spells:   the symbol of their practice's lineage (Haunting: Dead, Predation: Hungry,
+//             Manifestation: Outcast, Maelstrom: Primal, Invocation: Sorcerer)
+// Anything else matches a file simply named after the item. Nothing is changed for items with no
+// matching icon, and a report lists them.
 
 const TYPES = ["lineage", "family", "role", "spell"];
 const DEFAULTS = new Set(["", "icons/svg/item-bag.svg", "icons/svg/mystery-man.svg"]);
@@ -77,13 +80,46 @@ if (!icons.size) return ui.notifications.warn(`No icons found in "${settings.fol
 const keyOf = (text) => String(text ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
 const unmatched = new Set();
 
-// Work out the icon for an item from its name, then (for spells) its folder chain
-function iconFor(name, folderNames = []) {
-	for (const candidate of [name, ...folderNames]) {
-		const hit = icons.get(keyOf(candidate));
-		if (hit) return hit;
+// Spells use the symbol of the lineage their practice belongs to
+const PRACTICE_LINEAGE = {
+	haunting: "dead",
+	predation: "hungry",
+	manifestation: "outcast",
+	maelstrom: "primal",
+	invocation: "sorcerer",
+};
+
+function lineageIcon(lineage) {
+	const k = keyOf(lineage);
+	// File names may use the plural, e.g. SymbolLineageOutcasts
+	for (const key of [`symbollineage${k}`, `symbollineage${k}s`, `symbollineage${k}es`]) {
+		if (icons.has(key)) return icons.get(key);
 	}
 	return null;
+}
+
+// Work out the icon for an item. Families are SymbolSorcererFamilyFaceless style, lineages
+// SymbolLineageDead style, and spells take their practice's lineage symbol. Anything else falls
+// back to a file simply named after the item.
+function iconFor(doc, chain) {
+	const name = keyOf(doc.name);
+	if (doc.type === "lineage") return lineageIcon(doc.name) ?? icons.get(name) ?? null;
+	if (doc.type === "family") {
+		for (const lineage of chain) {
+			const hit = icons.get(`symbol${keyOf(lineage)}family${name}`);
+			if (hit) return hit;
+		}
+		for (const [key, file] of icons) if (key.endsWith(`family${name}`)) return file;
+		return icons.get(name) ?? null;
+	}
+	if (doc.type === "spell") {
+		for (const folder of chain) {
+			const lineage = PRACTICE_LINEAGE[keyOf(folder)];
+			if (lineage) return lineageIcon(lineage);
+		}
+		return icons.get(name) ?? null;
+	}
+	return icons.get(name) ?? null;
 }
 
 let changed = 0;
@@ -104,7 +140,7 @@ for (const id of packIds) {
 		if (!TYPES.includes(doc.type)) continue;
 		const chain = [];
 		for (let f = doc.folder; f; f = f.folder) chain.push(f.name);
-		const icon = iconFor(doc.name, doc.type === "spell" ? chain : []);
+		const icon = iconFor(doc, chain);
 		if (!icon) {
 			unmatched.add(`${doc.name} (${doc.type})`);
 			continue;
