@@ -193,13 +193,16 @@
 				/* Tighter leading between the headings and their rows */
 				gap: 0.15rem;
 				padding: 0.2rem 0.5rem 0.35rem;
-				border: none;
-				background: none;
-				box-shadow: none;
-				grid-template-columns: minmax(0, 1fr);
 
-				> * {
-					grid-column: 1 / -1;
+				&:is(fieldset) {
+					border: none;
+					background: none;
+					box-shadow: none;
+					grid-template-columns: minmax(0, 1fr);
+
+					> * {
+						grid-column: 1 / -1;
+					}
 				}
 
 				.paths-header {
