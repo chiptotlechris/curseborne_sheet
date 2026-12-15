@@ -52,21 +52,35 @@ const settings = await foundry.applications.api.DialogV2.prompt({
 	},
 	rejectClose: false,
 });
-if (!settings?.folder) return;
+if (!settings?.folder) {
+	console.warn("[apply-icons] no settings returned from the dialog", settings);
+	return ui.notifications.warn("Apply icons: no folder given, nothing done.");
+}
 
+console.log("[apply-icons] starting", settings);
+
+async function run(settings) {
 // Collect the icon files
 const FilePicker = foundry.applications.apps.FilePicker.implementation;
-const source =
-	typeof ForgeVTT !== "undefined" && ForgeVTT.usingTheForge ? "forgevtt" : "data";
+const onForge = typeof ForgeVTT !== "undefined" && ForgeVTT.usingTheForge;
+// On The Forge the Assets Library is its own source; otherwise it's the user data folder
+const sources = onForge ? ["forgevtt", "data"] : ["data"];
+let source = sources[0];
 const IMAGE = /\.(webp|png|jpe?g|svg|gif|avif)$/i;
 const icons = new Map();
 async function scan(path) {
-	let result;
-	try {
-		result = await FilePicker.browse(source, path);
-	} catch (err) {
-		return ui.notifications.error(`Could not open "${path}": ${err.message}`);
+	let result = null;
+	for (const candidate of sources) {
+		try {
+			result = await FilePicker.browse(candidate, path);
+			source = candidate;
+			console.log(`[apply-icons] ${candidate}: ${result.files.length} files, ${result.dirs.length} folders in "${path}"`);
+			if (result.files.length || result.dirs.length) break;
+		} catch (err) {
+			console.warn(`[apply-icons] ${candidate} could not open "${path}"`, err);
+		}
 	}
+	if (!result) return ui.notifications.error(`Could not open the folder "${path}".`);
 	for (const file of result.files) {
 		if (!IMAGE.test(file)) continue;
 		const base = decodeURIComponent(file.split("/").pop()).replace(IMAGE, "");
@@ -75,7 +89,9 @@ async function scan(path) {
 	}
 	if (settings.deep) for (const dir of result.dirs) await scan(dir);
 }
+ui.notifications.info("Scanning for icons...");
 await scan(settings.folder);
+console.log(`[apply-icons] ${icons.size} icons found`, [...icons.keys()]);
 if (!icons.size) return ui.notifications.warn(`No icons found in "${settings.folder}".`);
 
 const keyOf = (text) => String(text ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -183,3 +199,11 @@ await foundry.applications.api.DialogV2.prompt({
 		${list.length ? `<p>No icon found for ${list.length}:</p><div style="max-height:14rem;overflow:auto"><ul>${list.map((n) => `<li>${foundry.utils.escapeHTML(n)}</li>`).join("")}</ul></div>` : ""}`,
 	ok: { label: "Close" },
 });
+}
+
+try {
+	await run(settings);
+} catch (err) {
+	console.error("[apply-icons]", err);
+	ui.notifications.error(`Apply icons failed: ${err.message}`);
+}
