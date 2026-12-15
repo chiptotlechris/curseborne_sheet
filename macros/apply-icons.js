@@ -94,7 +94,12 @@ await scan(settings.folder);
 console.log(`[apply-icons] ${icons.size} icons found`, [...icons.keys()]);
 if (!icons.size) return ui.notifications.warn(`No icons found in "${settings.folder}".`);
 
-const keyOf = (text) => String(text ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
+const keyOf = (text) =>
+	String(text ?? "")
+		.normalize("NFD")
+		.replace(/[\u0300-\u036f]/g, "")
+		.toLowerCase()
+		.replace(/[^a-z0-9]/g, "");
 const unmatched = new Set();
 
 // Spells use the symbol of the lineage their practice belongs to
@@ -122,12 +127,29 @@ function iconFor(doc, chain) {
 	const name = keyOf(doc.name);
 	if (doc.type === "lineage") return lineageIcon(doc.name) ?? icons.get(name) ?? null;
 	if (doc.type === "family") {
+		// Item names are often plural or longer ("Furies", "The Faceless", "Spawn of Vodnik"), while
+		// file names use the short singular, so compare the start of the names
+		const forms = new Set([name, name.replace(/^the/, "")]);
+		for (const f of [...forms]) if (f.endsWith("ies")) forms.add(`${f.slice(0, -3)}y`);
+		const find = (prefix) => {
+			let best = null;
+			for (const [key, file] of icons) {
+				if (!key.startsWith(prefix)) continue;
+				const short = key.slice(prefix.length);
+				if (short.length < 3) continue;
+				for (const form of forms) {
+					if ((form.startsWith(short) || short.startsWith(form)) && (!best || short.length > best.length)) {
+						best = { length: short.length, file };
+					}
+				}
+			}
+			return best?.file ?? null;
+		};
 		for (const lineage of chain) {
-			const hit = icons.get(`symbol${keyOf(lineage)}family${name}`);
+			const hit = find(`symbol${keyOf(lineage)}family`);
 			if (hit) return hit;
 		}
-		for (const [key, file] of icons) if (key.endsWith(`family${name}`)) return file;
-		return icons.get(name) ?? null;
+		return find("symbol") ?? icons.get(name) ?? null;
 	}
 	if (doc.type === "spell") {
 		for (const folder of chain) {
