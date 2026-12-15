@@ -825,9 +825,9 @@
 		"Ambitions": {
 			"Title": "Ambitions",
 			"Send": "Send to chat",
-			"short1": "Short-term Ambition 1",
-			"short2": "Short-term Ambition 2",
-			"long": "Long-term Ambition"
+			"short1": "Short-term 1",
+			"short2": "Short-term 2",
+			"long": "Long-term"
 		},
 		"Curse": {
 			"NoLineage": "Add a Lineage path to see its curse here.",
