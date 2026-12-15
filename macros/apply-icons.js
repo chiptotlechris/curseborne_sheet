@@ -11,10 +11,12 @@
 //   families: SymbolSorcererFamilyFaceless.webp (lineage, "Family", family name)
 //   spells:   the symbol of their practice's lineage (Haunting: Dead, Predation: Hungry,
 //             Manifestation: Outcast, Maelstrom: Primal, Invocation: Sorcerer)
-// Anything else matches a file simply named after the item. Nothing is changed for items with no
-// matching icon, and a report lists them.
+// Anything else matches a file simply named after the item. Items with no matching icon get the
+// file called Moth (Moth.png) from the same folder, and a report lists them.
 
-const TYPES = ["lineage", "family", "role", "spell"];
+const TYPES = ["lineage", "family", "role", "motif", "spell"];
+// Used for anything without a matching icon: a file called Moth in the icon folder
+const FALLBACK_NAME = "moth";
 // Foundry's built-in placeholder icons and the system's own count as "default"
 const isDefault = (img) => !img || img.startsWith("icons/svg/") || img.includes("systems/curseborne/");
 
@@ -182,10 +184,11 @@ for (const id of packIds) {
 		if (!TYPES.includes(doc.type)) continue;
 		const chain = [];
 		for (let f = doc.folder; f; f = f.folder) chain.push(f.name);
-		const icon = iconFor(doc, chain);
+		let icon = iconFor(doc, chain);
 		if (!icon) {
-			unmatched.add(`${doc.name} (${doc.type})`);
-			continue;
+			icon = icons.get(FALLBACK_NAME) ?? null;
+			unmatched.add(`${doc.name} (${doc.type})${icon ? " - got the fallback icon" : ""}`);
+			if (!icon) continue;
 		}
 		matched++;
 		used.add(icon);
