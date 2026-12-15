@@ -186,6 +186,40 @@
 					}
 				}
 
+				.ambitions-header {
+					margin-top: 0.5rem;
+				}
+
+				.ambitions {
+					gap: 0.4rem;
+
+					.ambition {
+						align-items: stretch;
+						gap: 0.2rem;
+					}
+
+					textarea {
+						flex: 1;
+						min-height: 2.6rem;
+						resize: vertical;
+						padding: 0.2rem 0.3rem;
+						color: #1c1c1c;
+						background: rgb(255 255 255 / 45%);
+						border: 1px solid #8a8374;
+						border-radius: 4px;
+
+						&::placeholder {
+							color: #5c564a;
+							opacity: 1;
+						}
+					}
+
+					.send-ambition {
+						flex: 0 0 1.4rem;
+						color: #1c1c1c;
+					}
+				}
+
 				h4,
 				.item-control {
 					color: #1c1c1c;

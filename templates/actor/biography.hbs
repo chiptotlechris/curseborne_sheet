@@ -75,32 +75,6 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 		</fieldset>
 	{{/if}}
 
-	{{! Aspirations }}
-	{{#if aspirations}}
-		<fieldset class="aspirations">
-			<legend>
-				{{localize
-                "CURSEBORNE.Actor.Accursed.FIELDS.aspirations.label"}}
-			</legend>
-			{{#each aspirations}}
-				<div class="form-group aspiration" data-aspiration="{{key}}">
-					<label for="{{id}}" data-tooltip aria-label="{{labelLong}}">{{labelShort}}</label>
-					<div class="form-fields" id="{{id}}">{{{value}}}</div>
-					<button
-						type="button"
-						class="edit-text"
-						data-action="editText"
-						data-field="aspirations.{{key}}"
-						data-tooltip
-						aria-label="{{localize 'CURSEBORNE.Edit'}}"
-					>
-						<i class="fa-solid fa-fw fa-edit"></i>
-					</button>
-				</div>
-			{{/each}}
-		</fieldset>
-	{{/if}}
-
 	{{! Editors must receive enriched text data from getData to properly handle rolls, UUID links, etc. }}
 	<div class="biography-content">
 		{{{enrichedBiography}}}

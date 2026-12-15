@@ -49,6 +49,7 @@ export class AccursedSheet extends CurseborneActorSheet {
 			sendArmorTag: this._onSendArmorTag,
 			sendItemTag: this._onSendItemTag,
 			sendItemText: this._onSendItemText,
+			sendAmbition: this._onSendAmbition,
 			toggleAbility: this._onToggleAbility,
 			addInstance: this._onAddInstance,
 			removeInstance: this._onRemoveInstance,
@@ -784,27 +785,18 @@ export class AccursedSheet extends CurseborneActorSheet {
 
 	/* --------------------------------------------------------------------------------------------- */
 
-	async _prepareAspirations(context) {
-		const aspirations = Object.entries(this.actor.system.aspirations);
-		return Promise.all(
-			aspirations.map(async ([key, aspiration]) => {
-				const field = this.actor.system.schema.getField(`aspirations.${key}`);
-				const value = await TextEditor.implementation.enrichHTML(aspiration, {
-					relativeTo: this.actor,
-					secrets: this.actor.isOwner,
-					rollData: context.rollData,
-				});
-				return {
-					id: `${context.rootId}-aspirations.${key}`,
-					key,
-					labelShort: game.i18n.localize(
-						`CURSEBORNE.Actor.Accursed.FIELDS.aspirations.${key}.short`,
-					),
-					labelLong: field.label,
-					value,
-				};
-			}),
-		);
+	async _prepareAspirations(_context) {
+		// Ambitions used to be rich text, so strip any markup left in older characters
+		const plain = (html) => {
+			const div = document.createElement("div");
+			div.innerHTML = html ?? "";
+			return div.innerText || div.textContent || "";
+		};
+		return Object.entries(this.actor.system.aspirations).map(([key, value]) => ({
+			key,
+			text: plain(value),
+			placeholder: localize(`CURSEBORNE.Ambitions.${key}`),
+		}));
 	}
 
 	/** @inheritDoc */
@@ -1446,6 +1438,32 @@ export class AccursedSheet extends CurseborneActorSheet {
 		if (Number.isNaN(index) || !instances[index]) return;
 		instances.splice(index, 1);
 		return this.actor.update({ "system.abilityInstances": instances });
+	}
+
+	/**
+	 * Send an ambition's text to chat.
+	 *
+	 * @this {AccursedSheet}
+	 * @param {Event} _event - The triggering event
+	 * @param {HTMLElement} target - The send button
+	 * @returns {Promise<ChatMessage|void>}
+	 */
+	static async _onSendAmbition(_event, target) {
+		const key = target.dataset.key;
+		const textarea = target.closest(".ambition")?.querySelector("textarea");
+		const text = textarea?.value.trim();
+		if (!text) return;
+		const { ChatMessage } = foundry.documents;
+		const escaped = foundry.utils.escapeHTML(text).replace(/\n/g, "<br>");
+		return ChatMessage.implementation.create({
+			speaker: ChatMessage.implementation.getSpeaker({ actor: this.actor }),
+			content: await buildTextCard({
+				title: localize(`CURSEBORNE.Ambitions.${key}`),
+				subtitle: this.actor.name,
+				img: this.actor.img,
+				content: `<p>${escaped}</p>`,
+			}),
+		});
 	}
 
 	/**

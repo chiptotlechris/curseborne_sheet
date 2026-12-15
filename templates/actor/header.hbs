@@ -77,6 +77,33 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 					</li>
 				{{/each}}
 			</ul>
+
+			{{! Ambitions }}
+			<div class="paths-header ambitions-header flexrow">
+				<span>{{localize "CURSEBORNE.Ambitions.Title"}}</span>
+			</div>
+			<div class="ambitions grid grid-3col">
+				{{#each aspirations}}
+					<div class="ambition flexrow">
+						<textarea
+							name="system.aspirations.{{key}}"
+							rows="2"
+							placeholder="{{placeholder}}"
+							{{#unless @root.editable}}disabled{{/unless}}
+						>{{text}}</textarea>
+						<button
+							type="button"
+							class="unbutton send-ambition"
+							data-action="sendAmbition"
+							data-key="{{key}}"
+							data-tooltip
+							aria-label="{{localize 'CURSEBORNE.Ambitions.Send'}}"
+						>
+							<i class="fa-solid fa-comment"></i>
+						</button>
+					</div>
+				{{/each}}
+			</div>
 		</fieldset>
 	</div>
 </header>

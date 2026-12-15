@@ -822,6 +822,13 @@
 			"TagLimit": "Armor normally has up to 2 tags. Rare and special armor can have up to 4.",
 			"NoTags": "No armor tags have been imported yet. Run the Import Armor Tags macro first."
 		},
+		"Ambitions": {
+			"Title": "Ambitions",
+			"Send": "Send to chat",
+			"short1": "Short-term Ambition 1",
+			"short2": "Short-term Ambition 2",
+			"long": "Long-term Ambition"
+		},
 		"Curse": {
 			"NoLineage": "Add a Lineage path to see its curse here.",
 			"NoMajor": "Choose a major path to see its inheritance here.",

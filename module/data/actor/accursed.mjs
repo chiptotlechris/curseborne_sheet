@@ -34,9 +34,9 @@ export class Accursed extends CurseborneActorBase {
 		schema.injuries = new DotsField({ value: { initial: 7 }, max: 7 }, { required: true });
 
 		schema.aspirations = new fields.SchemaField({
-			short1: new fields.HTMLField({ required: true, blank: true }),
-			short2: new fields.HTMLField({ required: true, blank: true }),
-			long: new fields.HTMLField({ required: true, blank: true }),
+			short1: new fields.StringField({ required: true, blank: true }),
+			short2: new fields.StringField({ required: true, blank: true }),
+			long: new fields.StringField({ required: true, blank: true }),
 		});
 
 		schema.major = new fields.ForeignDocumentField(foundry.documents.Item, {
