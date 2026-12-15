@@ -42,4 +42,23 @@ export function registerSettings() {
 		config: true,
 		type: new foundry.data.fields.BooleanField({ initial: true }),
 	});
+
+	// Icons for status effects, set by the "Apply Status Icons" macro: { statusId: path }
+	game.settings.register(SYSTEM_ID, "statusIcons", {
+		scope: "world",
+		config: false,
+		type: new foundry.data.fields.ObjectField({ initial: {} }),
+		onChange: () => applyStatusIcons(),
+	});
+}
+
+/**
+ * Give the status effects the icons stored in the `statusIcons` setting.
+ * Runs once the world is ready, and again whenever the setting changes.
+ */
+export function applyStatusIcons() {
+	const icons = game.settings.get(SYSTEM_ID, "statusIcons") ?? {};
+	for (const status of CONFIG.statusEffects) {
+		if (icons[status.id]) status.img = icons[status.id];
+	}
 }

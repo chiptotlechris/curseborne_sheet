@@ -181,6 +181,9 @@ Hooks.once("ready", () => {
 
 	// Activate tooltips
 	game.tooltip.observe();
+
+	// Custom status effect icons
+	settings.applyStatusIcons();
 });
 
 // Flash the screen when a character bleeds Curse Dice
