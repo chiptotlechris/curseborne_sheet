@@ -111,7 +111,10 @@ export class CurseborneActorSheet extends CurseborneDocumentSheetMixin(
 					});
 				}
 
-				const statusImg = img || icon || "icons/svg/mystery-man.svg";
+				// The icon from the status effect configuration (which carries any custom icon) comes first,
+				// so that inactive statuses show it too
+				const configImg = CONFIG.statusEffects.find((e) => e.id === id)?.img;
+				const statusImg = configImg || img || icon || "icons/svg/mystery-man.svg";
 
 				return {
 					name: localize(name),
