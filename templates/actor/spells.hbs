@@ -241,7 +241,7 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 	{{#if (eq spells.sorting "grouped")}}
 		{{#each spells.practices}}
 			{{! Each Practice gets its own box }}
-			<section class="items-section practice boxed-list">
+			<section class="items-section practice practice-{{@key}} boxed-list">
 				{{! Practice Header }}
 				<div class="items-header header">
 					<h3 class="item-name">{{localize label}}</h3>

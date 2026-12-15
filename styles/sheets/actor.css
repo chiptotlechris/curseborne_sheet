@@ -193,6 +193,14 @@
 				/* Tighter leading between the headings and their rows */
 				gap: 0.15rem;
 				padding: 0.2rem 0.5rem 0.35rem;
+				border: none;
+				background: none;
+				box-shadow: none;
+				grid-template-columns: minmax(0, 1fr);
+
+				> * {
+					grid-column: 1 / -1;
+				}
 
 				.paths-header {
 					display: block;
@@ -1002,7 +1010,12 @@
 
 			.status-effect {
 				&:not(.active) {
-					filter: var(--filter-inactive);
+					filter: none;
+					color: var(--color-text-dark-secondary, #999);
+					img.icon {
+						opacity: 0.55;
+						filter: saturate(0.5);
+					}
 				}
 				img.icon {
 					flex: 0 0 30px;
@@ -1506,5 +1519,30 @@
 
 	a {
 		cursor: pointer;
+	}
+}
+
+/* Spells: each practice box gets a faint tint so the dark lineage icons can be made out */
+.curseborne.sheet section.tab.spells .items-section.practice {
+	background-color: rgb(255 255 255 / 12%);
+
+	&.practice-haunting {
+		background-color: rgb(190 200 220 / 16%);
+	}
+
+	&.practice-predation {
+		background-color: rgb(220 150 130 / 16%);
+	}
+
+	&.practice-manifestation {
+		background-color: rgb(210 190 140 / 16%);
+	}
+
+	&.practice-maelstrom {
+		background-color: rgb(150 190 160 / 16%);
+	}
+
+	&.practice-invocation {
+		background-color: rgb(190 160 220 / 16%);
 	}
 }
