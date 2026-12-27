@@ -263,6 +263,8 @@
 	.profile-img {
 		width: var(--cb-portrait);
 		height: var(--cb-portrait);
+		border: none;
+		background: none;
 	}
 
 	.cb-logo {
@@ -347,7 +349,9 @@
 
 	/* Leave room for the rail, which sits inside the window's right edge */
 	section.tab {
+		margin-left: calc(var(--sidebar-width) + 0.75rem);
 		margin-right: calc(var(--cb-rail-width) + 0.25rem);
+		padding-top: 0.75rem;
 	}
 
 	section.sidebar {
