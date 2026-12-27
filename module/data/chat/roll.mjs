@@ -198,6 +198,27 @@ export class CurseborneRollMessage extends foundry.abstract.TypeDataModel {
 			};
 		};
 
+		// Dice tray: every die that counts, split into hits and misses
+		const trayDice = [];
+		if (!isPrivate) {
+			for (const term of [roll.normalTerm, roll.curseTerm]) {
+				for (const r of term?.results ?? []) {
+					if (!r.active || r.discarded) continue;
+					trayDice.push({
+						result: r.result,
+						curse: term === roll.curseTerm,
+						hit: r.success === true,
+						double: r.count === 2,
+					});
+				}
+			}
+		}
+		const diceTray = {
+			any: trayDice.length > 0,
+			hits: trayDice.filter((d) => d.hit).sort((a, b) => b.result - a.result),
+			misses: trayDice.filter((d) => !d.hit).sort((a, b) => b.result - a.result),
+		};
+
 		// Gather complications
 		const surplus = roll.surplus;
 		const complications = roll.data.complications.map((c) => {
@@ -317,6 +338,7 @@ export class CurseborneRollMessage extends foundry.abstract.TypeDataModel {
 			complications,
 			tricks,
 			resultString,
+			diceTray,
 			parts: roll.terms
 				.filter((t) => {
 					const allowedTerms = [

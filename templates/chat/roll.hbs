@@ -67,6 +67,29 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 		{{/if}}
 	</div>
 
+	{{! Dice tray }}
+	{{#if diceTray.any}}
+		<div class="dice-tray">
+			{{#if diceTray.hits.length}}
+				<div class="tray-row hits">
+					{{#each diceTray.hits}}
+						<span class="die {{#if curse}}curse{{/if}}">
+							<span class="num">{{result}}</span>
+							{{#if double}}<span class="x2">x2</span>{{/if}}
+						</span>
+					{{/each}}
+				</div>
+			{{/if}}
+			{{#if diceTray.misses.length}}
+				<div class="tray-row misses">
+					{{#each diceTray.misses}}
+						<span class="die {{#if curse}}curse{{/if}}"><span class="num">{{result}}</span></span>
+					{{/each}}
+				</div>
+			{{/if}}
+		</div>
+	{{/if}}
+
 	{{! Altered outcome call-out }}
 	{{#if altered}}
 		<div class="altered-outcome {{altered.kind}}">
