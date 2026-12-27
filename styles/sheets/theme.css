@@ -444,3 +444,53 @@
 	border: 0 !important;
 	box-shadow: none;
 }
+
+
+/* Roll dialog: skull pickers for double hits and advantage */
+.curseborne .skull-picker {
+	.skulls {
+		display: flex;
+		gap: 0.4rem;
+		justify-content: flex-start;
+
+		&.reversed {
+			flex-direction: row-reverse;
+			justify-content: flex-end;
+		}
+
+		input {
+			position: absolute;
+			opacity: 0;
+			pointer-events: none;
+		}
+
+		label {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.3rem;
+			cursor: pointer;
+			padding: 0.2rem 0.5rem;
+			font-family: var(--cb-label, "Oswald", sans-serif);
+			letter-spacing: 0.08em;
+			color: rgb(140 106 160 / 55%);
+
+			i {
+				font-size: 1.3rem;
+			}
+		}
+	}
+
+	/* Double: the selected threshold and every higher number is lit (inputs are ordered 8, 9, 10) */
+	.double-picker &,
+	&.double-picker {
+		.skulls input:checked + label,
+		.skulls input:checked + label ~ label {
+			color: var(--cb-blood-bright, #e0364f);
+		}
+	}
+
+	/* Advantage: only the chosen one is lit */
+	&.advantage-picker .skulls input:checked + label {
+		color: var(--cb-blood-bright, #e0364f);
+	}
+}

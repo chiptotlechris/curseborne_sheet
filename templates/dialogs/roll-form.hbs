@@ -30,6 +30,41 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 		{{curse-formGroup fields.curseDice @root.formGroupOptions max=maxCurseDice}}
 	{{/if}}
 
+	{{! Double hits: skulls for 10s (always), 9s and 8s }}
+	{{#if show.double}}
+		<div class="form-group skull-picker double-picker">
+			<label>{{localize "CURSEBORNE.DICE.DoubleOn"}}</label>
+			<div class="form-fields skulls reversed">
+				{{#each doubleOptions}}
+					<input type="radio" name="double" id="{{@root.id}}-double-{{value}}" value="{{value}}" {{checked selected}}>
+					<label for="{{@root.id}}-double-{{value}}" data-tooltip="{{tooltip}}">
+						<i class="fa-solid fa-skull"></i>
+						<span>{{label}}</span>
+					</label>
+				{{/each}}
+			</div>
+			<p class="hint">{{localize "CURSEBORNE.DICE.DoubleHint"}}</p>
+		</div>
+	{{/if}}
+
+	{{! Advantage: x1, x2, x3 }}
+	{{#if show.advantage}}
+		<div class="form-group skull-picker advantage-picker">
+			<label>{{localize "CURSEBORNE.DICE.FIELDS.advantage.label"}}</label>
+			<div class="form-fields skulls">
+				<input type="radio" name="advantage" id="{{@root.id}}-adv-0" value="0" {{checked noAdvantage}} hidden>
+				{{#each advantageOptions}}
+					<input type="radio" name="advantage" id="{{@root.id}}-adv-{{value}}" value="{{value}}" {{checked selected}}>
+					<label for="{{@root.id}}-adv-{{value}}" data-tooltip="{{tooltip}}">
+						<i class="fa-solid fa-skull"></i>
+						<span>{{label}}</span>
+					</label>
+				{{/each}}
+			</div>
+			<p class="hint">{{localize "CURSEBORNE.DICE.FIELDS.advantage.hint"}}</p>
+		</div>
+	{{/if}}
+
 	{{! Enhancements }}
 	{{#if show.enhancements}}
 		{{
@@ -40,18 +75,6 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 			value=enhancements.value
 			input=enhancements.input
 			choices=enhancements.choices
-		}}
-	{{/if}}
-
-	{{! Complications }}
-	{{#if show.complications}}
-		{{
-			curse-formGroup
-			complications.field
-			@root.formGroupOptions
-			value=data.complications
-			input=complications.input
-			choices=complications.choices
 		}}
 	{{/if}}
 

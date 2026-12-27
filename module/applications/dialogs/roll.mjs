@@ -157,6 +157,26 @@ export class CurseborneRollDialog extends TabsMixin(FormDialog) {
 				return sourceContext;
 			});
 
+		// Complications are no longer set in this dialog
+		context.show.complications = false;
+
+		// Double hit threshold: 10s always count, 9s and 8s can be switched on
+		context.doubleOptions = [8, 9, 10].map((value) => ({
+			value,
+			label: `${value}s`,
+			selected: this.rollContext.double === value,
+			tooltip: game.i18n.format("CURSEBORNE.DICE.DoubleTooltip", { value }),
+		}));
+		// Advantage: x1, x2, x3 (none selected means no advantage)
+		const advantage = Number(this.rollContext.advantage) || 0;
+		context.noAdvantage = advantage === 0;
+		context.advantageOptions = [1, 2, 3].map((value) => ({
+			value,
+			label: `x${value}`,
+			selected: advantage === value,
+			tooltip: game.i18n.format("CURSEBORNE.DICE.AdvantageTooltip", { value }),
+		}));
+
 		// Enrich modifier hints once
 		if (options.isFirstRender) {
 			this.options.modifiers ??= {};
@@ -215,6 +235,24 @@ export class CurseborneRollDialog extends TabsMixin(FormDialog) {
 		}
 
 		return context;
+	}
+
+	/** @inheritDoc */
+	async _onRender(context, options) {
+		await super._onRender(context, options);
+		// Clicking the selected advantage again clears it
+		const picker = this.element.querySelector(".advantage-picker");
+		if (!picker) return;
+		for (const label of picker.querySelectorAll("label[for]")) {
+			label.addEventListener("click", (event) => {
+				const input = picker.querySelector(`#${CSS.escape(label.htmlFor)}`);
+				if (!input?.checked) return;
+				event.preventDefault();
+				const none = picker.querySelector('input[value="0"]');
+				none.checked = true;
+				none.dispatchEvent(new Event("change", { bubbles: true }));
+			});
+		}
 	}
 
 	/** @inheritDoc */

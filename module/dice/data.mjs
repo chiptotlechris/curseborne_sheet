@@ -46,7 +46,7 @@ export class CurseborneRollContext extends foundry.abstract.DataModel {
 			forcedSuccess: new fields.BooleanField({ initial: false }),
 
 			difficulty: new fields.NumberField({
-				initial: 1,
+				initial: 0,
 				nullable: true,
 				choices: () => {
 					const { DIFFICULTY, difficulties } = curseborne.config;
