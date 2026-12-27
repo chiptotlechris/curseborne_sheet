@@ -85,7 +85,7 @@
 	color: #f3ecdc;
 	font-size: 1rem;
 	line-height: 1.3;
-	padding: 0.1rem 1.5rem 0.1rem 1.2rem;
+	padding: 0.1rem 1.6rem 0.1rem 1.9rem;
 	margin: 0.15rem 0;
 	clip-path: var(--cb-banner-clip);
 }
@@ -247,7 +247,6 @@
 /* Header: ink band with a blood-red rule */
 .curseborne.sheet.accursed header.sheet-header {
 	background: #1a1226;
-	border-bottom: 2px solid var(--cb-blood);
 }
 
 .curseborne.sheet.accursed header.sheet-header {
@@ -349,13 +348,41 @@
 
 	/* Leave room for the rail, which sits inside the window's right edge */
 	section.tab {
-		margin-left: calc(var(--sidebar-width) + 0.75rem);
-		margin-right: calc(var(--cb-rail-width) + 0.25rem);
+		margin-left: 0.5rem;
+		margin-right: calc(var(--sidebar-width) + var(--cb-rail-width) + 0.75rem);
 		padding-top: 0.75rem;
 	}
 
 	section.sidebar {
 		top: calc(var(--accursed-header-height) + 0.75rem);
+		right: calc(var(--cb-rail-width) + 0.25rem);
+		left: auto;
+		padding: 0.5rem 0 1rem 0.5rem;
+
+		.sidebar-collapser {
+			left: -12px;
+			right: auto !important;
+			border-left: 1px solid var(--color-border);
+			border-right: none;
+			border-radius: 4px 0 0 4px;
+
+			i {
+				transform: rotate(180deg);
+			}
+		}
+	}
+
+	&.sidebar-collapsed section.sidebar {
+		padding-left: 0;
+
+		.sidebar-collapser {
+			left: -25px;
+			border-radius: 4px 0 0 4px;
+
+			i {
+				transform: none;
+			}
+		}
 	}
 }
 
@@ -379,4 +406,36 @@
 .curseborne.sheet .items-header.header > :is(h3, h4).group-header,
 .curseborne.sheet .paths-header span {
 	color: #f3ecdc !important;
+}
+
+
+/* Legends hold a title plus buttons: keep them on a single line */
+.curseborne.sheet fieldset:not(.paths) > legend {
+	display: inline-flex;
+	flex-direction: row;
+	flex-wrap: nowrap;
+	align-items: center;
+	gap: 0.9rem;
+	white-space: nowrap;
+	padding-right: 1.8rem;
+
+	button,
+	a {
+		color: #f3ecdc;
+	}
+}
+
+/* Rows in the tabs stay on one line */
+.curseborne.sheet section.tab .items-list li.item h3.item-name {
+	font-size: 1rem;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	margin: 0;
+}
+
+/* No ruled lines on the spells page */
+.curseborne.sheet section.tab.spells :is(.items-header, .items-list, .items-section, .boxed-list) {
+	border: 0 !important;
+	box-shadow: none;
 }
