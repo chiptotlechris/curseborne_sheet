@@ -250,14 +250,28 @@
 	border-bottom: 2px solid var(--cb-blood);
 }
 
-.curseborne.sheet.accursed header.sheet-header .cb-logo {
-	display: block;
-	height: 30px;
-	max-width: 60%;
-	margin: 0 auto 0.15rem;
-	object-fit: contain;
-	border: none;
-	background: none;
+.curseborne.sheet.accursed header.sheet-header {
+	--cb-portrait: 150px;
+
+	.header-left {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 4px;
+	}
+
+	.profile-img {
+		width: var(--cb-portrait);
+		height: var(--cb-portrait);
+	}
+
+	.cb-logo {
+		display: block;
+		width: var(--cb-portrait);
+		height: auto;
+		border: none;
+		background: none;
+	}
 }
 
 /* Tabs as a vertical icon rail on the right edge; hover shows the name */
@@ -267,7 +281,7 @@
 	nav.tabs {
 		position: absolute;
 		z-index: 5;
-		right: calc(var(--cb-rail-width) * -1);
+		right: 0;
 		top: calc(var(--accursed-header-height) + 0.75rem);
 		display: flex;
 		flex-direction: column;
@@ -331,13 +345,9 @@
 		}
 	}
 
-	/* Let the rail stick out past the window's edge */
-	overflow: visible;
-
-	.window-content {
-		overflow: clip;
-		overflow-clip-margin: var(--cb-rail-width);
-		min-height: 0;
+	/* Leave room for the rail, which sits inside the window's right edge */
+	section.tab {
+		margin-right: calc(var(--cb-rail-width) + 0.25rem);
 	}
 
 	section.sidebar {
