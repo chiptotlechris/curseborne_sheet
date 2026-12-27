@@ -344,3 +344,18 @@
 		top: calc(var(--accursed-header-height) + 0.75rem);
 	}
 }
+
+/* Armor boxes as shields */
+.curseborne.sheet .track.armor .track-box i::before {
+	content: "\f132" !important;
+	font-weight: 900 !important;
+	color: rgb(140 106 160 / 35%);
+}
+
+.curseborne.sheet .track.armor .track-box.filled i::before {
+	color: var(--cb-bone);
+}
+
+.curseborne.sheet .track.armor .track-box:hover i::before {
+	color: var(--cb-blood-bright);
+}
