@@ -75,28 +75,58 @@
 }
 
 .curseborne.sheet fieldset:not(.paths) > legend,
-.curseborne.sheet :is(.items-header.header, .paths-header, .track-label) {
+.curseborne.sheet .paths-header span,
+.curseborne.sheet .track-label,
+.curseborne.sheet .items-header.header > :is(h3, h4) {
 	display: inline-block;
 	float: none;
 	width: auto;
 	background: #8c1a2e;
 	color: #f3ecdc;
-	font-size: 1.1rem;
-	padding: 0.15rem 1.6rem 0.15rem 0.8rem;
-	margin: 0.3rem 0;
+	font-size: 1rem;
+	line-height: 1.3;
+	padding: 0.1rem 1.5rem 0.1rem 1.2rem;
+	margin: 0.15rem 0;
 	clip-path: var(--cb-banner-clip);
 }
 
+/* The header rows themselves are plain: only the title carries the banner */
 .curseborne.sheet :is(.items-header.header, .paths-header) {
-	display: block;
-	text-align: center;
+	background: none;
+	clip-path: none;
+	display: flex;
+	justify-content: center;
 	height: auto;
-	padding: 0.15rem 0.8rem;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+}
+
+.curseborne.sheet .items-header.header > :is(h3, h4) {
+	margin: 0.15rem 0;
+}
+
+.curseborne.sheet .paths-header span {
+	font-size: 0.9rem;
+	padding-top: 0;
+	padding-bottom: 0;
+}
+
+.curseborne.sheet .items-header.header > h4 {
+	font-size: 0.9rem;
 }
 
 .curseborne.sheet .track-label {
-	font-size: 0.95rem;
-	margin-bottom: 4px;
+	font-size: 0.9rem;
+}
+
+.curseborne.sheet section.sidebar fieldset > legend {
+	font-size: 0.9rem;
+	white-space: nowrap;
+}
+
+.curseborne.sheet .boxed-list {
+	border: none;
 }
 
 /* Dots stay round */
@@ -106,7 +136,8 @@
 
 /* Curse dice as skulls */
 .curseborne.sheet .curse-dice dots-input {
-	gap: 3px;
+	gap: 1px;
+	padding: 0;
 
 	.pip {
 		background: none;
@@ -114,18 +145,18 @@
 		box-shadow: none;
 		border-radius: 0;
 		font-size: 0;
-		min-width: 1.4rem;
-		max-width: 1.4rem;
-		min-height: 1.4rem;
-		max-height: 1.4rem;
-		flex-basis: 1.4rem;
+		min-width: 1.1rem;
+		max-width: 1.1rem;
+		min-height: 1.1rem;
+		max-height: 1.1rem;
+		flex-basis: 1.1rem;
 
 		&::before {
 			content: "\f54c";
 			font-family: var(--font-awesome, "Font Awesome 6 Pro");
 			font-weight: 900;
-			font-size: 1.25rem;
-			line-height: 1.4rem;
+			font-size: 1rem;
+			line-height: 1.1rem;
 			color: rgb(140 106 160 / 35%);
 		}
 
@@ -178,6 +209,20 @@
 
 .curseborne.sheet .track-box {
 	font-size: 1.2rem;
+}
+
+.curseborne.sheet .injuries .track-box i::before {
+	content: "\f54c" !important;
+	font-weight: 900 !important;
+	color: rgb(140 106 160 / 35%);
+}
+
+.curseborne.sheet .injuries .track-box.filled i::before {
+	color: var(--cb-blood-bright);
+}
+
+.curseborne.sheet .injuries .track-box:hover i::before {
+	color: var(--cb-bone);
 }
 
 /* Paths: dark, rounded, translucent, icon at the left */
@@ -287,9 +332,12 @@
 	}
 
 	/* Let the rail stick out past the window's edge */
-	&,
+	overflow: visible;
+
 	.window-content {
-		overflow: visible;
+		overflow: clip;
+		overflow-clip-margin: var(--cb-rail-width);
+		min-height: 0;
 	}
 
 	section.sidebar {
