@@ -43,6 +43,20 @@ export function registerSettings() {
 		type: new foundry.data.fields.BooleanField({ initial: true }),
 	});
 
+	// Curseborne logo shown in the sheet header (a URL or a path in your assets)
+	game.settings.register(SYSTEM_ID, "logoUrl", {
+		name: "CURSEBORNE.Settings.LogoUrl.Name",
+		hint: "CURSEBORNE.Settings.LogoUrl.Hint",
+		scope: "world",
+		config: true,
+		type: new foundry.data.fields.StringField({ required: false, blank: true, initial: "" }),
+		onChange: () => {
+			for (const app of foundry.applications.instances.values()) {
+				if (app.document?.documentName === "Actor") app.render();
+			}
+		},
+	});
+
 	// Icons for status effects, set by the "Apply Status Icons" macro: { statusId: path }
 	game.settings.register(SYSTEM_ID, "statusIcons", {
 		scope: "world",

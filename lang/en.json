@@ -957,6 +957,10 @@
 		},
 
 		"Settings": {
+			"LogoUrl": {
+				"Name": "Sheet Logo",
+				"Hint": "URL or file path of a logo image shown at the top of character sheets."
+			},
 			"BleedPulse": {
 				"Name": "Bleed Pulse Effect",
 				"Hint": "Briefly pulse the screen red when a character bleeds Curse Dice. It grows stronger as they run low."

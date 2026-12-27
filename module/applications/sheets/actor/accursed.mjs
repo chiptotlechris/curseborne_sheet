@@ -160,6 +160,7 @@ export class AccursedSheet extends CurseborneActorSheet {
 		const context = await super._prepareContext(options);
 
 		context.sidebar = await this._prepareSidebarContext(context);
+		context.logoUrl = game.settings.get("curseborne", "logoUrl") || "";
 
 		const { armor, injuries, cover } = await this._prepareInjuries(context);
 		Object.assign(context, { armor, injuries, cover });

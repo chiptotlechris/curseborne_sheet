@@ -32,6 +32,9 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 
 	{{! Name, Entanglement and Paths }}
 	<div class="header-center">
+		{{#if logoUrl}}
+			<img class="cb-logo" src="{{logoUrl}}" alt="Curseborne" />
+		{{/if}}
 		<h1 class="document-name">
 			{{#if editable}}
 				<input type="text" name="name" value="{{actor.name}}" class="document-name" />

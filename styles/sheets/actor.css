@@ -103,7 +103,7 @@
 }
 
 .curseborne.sheet.accursed {
-	--accursed-header-height: 200px;
+	--accursed-header-height: 225px;
 
 	section.tab {
 		margin-left: var(--sidebar-width);

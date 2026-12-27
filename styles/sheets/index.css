@@ -6,6 +6,7 @@
 
 @import "./actor.css";
 @import "./item.css";
+@import "./theme.css";
 
 /* Styles limited to curseborne sheets */
 .curseborne .sheet-header .header-fields {

@@ -1,0 +1,177 @@
+/*
+ * SPDX-FileCopyrightText: © 2025 chiptotlechris
+ *
+ * SPDX-License-Identifier: CC0-1.0
+ */
+
+/* Dark, sharp "horror" look for Curseborne sheets: purple-black panels, bone text, blood-red accent */
+
+.theme-dark,
+.curseborne {
+	--cb-blood: #b0243a;
+	--cb-blood-bright: #e0364f;
+	--cb-ink: #0a0810;
+	--cb-purple: #2d2140;
+	--cb-purple-line: #5a3a6e;
+	--cb-bone: #ece5d4;
+	--cb-label: "Oswald", "Jost", sans-serif;
+	--cb-serif: "EB Garamond", Georgia, serif;
+	--color-text: var(--cb-bone);
+	--color-background: #120d19;
+	--color-primary: #6b4a82;
+	--color-secondary: #3a2450;
+	--color-accent: var(--cb-blood);
+	--font-header: var(--cb-label);
+}
+
+/* Square corners everywhere on our sheets */
+.curseborne.sheet :is(fieldset, .item, li, button, input, select, textarea, img.profile-img, .boxed-list) {
+	border-radius: 0;
+}
+
+/* Condensed gothic labels */
+.curseborne.sheet :is(legend, h3, h4, .items-header, .paths-header, label) {
+	font-family: var(--cb-label);
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	font-weight: 400;
+	font-variant: normal;
+}
+
+/* Serif for reading text */
+.curseborne.sheet :is(.editor, .enriched, .description, .curse-body, .hint, .biography) {
+	font-family: var(--cb-serif);
+	font-size: 1.05em;
+}
+
+/* Section header bars: black with torn edges */
+.curseborne.sheet :is(.items-header.header, .paths-header) {
+	background: var(--cb-ink);
+	color: var(--cb-bone);
+	text-align: center;
+	clip-path: polygon(
+		0 10%,
+		4% 0,
+		9% 8%,
+		16% 1%,
+		24% 9%,
+		33% 0,
+		41% 7%,
+		52% 0,
+		60% 8%,
+		70% 1%,
+		79% 9%,
+		88% 0,
+		95% 7%,
+		100% 2%,
+		100% 92%,
+		96% 100%,
+		88% 94%,
+		79% 100%,
+		69% 93%,
+		58% 100%,
+		47% 94%,
+		36% 100%,
+		26% 93%,
+		15% 100%,
+		7% 94%,
+		0 99%
+	);
+}
+
+/* Header: ink band with a blood-red rule */
+.curseborne.sheet.accursed header.sheet-header {
+	background: linear-gradient(180deg, #1c1428, #120d19);
+	border-bottom: 2px solid var(--cb-blood);
+}
+
+.curseborne.sheet.accursed header.sheet-header .cb-logo {
+	display: block;
+	height: 30px;
+	max-width: 60%;
+	margin: 0 auto 0.15rem;
+	object-fit: contain;
+	border: none;
+	background: none;
+}
+
+/* Tabs as a vertical icon rail on the right edge; hover shows the name */
+.curseborne.sheet.accursed {
+	--cb-rail-width: 2.6rem;
+
+	nav.tabs {
+		position: absolute;
+		z-index: 5;
+		right: 0;
+		top: calc(var(--accursed-header-height) + 0.75rem);
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		width: var(--cb-rail-width);
+		border: none;
+		background: transparent;
+		margin: 0;
+		padding: 0;
+
+		a {
+			position: relative;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			height: 2.6rem;
+			background: var(--cb-ink);
+			color: #8f84a3;
+			border: 1px solid #2d2140;
+			border-right: none;
+			font-size: 0;
+			transition: color 0.15s, background 0.15s;
+
+			i {
+				font-size: 1.1rem;
+			}
+
+			span {
+				display: none;
+			}
+
+			&:hover {
+				color: var(--cb-bone);
+				background: var(--cb-purple);
+
+				span {
+					display: block;
+					position: absolute;
+					right: 100%;
+					top: 0;
+					bottom: 0;
+					white-space: nowrap;
+					padding: 0 0.9rem;
+					line-height: 2.6rem;
+					background: var(--cb-ink);
+					color: var(--cb-bone);
+					font-family: var(--cb-label);
+					font-size: 0.8rem;
+					letter-spacing: 0.14em;
+					text-transform: uppercase;
+					border: 1px solid var(--cb-purple-line);
+					pointer-events: none;
+				}
+			}
+
+			&.active {
+				color: var(--cb-bone);
+				background: var(--cb-purple);
+				border-left: 3px solid var(--cb-blood);
+			}
+		}
+	}
+
+	/* Leave room for the rail */
+	section.tab {
+		margin-right: calc(var(--cb-rail-width) + 0.25rem);
+	}
+
+	section.sidebar {
+		top: calc(var(--accursed-header-height) + 0.75rem);
+	}
+}
