@@ -807,6 +807,10 @@ export class AccursedSheet extends CurseborneActorSheet {
 		const isSidebarCollapsed = this.#sidebarSetting.get();
 		this.element.classList.toggle("sidebar-collapsed", isSidebarCollapsed);
 
+		// Hang the tab rail on the window itself, so it can stick out past the window's edge
+		const rail = this.element.querySelector(":scope > nav.tabs, nav.tabs");
+		if (rail && rail.parentElement !== this.element) this.element.append(rail);
+
 		// Apply search filters
 		for (const [searchPart, { search }] of Object.entries(this.constructor.PARTS).filter(
 			(p) => p[1].search,
