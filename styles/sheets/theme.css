@@ -359,3 +359,10 @@
 .curseborne.sheet .track.armor .track-box:hover i::before {
 	color: var(--cb-blood-bright);
 }
+
+/* Banner text must stay readable whatever colour the group headers had before */
+.curseborne.sheet .items-header.header > :is(h3, h4),
+.curseborne.sheet .items-header.header > :is(h3, h4).group-header,
+.curseborne.sheet .paths-header span {
+	color: #f3ecdc !important;
+}
