@@ -24,13 +24,8 @@
 	--font-header: var(--cb-label);
 }
 
-/* Square corners everywhere on our sheets */
-.curseborne.sheet :is(fieldset, .item, li, button, input, select, textarea, img.profile-img, .boxed-list) {
-	border-radius: 0;
-}
-
 /* Condensed gothic labels */
-.curseborne.sheet :is(legend, h3, h4, .items-header, .paths-header, label) {
+.curseborne.sheet :is(legend, h3, .group-header, .items-header, .paths-header, .track-label, label, .armor-tag) {
 	font-family: var(--cb-label);
 	text-transform: uppercase;
 	letter-spacing: 0.08em;
@@ -39,49 +34,174 @@
 }
 
 /* Serif for reading text */
-.curseborne.sheet :is(.editor, .enriched, .description, .curse-body, .hint, .biography) {
+.curseborne.sheet :is(.editor, .enriched, .description, .curse-body, .hint, .biography, .motif h4) {
+	text-transform: none;
+	letter-spacing: normal;
 	font-family: var(--cb-serif);
 	font-size: 1.05em;
 }
 
-/* Section header bars: black with torn edges */
-.curseborne.sheet :is(.items-header.header, .paths-header) {
-	background: var(--cb-ink);
-	color: var(--cb-bone);
-	text-align: center;
-	clip-path: polygon(
-		0 10%,
-		4% 0,
-		9% 8%,
-		16% 1%,
-		24% 9%,
-		33% 0,
-		41% 7%,
-		52% 0,
-		60% 8%,
-		70% 1%,
-		79% 9%,
-		88% 0,
-		95% 7%,
-		100% 2%,
-		100% 92%,
-		96% 100%,
-		88% 94%,
-		79% 100%,
-		69% 93%,
+/* Scrappy red brush banners behind every section title; no boxes round the sections */
+:root {
+	--cb-banner-clip: polygon(
+		0 12%,
+		6% 0,
+		14% 10%,
+		25% 0,
+		38% 9%,
+		50% 0,
+		63% 10%,
+		76% 1%,
+		88% 9%,
+		100% 20%,
+		96% 55%,
+		100% 88%,
+		86% 100%,
+		72% 92%,
 		58% 100%,
-		47% 94%,
-		36% 100%,
-		26% 93%,
-		15% 100%,
-		7% 94%,
-		0 99%
+		44% 91%,
+		30% 100%,
+		16% 92%,
+		6% 100%,
+		0 86%,
+		3% 50%
 	);
+}
+
+.curseborne.sheet fieldset:not(.paths) {
+	border: none;
+	background: none;
+	padding: 0.2rem 0.4rem;
+}
+
+.curseborne.sheet fieldset:not(.paths) > legend,
+.curseborne.sheet :is(.items-header.header, .paths-header, .track-label) {
+	display: inline-block;
+	float: none;
+	width: auto;
+	background: #8c1a2e;
+	color: #f3ecdc;
+	font-size: 1.1rem;
+	padding: 0.15rem 1.6rem 0.15rem 0.8rem;
+	margin: 0.3rem 0;
+	clip-path: var(--cb-banner-clip);
+}
+
+.curseborne.sheet :is(.items-header.header, .paths-header) {
+	display: block;
+	text-align: center;
+	height: auto;
+	padding: 0.15rem 0.8rem;
+}
+
+.curseborne.sheet .track-label {
+	font-size: 0.95rem;
+	margin-bottom: 4px;
+}
+
+/* Dots stay round */
+.curseborne.sheet dots-input .pip {
+	border-radius: 50%;
+}
+
+/* Curse dice as skulls */
+.curseborne.sheet .curse-dice dots-input {
+	gap: 3px;
+
+	.pip {
+		background: none;
+		border: none;
+		box-shadow: none;
+		border-radius: 0;
+		font-size: 0;
+		min-width: 1.4rem;
+		max-width: 1.4rem;
+		min-height: 1.4rem;
+		max-height: 1.4rem;
+		flex-basis: 1.4rem;
+
+		&::before {
+			content: "\f54c";
+			font-family: var(--font-awesome, "Font Awesome 6 Pro");
+			font-weight: 900;
+			font-size: 1.25rem;
+			line-height: 1.4rem;
+			color: rgb(140 106 160 / 35%);
+		}
+
+		&.filled::before {
+			color: var(--cb-blood-bright);
+		}
+
+		&:hover::before,
+		&.highlight::before {
+			color: var(--cb-bone);
+		}
+	}
+}
+
+/* Tags: condensed font, rounded outline */
+.curseborne.sheet .armor-tag {
+	font-size: 0.75rem;
+	border-color: var(--cb-purple-line);
+}
+
+/* Injuries and armor: a row per level, name left, circles right */
+.curseborne.sheet .injury-levels {
+	flex-direction: column;
+	gap: 2px;
+
+	.injury-level {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
+	}
+
+	.injury-label {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		margin: 0;
+		font-family: var(--cb-label);
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		font-weight: 400;
+		font-size: 0.85rem;
+	}
+
+	.track-boxes {
+		max-width: none;
+		flex-wrap: nowrap;
+	}
+}
+
+.curseborne.sheet .track-box {
+	font-size: 1.2rem;
+}
+
+/* Paths: dark, rounded, translucent, icon at the left */
+.curseborne.sheet.accursed header.sheet-header .items-list.paths li.item {
+	color: var(--cb-bone);
+	border-radius: 18px;
+	background-color: rgb(45 33 64 / 70%);
+	background-image: none;
+	border: 1px solid var(--cb-purple-line);
+	box-shadow: none;
+
+	h4,
+	.item-control {
+		color: var(--cb-bone);
+	}
+
+	&:hover {
+		background-color: rgb(70 48 96 / 80%);
+	}
 }
 
 /* Header: ink band with a blood-red rule */
 .curseborne.sheet.accursed header.sheet-header {
-	background: linear-gradient(180deg, #1c1428, #120d19);
+	background: #1a1226;
 	border-bottom: 2px solid var(--cb-blood);
 }
 
@@ -102,7 +222,7 @@
 	nav.tabs {
 		position: absolute;
 		z-index: 5;
-		right: 0;
+		right: calc(var(--cb-rail-width) * -1);
 		top: calc(var(--accursed-header-height) + 0.75rem);
 		display: flex;
 		flex-direction: column;
@@ -166,9 +286,10 @@
 		}
 	}
 
-	/* Leave room for the rail */
-	section.tab {
-		margin-right: calc(var(--cb-rail-width) + 0.25rem);
+	/* Let the rail stick out past the window's edge */
+	&,
+	.window-content {
+		overflow: visible;
 	}
 
 	section.sidebar {

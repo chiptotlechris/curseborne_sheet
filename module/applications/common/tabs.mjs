@@ -84,7 +84,6 @@ export function TabsMixin(Base) {
 					id: tabConfig.id || id,
 					icon: "",
 					label,
-					tooltip: label,
 					...tabConfig,
 				};
 

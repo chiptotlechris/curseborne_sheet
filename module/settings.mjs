@@ -49,7 +49,7 @@ export function registerSettings() {
 		hint: "CURSEBORNE.Settings.LogoUrl.Hint",
 		scope: "world",
 		config: true,
-		type: new foundry.data.fields.StringField({ required: false, blank: true, initial: "" }),
+		type: new foundry.data.fields.StringField({ required: false, blank: true, initial: "https://assets.forge-vtt.com/68dfe75c28e91c3cf5fb646f/assets/curseborne/Icons/cblogo.png" }),
 		onChange: () => {
 			for (const app of foundry.applications.instances.values()) {
 				if (app.document?.documentName === "Actor") app.render();

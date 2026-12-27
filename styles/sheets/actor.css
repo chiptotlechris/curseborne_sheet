@@ -684,11 +684,11 @@
 				}
 				&.filled i:before {
 					font-weight: 900;
-					content: "\f2d3"; /* Solid X-Mark */
+					content: "\f057"; /* Solid circle X-Mark */
 				}
 				&:hover i:before {
 					font-weight: 400;
-					content: "\f2d3"; /* Regular X-Mark */
+					content: "\f057"; /* Regular circle X-Mark */
 				}
 			}
 		}
