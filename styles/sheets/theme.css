@@ -281,7 +281,7 @@
 		position: static;
 		display: flex;
 		justify-content: center;
-		flex-wrap: wrap;
+		flex-wrap: nowrap;
 		gap: 2px;
 		margin: 0.35rem 0 0.25rem;
 		padding: 0;
@@ -291,20 +291,22 @@
 		a {
 			display: inline-flex;
 			align-items: center;
-			gap: 0.45rem;
-			padding: 0.3rem 0.9rem;
+			gap: 0;
+			padding: 0.1rem 0.75rem;
+			white-space: nowrap;
 			background: var(--cb-ink);
 			color: #8f84a3;
 			border: none;
 			border-bottom: 2px solid #2d2140;
 			font-family: var(--cb-label);
-			font-size: 0.85rem;
-			letter-spacing: 0.14em;
+			font-size: 0.8rem;
+			line-height: 1.4;
+			letter-spacing: 0.1em;
 			text-transform: uppercase;
 			transition: color 0.15s, background 0.15s;
 
 			i {
-				font-size: 1rem;
+				display: none;
 			}
 
 			span {
