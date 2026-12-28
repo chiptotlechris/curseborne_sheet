@@ -583,3 +583,78 @@
 		}
 	}
 }
+
+/* Adversaries share the look: same ink header band and name face, same tab strip */
+.curseborne.sheet.adversary {
+	header.sheet-header {
+		background: #1a1226;
+
+		.profile-img {
+			border-color: var(--cb-purple-line);
+		}
+
+		h1.document-name span,
+		input {
+			font-family: "Curseborne Name", var(--font-header);
+			letter-spacing: 0.04em;
+		}
+
+		.template {
+			font-family: var(--cb-label);
+			letter-spacing: 0.08em;
+		}
+	}
+
+	nav.tabs {
+		position: static;
+		display: flex;
+		justify-content: center;
+		flex-wrap: nowrap;
+		gap: 2px;
+		margin: 0.35rem 0 0.25rem;
+		padding: 0;
+		border: none;
+		background: transparent;
+
+		a {
+			display: inline-flex;
+			align-items: center;
+			gap: 0;
+			padding: 0.1rem 0.75rem;
+			white-space: nowrap;
+			background: var(--cb-ink);
+			color: #8f84a3;
+			border: none;
+			border-bottom: 2px solid #2d2140;
+			font-family: var(--cb-label);
+			font-size: 0.8rem;
+			line-height: 1.4;
+			letter-spacing: 0.1em;
+			text-transform: uppercase;
+			transition: color 0.15s, background 0.15s;
+
+			i {
+				display: none;
+			}
+
+			span {
+				display: inline;
+			}
+
+			&:hover {
+				color: var(--cb-bone);
+				background: var(--cb-purple);
+			}
+
+			&.active {
+				color: var(--cb-bone);
+				background: var(--cb-purple);
+				border-bottom-color: var(--cb-blood);
+			}
+		}
+	}
+
+	section.tab {
+		padding-top: 0.75rem;
+	}
+}

@@ -71,6 +71,9 @@ export class Equipment extends LimitedActorTypesItem(CurseborneItemBase) {
 		// Custom rolls can also name an attribute that is rolled along with the skill
 		schema.attribute = new fields.StringField({ required: true, blank: true, initial: "" });
 
+		// Whether this item's enhancement adds to the best non-stacking enhancement (custom rolls)
+		schema.stacking = new fields.BooleanField({ required: true, initial: false });
+
 		// Custom rolls can also carry the double-hit threshold and advantage the roll window starts with
 		schema.double = new fields.NumberField({ required: true, integer: true, choices: [8, 9, 10], initial: 10 });
 		schema.advantage = new fields.NumberField({ required: true, integer: true, min: 0, max: 3, initial: 0 });
@@ -115,6 +118,7 @@ export class Equipment extends LimitedActorTypesItem(CurseborneItemBase) {
 					{
 						id: "enhancement",
 						value: this.enhancement,
+						stacking: this.type === "roll" && this.stacking,
 						label: this.parent.name,
 						hint,
 					},

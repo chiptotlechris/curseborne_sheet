@@ -62,6 +62,10 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 						<input type="number" name="system.enhancement" value="{{system.enhancement}}" min="0" max="5" step="1">
 						<button type="button" class="fa-solid fa-plus" data-action="stepItemNumber" data-field="system.enhancement" data-change="1" data-min="0" data-max="5" aria-label="+1"></button>
 					</div>
+					<label class="modifier-stacks" data-tooltip="CURSEBORNE.DICE.StacksTooltip">
+						<input type="checkbox" name="system.stacking" {{checked system.stacking}}>
+						{{localize "CURSEBORNE.DICE.Stacks"}}
+					</label>
 				</div>
 			</div>
 

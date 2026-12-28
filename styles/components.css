@@ -269,3 +269,15 @@ modifier-select {
 		}
 	}
 }
+
+.form-fields .modifier-stacks {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3rem;
+	margin-left: 0.8rem;
+	cursor: pointer;
+
+	input {
+		margin: 0;
+	}
+}

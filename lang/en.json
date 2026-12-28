@@ -584,6 +584,7 @@
 			"Suggestions": "Suggestions",
 			"CustomLabel": "Custom",
 			"Stacks": "Stacks",
+			"StacksTooltip": "Adds to the best non-stacking enhancement instead of competing with it",
 			"AddModifier": "Add",
 			"CheckNext": "Your next roll checks for altered outcomes.",
 
