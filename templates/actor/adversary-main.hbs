@@ -26,25 +26,7 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 	</fieldset>
 
 	{{! Combat and pools }}
-	<div class="adv-row adv-cols-2">
-		<fieldset class="combat">
-			<legend><span>{{localize "CURSEBORNE.Combat"}}</span></legend>
-
-			{{! Initiative is the desperation pool }}
-			<div class="form-group compact initiative-row">
-				<label>{{localize "CURSEBORNE.Actor.base.FIELDS.initiative.label"}}</label>
-				<div class="form-fields">
-					<span class="static-value">{{system.initiative}}</span>
-					<button type="button" data-action="rollInitiative" class="roll" data-tooltip="CURSEBORNE.RollInitiative">
-						<i class="fa-solid fa-dice-d10"></i>
-					</button>
-				</div>
-			</div>
-
-			{{curse-formGroup systemFields.defense formGroupOptions value=defenseValue}}
-			{{curse-formGroup systemFields.integrity formGroupOptions value=integrityValue}}
-		</fieldset>
-
+	<div class="adv-row adv-cols-3">
 		<fieldset class="pools">
 			<legend><span>{{localize "CURSEBORNE.Actor.Adversary.FIELDS.pools.label"}}</span></legend>
 			{{#each pools}}
@@ -66,7 +48,66 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 							dataset=categories.dataset
 							span=true
 						}}
-					</div>
+					{{! Enhancements: the actions this adversary gains an enhancement on }}
+	{{#if true}}
+		<fieldset class="adversary-enhancements">
+			<legend class="flexrow">
+				<span>{{localize "CURSEBORNE.Actor.Adversary.Enhancements"}}</span>
+				{{#if editable}}
+					<button
+						type="button"
+						class="unbutton add-item"
+						data-action="addEnhancement"
+						data-tooltip="CURSEBORNE.Actor.Adversary.AddEnhancement"
+						aria-label="{{localize 'CURSEBORNE.Actor.Adversary.AddEnhancement'}}"
+					>
+						<i class="fa-solid fa-plus"></i>
+					</button>
+				{{/if}}
+			</legend>
+			<ul class="enhancement-rows items-list unlist">
+				{{#each enhancementRows}}
+					<li class="enhancement-row flexrow {{#unless @root.editable}}clickable{{/unless}}" data-index="{{index}}" {{#unless @root.editable}}data-action="rollEnhancement" data-tooltip="CURSEBORNE.Actor.Adversary.RollEnhancement"{{/unless}}>
+						{{#if @root.editable}}
+							<input
+								type="text"
+								name="system.enhancements.{{index}}.action"
+								value="{{action}}"
+								placeholder="{{localize 'CURSEBORNE.Actor.Adversary.EnhancementAction'}}"
+							>
+							<input type="number" name="system.enhancements.{{index}}.value" value="{{value}}" min="0" max="5" step="1">
+							<a class="item-control" data-action="removeEnhancement">
+								<i class="fa-solid fa-trash"></i>
+							</a>
+						{{else}}
+							<span class="enhancement-action">{{action}}</span>
+							<span class="enhancement-value">+{{value}}</span>
+						{{/if}}
+					</li>
+				{{/each}}
+			</ul>
+		</fieldset>
+	{{/if}}
+
+		<fieldset class="combat">
+			<legend><span>{{localize "CURSEBORNE.Combat"}}</span></legend>
+
+			{{! Initiative is the desperation pool }}
+			<div class="form-group compact initiative-row">
+				<label>{{localize "CURSEBORNE.Actor.base.FIELDS.initiative.label"}}</label>
+				<div class="form-fields">
+					<span class="static-value">{{system.initiative}}</span>
+					<button type="button" data-action="rollInitiative" class="roll" data-tooltip="CURSEBORNE.RollInitiative">
+						<i class="fa-solid fa-dice-d10"></i>
+					</button>
+				</div>
+			</div>
+
+			{{curse-formGroup systemFields.defense formGroupOptions value=defenseValue}}
+			{{curse-formGroup systemFields.integrity formGroupOptions value=integrityValue}}
+		</fieldset>
+
+	</div>
 				</div>
 			{{/each}}
 		</fieldset>
@@ -216,49 +257,8 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 		</fieldset>
 	</div>
 
-	{{! Enhancements and special }}
-	<div class="adv-row adv-cols-2">
-	{{! Enhancements: the actions this adversary gains an enhancement on }}
-	{{#if (or editable enhancementRows.length)}}
-		<fieldset class="adversary-enhancements">
-			<legend class="flexrow">
-				<span>{{localize "CURSEBORNE.Actor.Adversary.Enhancements"}}</span>
-				{{#if editable}}
-					<button
-						type="button"
-						class="unbutton add-item"
-						data-action="addEnhancement"
-						data-tooltip="CURSEBORNE.Actor.Adversary.AddEnhancement"
-						aria-label="{{localize 'CURSEBORNE.Actor.Adversary.AddEnhancement'}}"
-					>
-						<i class="fa-solid fa-plus"></i>
-					</button>
-				{{/if}}
-			</legend>
-			<ul class="enhancement-rows items-list unlist">
-				{{#each enhancementRows}}
-					<li class="enhancement-row flexrow" data-index="{{index}}">
-						{{#if @root.editable}}
-							<input
-								type="text"
-								name="system.enhancements.{{index}}.action"
-								value="{{action}}"
-								placeholder="{{localize 'CURSEBORNE.Actor.Adversary.EnhancementAction'}}"
-							>
-							<input type="number" name="system.enhancements.{{index}}.value" value="{{value}}" min="0" max="5" step="1">
-							<a class="item-control" data-action="removeEnhancement">
-								<i class="fa-solid fa-trash"></i>
-							</a>
-						{{else}}
-							<span class="enhancement-action">{{action}}</span>
-							<span class="enhancement-value">+{{value}}</span>
-						{{/if}}
-					</li>
-				{{/each}}
-			</ul>
-		</fieldset>
-	{{/if}}
-
+	{{! Special }}
+	<div class="adv-row">
 	{{! Special rules }}
 	{{#if (or editable system.special)}}
 		<fieldset class="adversary-special">

@@ -18,6 +18,7 @@ export class AdversarySheet extends CurseborneActorSheet {
 			rollInitiative: this._onRollInitiative,
 			setUses: this._onSetUses,
 			refreshUses: this._onRefreshUses,
+			rollEnhancement: this._onRollEnhancement,
 			stepBoxes: this._onStepBoxes,
 			setCover: this._onSetCover,
 			pickItems: this._onPickItems,
@@ -305,6 +306,26 @@ export class AdversarySheet extends CurseborneActorSheet {
 		// Skulls fill from the left; clicking the last remaining one spends it
 		const value = current === index + 1 ? index : index + 1;
 		return item.update({ "system.uses.value": value });
+	}
+
+	/**
+	 * Roll the primary pool with one of the listed enhancements preselected.
+	 *
+	 * @this {AdversarySheet}
+	 * @param {Event} _event - The triggering event
+	 * @param {HTMLElement} target - The row, with `data-index`
+	 */
+	static async _onRollEnhancement(_event, target) {
+		const index = Number(target.closest("[data-index]")?.dataset.index);
+		const entry = this.actor.system.enhancements[index];
+		if (!entry) return;
+		const choice = this.actor.system._getModifierChoices("enhancements")[`adversary-enhancement-${index}`];
+		const data = choice ? { enhancements: { [choice.id]: choice } } : {};
+		return this.actor.system.roll("primary", {
+			token: this.token,
+			itemName: entry.action || undefined,
+			data,
+		});
 	}
 
 	/**

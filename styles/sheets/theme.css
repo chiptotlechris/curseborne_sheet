@@ -894,3 +894,42 @@
 		white-space: nowrap;
 	}
 }
+
+/* Adversary: three columns of pools, enhancements and a tight combat block */
+.curseborne.sheet.adversary section.tab.main {
+	.adv-cols-3 {
+		grid-template-columns: 1.3fr 1fr 0.8fr;
+	}
+
+	.combat {
+		.form-group {
+			display: flex;
+			align-items: center;
+			gap: 0.5rem;
+			margin: 0 0 0.25rem;
+
+			> label {
+				flex: 0 0 5.5rem;
+			}
+
+			.form-fields {
+				flex: 0 0 auto;
+				gap: 0.4rem;
+			}
+
+			input[type="number"] {
+				width: 3rem;
+			}
+		}
+	}
+
+	.enhancement-row.clickable {
+		cursor: pointer;
+		border-radius: 3px;
+
+		&:hover {
+			background: var(--cb-purple);
+			color: var(--cb-bone);
+		}
+	}
+}
