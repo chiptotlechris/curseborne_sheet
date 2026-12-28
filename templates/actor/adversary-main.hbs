@@ -48,7 +48,11 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 							dataset=categories.dataset
 							span=true
 						}}
-					{{! Enhancements: the actions this adversary gains an enhancement on }}
+					</div>
+				</div>
+			{{/each}}
+		</fieldset>
+	{{! Enhancements: the actions this adversary gains an enhancement on }}
 	{{#if true}}
 		<fieldset class="adversary-enhancements">
 			<legend class="flexrow">
@@ -107,10 +111,6 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 			{{curse-formGroup systemFields.integrity formGroupOptions value=integrityValue}}
 		</fieldset>
 
-	</div>
-				</div>
-			{{/each}}
-		</fieldset>
 	</div>
 
 	{{! Armor and injuries }}
