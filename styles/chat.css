@@ -416,8 +416,12 @@ li.chat-message {
 		align-items: center;
 		justify-content: center;
 
-		&.misses {
+		&.misses .die {
 			opacity: 0.4;
+		}
+
+		&.misses .die[class*="mark-"] {
+			opacity: 0.9;
 		}
 	}
 
@@ -456,6 +460,14 @@ li.chat-message {
 			top: -0.45rem;
 		}
 
+		&.mark-wicked {
+			animation: cb-die-pulse 1.4s ease-in-out infinite;
+		}
+
+		&.mark-cruel {
+			filter: drop-shadow(0 0 4px #9b7bff);
+		}
+
 		.x2 {
 			position: absolute;
 			top: -2px;
@@ -468,5 +480,33 @@ li.chat-message {
 			border-radius: 8px;
 			padding: 1px 4px;
 		}
+	}
+}
+
+@keyframes cb-die-pulse {
+	0%,
+	100% {
+		filter: drop-shadow(0 0 1px #ff2a44);
+	}
+
+	50% {
+		filter: drop-shadow(0 0 7px #ff2a44) drop-shadow(0 0 3px #ff6a7e);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.curseborne .dice-tray .die.mark-wicked {
+		animation: none;
+		filter: drop-shadow(0 0 5px #ff2a44);
+	}
+}
+
+.curseborne .dice-tray .tray-tools .diff-step {
+	opacity: 0.5;
+	padding: 0 0.3rem;
+	font-size: 0.7rem;
+
+	&:hover {
+		opacity: 1;
 	}
 }

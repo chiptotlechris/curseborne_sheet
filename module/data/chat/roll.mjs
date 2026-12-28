@@ -204,10 +204,14 @@ export class CurseborneRollMessage extends foundry.abstract.TypeDataModel {
 			for (const term of [roll.normalTerm, roll.curseTerm]) {
 				for (const r of term?.results ?? []) {
 					if (!r.active || r.discarded) continue;
+					const isCurse = term === roll.curseTerm;
+					const hitDie = r.success === true;
 					trayDice.push({
 						result: r.result,
-						curse: term === roll.curseTerm,
-						hit: r.success === true,
+						curse: isCurse,
+						hit: hitDie,
+						// GM aid: curse dice that would matter for an altered outcome
+						mark: isGM && isCurse && roll.data.alteredOutcome && roll.data.target ? (hitDie ? "wicked" : "cruel") : "",
 						double: r.count === 2,
 					});
 				}
@@ -288,6 +292,7 @@ export class CurseborneRollMessage extends foundry.abstract.TypeDataModel {
 			isOwner && roll.total > 0 && roll.data.momentum < 3 && !roll.data.forcedSuccess;
 		const canRemoveEnhancement = isGM && roll.data.momentum > 0;
 		const canToggleAlteredOutcome = isGM && roll.canBeAlteredOutcome;
+		const canSetDifficulty = isGM && !isPrivate && roll.data.difficulty !== null;
 
 		const surplusLabel =
 			roll.data.difficulty === null
@@ -328,6 +333,7 @@ export class CurseborneRollMessage extends foundry.abstract.TypeDataModel {
 			canRemoveEnhancement,
 
 			canToggleAlteredOutcome,
+			canSetDifficulty,
 			alteredOutcome: roll.data.alteredOutcome,
 			altered,
 
@@ -382,6 +388,7 @@ export class CurseborneRollMessage extends foundry.abstract.TypeDataModel {
 		setTrickCost: this._onSetTrickCost,
 		deleteTrick: this._onDeleteTrick,
 		toggleAlteredOutcome: this._onToggleAlteredOutcome,
+		changeDifficulty: this._onChangeDifficulty,
 	};
 
 	/**
@@ -639,6 +646,24 @@ export class CurseborneRollMessage extends foundry.abstract.TypeDataModel {
 	 */
 	static async _onToggleAlteredOutcome(_event, _target) {
 		this.roll.data.updateSource({ alteredOutcome: !this.roll.data.alteredOutcome });
+		return this.parent.update({ rolls: [this.roll] });
+	}
+
+	/**
+	 * Raise or lower the base difficulty of the roll (GM only), so altered outcomes can be checked after the roll.
+	 *
+	 * @this {CurseborneRollMessage}
+	 * @param {Event} _event - The originating click event
+	 * @param {HTMLElement} target - The target element
+	 */
+	static async _onChangeDifficulty(_event, target) {
+		const change = Number.parseInt(target.dataset.change ?? "1", 10);
+		const steps = Object.values(curseborne.config.DIFFICULTY).sort((a, b) => a - b);
+		const base = this.roll.data._source.difficulty ?? 0;
+		const index = steps.indexOf(base);
+		const next = steps[Math.min(steps.length - 1, Math.max(0, (index < 0 ? 0 : index) + Math.sign(change)))];
+		if (next === base) return;
+		this.roll.data.updateSource({ difficulty: next });
 		return this.parent.update({ rolls: [this.roll] });
 	}
 }

@@ -75,7 +75,7 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 			{{#if (or diceTray.hits.length diceTray.bonus)}}
 				<div class="tray-row hits">
 					{{#each diceTray.hits}}
-						<span class="die {{#if curse}}curse{{/if}}">
+						<span class="die {{#if curse}}curse{{/if}} {{#if mark}}mark-{{mark}}{{/if}}">
 							<span class="num">{{result}}</span>
 							{{#if double}}<span class="x2">x2</span>{{/if}}
 						</span>
@@ -86,14 +86,20 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 			{{#if diceTray.misses.length}}
 				<div class="tray-row misses">
 					{{#each diceTray.misses}}
-						<span class="die {{#if curse}}curse{{/if}}"><span class="num">{{result}}</span></span>
+						<span class="die {{#if curse}}curse{{/if}} {{#if mark}}mark-{{mark}}{{/if}}"><span class="num">{{result}}</span></span>
 					{{/each}}
 				</div>
 			{{/if}}
-			{{#if (or hasDifficulty canToggleAlteredOutcome)}}
+			{{#if (or hasDifficulty canToggleAlteredOutcome canSetDifficulty)}}
 				<div class="tray-tools">
 					<span class="difficulty" {{#if hasDifficulty}}data-tooltip="{{difficultyLabel}}"{{/if}}>
+						{{#if canSetDifficulty}}
+							<a class="diff-step" data-action="changeDifficulty" data-change="-1"><i class="fa-solid fa-minus"></i></a>
+						{{/if}}
 						{{#if hasDifficulty}}<i class="fa fa-fw fa-bullseye"></i>{{difficulty}}{{/if}}
+						{{#if canSetDifficulty}}
+							<a class="diff-step" data-action="changeDifficulty" data-change="1"><i class="fa-solid fa-plus"></i></a>
+						{{/if}}
 					</span>
 					{{#if canToggleAlteredOutcome}}
 						<button
