@@ -6,7 +6,7 @@ import { getRulesPage } from "@helpers/rules-text.mjs";
 import { requiredInteger, toLabelObject } from "@helpers/utils.mjs";
 import { CollectionField } from "@models/fields/object.mjs";
 import { Complication, Enhancement } from "@models/modifiers.mjs";
-import { CurseborneItemBase, LimitedActorTypesItem } from "./base.mjs";
+import { CurseborneItemBase } from "./base.mjs";
 
 /** The kind of tag each type of equipment can have. */
 export const EQUIPMENT_TAG_KINDS = { weapon: "weaponTags", tool: "toolTags", armor: "armorTags", roll: "weaponTags" };
@@ -31,7 +31,7 @@ export const EQUIPMENT_SKILLS = {
 	technology: "Technology",
 };
 
-export class Equipment extends LimitedActorTypesItem(CurseborneItemBase) {
+export class Equipment extends CurseborneItemBase {
 	/** @inheritDoc */
 	static get metadata() {
 		return {
@@ -181,6 +181,14 @@ export class Equipment extends LimitedActorTypesItem(CurseborneItemBase) {
 		if (this.type === "roll") {
 			if (this.double !== 10) data.double = this.double;
 			if (this.advantage) data.advantage = this.advantage;
+		}
+		// Adversaries roll their primary pool, with the item's enhancement
+		if (actor.type === "adversary") {
+			return actor.system.roll("primary", {
+				...options,
+				itemName: this.parent.name,
+				data: { ...options.data, ...data },
+			});
 		}
 		const sources = [this.type === "roll" ? this.attribute : "", this.skill].filter((s) => s);
 		return actor.system.roll(sources, {

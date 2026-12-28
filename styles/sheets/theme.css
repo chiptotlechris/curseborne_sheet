@@ -658,3 +658,80 @@
 		padding-top: 0.75rem;
 	}
 }
+
+/* Adversary sheet: enhancement rows, equipment and the item picker */
+.curseborne.sheet.adversary section.tab.main {
+	.enhancement-row {
+		align-items: center;
+		gap: 0.4rem;
+		padding: 0.1rem 0.25rem;
+
+		input[type="text"] {
+			flex: 1;
+		}
+
+		input[type="number"] {
+			flex: 0 0 3.5rem;
+			text-align: center;
+		}
+
+		.enhancement-action {
+			flex: 1;
+		}
+
+		.enhancement-value {
+			font-weight: bold;
+		}
+	}
+
+	.adversary-equipment li.item {
+		align-items: center;
+		gap: 6px;
+		padding: 2px 4px;
+
+		.item-name {
+			flex: 1;
+			align-items: center;
+			gap: 6px;
+			min-width: 0;
+		}
+
+		&.unequipped {
+			opacity: 0.55;
+		}
+	}
+
+	.unbutton.add-item {
+		margin-left: 0.4rem;
+	}
+}
+
+.curseborne.pick-items-dialog .pick-items {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+
+	.pick-list {
+		display: flex;
+		flex-direction: column;
+		max-height: 22rem;
+		overflow-y: auto;
+		gap: 2px;
+	}
+
+	.pick-row {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.1rem 0.3rem;
+		cursor: pointer;
+
+		&[hidden] {
+			display: none;
+		}
+
+		&:hover {
+			background: rgb(255 255 255 / 6%);
+		}
+	}
+}

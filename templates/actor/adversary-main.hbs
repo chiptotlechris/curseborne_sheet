@@ -40,7 +40,8 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 			{{! Defense; static value}}
 			{{curse-formGroup systemFields.defense formGroupOptions}}
 
-			{{! TODO: Cover }}
+			{{! Integrity; static value}}
+			{{curse-formGroup systemFields.integrity formGroupOptions}}
 
 			{{! Armor; raw input when editable, boxes for play mode }}
 			{{#if editable}}
@@ -127,7 +128,6 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 				</div>
 			{{/if}}
 
-			{{curse-formGroup systemFields.integrity formGroupOptions}}
 		</fieldset>
 
 		{{! Drive }}
@@ -185,6 +185,85 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 				</div>
 			{{/each}}
 		</fieldset>
+
+		{{! Enhancements: the actions this adversary gains an enhancement on }}
+		{{#if (or editable enhancementRows.length)}}
+			<fieldset class="adversary-enhancements">
+				<legend class="flexrow">
+					<span>{{localize "CURSEBORNE.Actor.Adversary.Enhancements"}}</span>
+					{{#if editable}}
+						<button
+							type="button"
+							class="unbutton add-item"
+							data-action="addEnhancement"
+							data-tooltip="CURSEBORNE.Actor.Adversary.AddEnhancement"
+							aria-label="{{localize 'CURSEBORNE.Actor.Adversary.AddEnhancement'}}"
+						>
+							<i class="fa-solid fa-plus"></i>
+						</button>
+					{{/if}}
+				</legend>
+				<ul class="enhancement-rows items-list unlist">
+					{{#each enhancementRows}}
+						<li class="enhancement-row flexrow" data-index="{{index}}">
+							{{#if @root.editable}}
+								<input
+									type="text"
+									name="system.enhancements.{{index}}.action"
+									value="{{action}}"
+									placeholder="{{localize 'CURSEBORNE.Actor.Adversary.EnhancementAction'}}"
+								>
+								<input type="number" name="system.enhancements.{{index}}.value" value="{{value}}" min="0" max="5" step="1">
+								<a class="item-control" data-action="removeEnhancement">
+									<i class="fa-solid fa-trash"></i>
+								</a>
+							{{else}}
+								<span class="enhancement-action">{{action}}</span>
+								<span class="enhancement-value">+{{value}}</span>
+							{{/if}}
+						</li>
+					{{/each}}
+				</ul>
+			</fieldset>
+		{{/if}}
+
+		{{! Special rules }}
+		{{#if (or editable system.special)}}
+			<fieldset class="adversary-special">
+				<legend><span>{{localize "CURSEBORNE.Actor.Adversary.FIELDS.special.label"}}</span></legend>
+				{{curse-formGroup systemFields.special formGroupOptions}}
+			</fieldset>
+		{{/if}}
+
+		{{! Active status effects, shown only while there are any }}
+		{{#if activeStatusEffects.length}}
+			<fieldset class="active-statuses">
+				<legend>{{localize "CURSEBORNE.StatusEffect.Active"}}</legend>
+				<ul class="active-status-list items-list unlist flexcol">
+					{{#each activeStatusEffects}}
+						<li
+							class="status-effect flexrow active"
+							data-action="sendStatusEffect"
+							data-status-effect-id="{{id}}"
+						>
+							<img class="icon" src="{{img}}" alt="{{name}}" height="24" width="24" />
+							<span class="title">{{name}}</span>
+							<span class="item-controls flexshrink align-right" data-tooltip-text="{{reason}}">
+								<button
+									type="button"
+									class="item-control unbutton"
+									data-action="toggleStatusEffect"
+									aria-label="{{localize 'CURSEBORNE.StatusEffect.Remove'}}"
+									{{#if locked}}disabled{{else if (not @root.isEditable)}}disabled{{/if}}
+								>
+									<i class="fa-solid fa-toggle-on"></i>
+								</button>
+							</span>
+						</li>
+					{{/each}}
+				</ul>
+			</fieldset>
+		{{/if}}
 	</div>
 
 	{{! Items }}
@@ -193,7 +272,17 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 		<fieldset class="qualities">
 			<legend class="flexrow">
 				<span>{{localize "CURSEBORNE.Item.Quality.label.other"}}</span>
-				{{#if editable}}
+				{{#if isEditable}}
+					<button
+						type="button"
+						class="unbutton add-item"
+						data-action="pickItems"
+						data-type="quality"
+						data-tooltip="CURSEBORNE.Actor.Adversary.PickFromList"
+						aria-label="{{localize 'CURSEBORNE.Actor.Adversary.PickFromList'}}"
+					>
+						<i class="fa-solid fa-list-check"></i>
+					</button>
 					<button
 						type="button"
 						class="unbutton add-item"
@@ -211,7 +300,7 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 					<li class="item quality flexrow" data-item-id="{{id}}">
 						<div class="item-name" data-tooltip="{{tooltip}}">
 							<img class="item-image" src="{{img}}" alt="{{name}}" width="30" height="30">
-							<h3 class="item-name">{{name}}</h3>
+							<h3 class="item-name" data-action="sendItemText">{{name}}</h3>
 						</div>
 						<div class="item-controls flexrow">
 							{{#if @root.isEditMode}}
@@ -234,7 +323,17 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 		<fieldset class="dread-powers">
 			<legend class="flexrow">
 				<span>{{localize "CURSEBORNE.Item.DreadPower.label.other"}}</span>
-				{{#if editable}}
+				{{#if isEditable}}
+					<button
+						type="button"
+						class="unbutton add-item"
+						data-action="pickItems"
+						data-type="dreadPower"
+						data-tooltip="CURSEBORNE.Actor.Adversary.PickFromList"
+						aria-label="{{localize 'CURSEBORNE.Actor.Adversary.PickFromList'}}"
+					>
+						<i class="fa-solid fa-list-check"></i>
+					</button>
 					<button
 						type="button"
 						class="unbutton add-item"
@@ -258,7 +357,7 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 						{{! Name and Image }}
 						<div class="item-name">
 							<img class="item-image" src="{{img}}" alt="{{name}}" width="30" height="30">
-							<h3 class="item-name">{{name}}</h3>
+							<h3 class="item-name" data-action="sendItemText">{{name}}</h3>
 						</div>
 
 						{{! Uses }}
@@ -281,6 +380,61 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 								</button>
 							</div>
 						{{/if}}
+					</li>
+				{{/each}}
+			</ul>
+		</fieldset>
+
+		{{! Equipment: weapons, armor and tools }}
+		<fieldset class="equipment adversary-equipment">
+			<legend class="flexrow">
+				<span>{{localize "CURSEBORNE.Item.Equipment.label.other"}}</span>
+				{{#if isEditable}}
+					<button
+						type="button"
+						class="unbutton add-item"
+						data-action="createDoc"
+						data-type="equipment"
+						data-tooltip="CURSEBORNE.Item.Equipment.Create"
+						aria-label="{{localize 'CURSEBORNE.Item.Equipment.Create'}}"
+					>
+						<i class="fa-solid fa-plus"></i>
+					</button>
+				{{/if}}
+			</legend>
+			<ul class="equipment items-list unlist">
+				{{#each equipmentItems}}
+					<li
+						class="item equipment flexrow {{ifThen (not system.equipped) 'unequipped' ''}}"
+						data-item-id="{{id}}"
+					>
+						<div class="item-name flexrow" data-tooltip="{{tooltip}}" {{#unless isArmor}}data-action="roll"{{/unless}}>
+							<img class="item-image" src="{{img}}" alt="{{name}}" width="24" height="24">
+							<span>{{name}}</span>
+						</div>
+						<div class="bonus">
+							{{#if isArmor}}
+								<div class="armor"><i class="fa-solid fa-shield"></i> <span class="armor-value">{{system.armor}}</span></div>
+							{{else}}
+								<div class="enhancement"><i class="fa-solid fa-plus"></i> <span class="enhancement-value">{{system.enhancement}}</span></div>
+							{{/if}}
+						</div>
+						<div class="item-controls">
+							<button
+								class="unbutton item-control"
+								data-tooltip
+								aria-label="{{localize 'CURSEBORNE.Item.Equipment.FIELDS.equipped.label'}}"
+								data-action="toggleEquipped"
+							>
+								<i class="fa-solid fa-toggle-{{ifThen system.equipped 'on' 'off'}}"></i>
+							</button>
+							{{#if @root.editable}}
+								<a class="item-control item-delete" data-action="deleteDoc"><i class="fa-solid fa-trash"></i></a>
+							{{/if}}
+							<a class="item-control" data-action="contextMenu" data-tooltip="CURSEBORNE.ContextMenu">
+								<i class="fa-solid fa-ellipsis-v"></i>
+							</a>
+						</div>
 					</li>
 				{{/each}}
 			</ul>

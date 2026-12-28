@@ -38,10 +38,11 @@ export class Adversary extends CurseborneActorBase {
 			}),
 		});
 
-		schema.enhancements = new fields.SetField(
+		// Actions the adversary gains an enhancement on, such as "Close Combat attacks" and +2
+		schema.enhancements = new fields.ArrayField(
 			new fields.SchemaField({
 				action: new fields.StringField({ ...requiredString }),
-				value: new fields.NumberField({ ...requiredInteger }),
+				value: new fields.NumberField({ ...requiredInteger, initial: 1, min: 0, max: 5 }),
 			}),
 		);
 
@@ -77,8 +78,35 @@ export class Adversary extends CurseborneActorBase {
 	prepareDerivedData() {
 		super.prepareDerivedData();
 
+		// Armor boxes come from the best equipped piece of armor; armor does not stack
+		const armorBoxes = this.actor.itemTypes.equipment
+			.filter((item) => item.system.type === "armor" && item.system.equipped)
+			.map((item) => item.system.armor || 0);
+		this.armor.max += Math.max(0, ...armorBoxes);
+
 		this.injuries.value = Math.min(this.injuries.value, this.injuries.max);
 		this.armor.value = Math.min(this.armor.value, this.armor.max);
+	}
+
+	/**
+	 * The adversary's listed enhancements are offered in the roll window, ready to be picked.
+	 *
+	 * @returns {{enhancements: Record<string, object>}}
+	 */
+	_getAbilityRollModifiers() {
+		const enhancements = {};
+		this.enhancements.forEach((entry, index) => {
+			if (!entry.value) return;
+			const id = `adversary-enhancement-${index}`;
+			enhancements[id] = {
+				id,
+				label: entry.action || localize("CURSEBORNE.Actor.Adversary.Enhancement"),
+				value: String(entry.value),
+				stacking: false,
+				hint: entry.action,
+			};
+		});
+		return { enhancements };
 	}
 
 	/**

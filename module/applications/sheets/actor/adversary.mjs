@@ -5,6 +5,7 @@
 import { staticID, systemTemplate } from "@helpers/utils.mjs";
 import { CurseborneActorSheet } from "./base.mjs";
 import { CurseborneTooltipManager } from "@applications/tooltip.mjs";
+import { AccursedSheet } from "./accursed.mjs";
 
 const { TextEditor } = foundry.applications.ux;
 
@@ -15,6 +16,11 @@ export class AdversarySheet extends CurseborneActorSheet {
 		actions: {
 			roll: this._onRoll,
 			setCover: this._onSetCover,
+			pickItems: this._onPickItems,
+			toggleEquipped: this._onToggleEquipped,
+			sendItemText: this._onSendItemText,
+			addEnhancement: this._onAddEnhancement,
+			removeEnhancement: this._onRemoveEnhancement,
 		},
 	};
 
@@ -23,7 +29,6 @@ export class AdversarySheet extends CurseborneActorSheet {
 		header: { template: systemTemplate("actor/adversary-header") },
 		tabs: { template: "templates/generic/tab-navigation.hbs" },
 		main: { template: systemTemplate("actor/adversary-main") },
-		biography: { template: systemTemplate("actor/biography") },
 		effects: { template: systemTemplate("actor/effects") },
 	};
 
@@ -32,7 +37,6 @@ export class AdversarySheet extends CurseborneActorSheet {
 		primary: {
 			tabs: [
 				{ id: "main", icon: "fa-solid fa-list" },
-				{ id: "biography", icon: "fa-solid fa-feather" },
 				{ id: "effects", icon: "fa-solid fa-person-rays" },
 			],
 			initial: "main",
@@ -92,6 +96,26 @@ export class AdversarySheet extends CurseborneActorSheet {
 
 		const { cover, armor, injuries } = await this._prepareInjuries(context);
 		Object.assign(context, { cover, armor, injuries });
+
+		// The actions the adversary gains an enhancement on
+		context.enhancementRows = this.actor.system.enhancements.map((entry, index) => ({
+			index,
+			action: entry.action,
+			value: entry.value,
+		}));
+
+		context.equipmentItems = this.actor.itemTypes.equipment
+			.filter((item) => item.system.type !== "roll")
+			.sort((a, b) => a.sort - b.sort)
+			.map((item) => ({
+				id: item.id,
+				item,
+				system: item.system,
+				img: item.img,
+				name: item.name,
+				isArmor: item.system.type === "armor",
+				tooltip: CurseborneTooltipManager.implementation.createPlaceholder({ uuid: item.uuid }),
+			}));
 
 		context.qualities = await this._prepareQualities(context);
 		context.dreadPowers = await this._prepareDreadPowers(context);
@@ -225,8 +249,122 @@ export class AdversarySheet extends CurseborneActorSheet {
 	 * @param {HTMLElement} target The clicked element.
 	 * @returns {Promise<void>}
 	 */
-	static async _onRoll(_event, target) {
+	static async _onRoll(event, target) {
+		// Rows of equipment roll the primary pool with the item's enhancement
+		const itemId = target.closest("[data-item-id]")?.dataset.itemId;
+		if (itemId) return this.actor.items.get(itemId)?.system.roll({ event });
+
 		const pool = target.dataset.pool;
 		return this.actor.system.roll(pool, { token: this.token });
+	}
+
+	/**
+	 * Pick items of a type from the world's item directory and add copies of them to the adversary.
+	 *
+	 * @this {AdversarySheet}
+	 * @param {Event} _event - The triggering event
+	 * @param {HTMLElement} target - The button; `data-type` is the item type
+	 */
+	static async _onPickItems(_event, target) {
+		if (!this.actor.isOwner) return;
+		const type = target.dataset.type;
+		const owned = new Set(this.actor.itemTypes[type]?.map((i) => i.name));
+		const choices = game.items.filter((i) => i.type === type).sort((a, b) => a.name.localeCompare(b.name));
+		const typeLabel = game.i18n.localize(`TYPES.Item.${type}`);
+		if (!choices.length) {
+			return ui.notifications.warn(game.i18n.format("CURSEBORNE.Actor.Adversary.NoItemsToPick", { type: typeLabel }));
+		}
+
+		const single = type === "template";
+		const list = choices
+			.map(
+				(i) => `<label class="pick-row" data-name="${foundry.utils.escapeHTML(i.name.toLowerCase())}">
+					<input type="${single ? "radio" : "checkbox"}" name="pick" value="${i.id}" ${owned.has(i.name) ? "disabled" : ""}>
+					<span>${foundry.utils.escapeHTML(i.name)}</span>
+				</label>`,
+			)
+			.join("");
+		const content = `<div class="pick-items">
+			<input type="search" class="pick-filter" placeholder="${game.i18n.localize("CURSEBORNE.Actor.Adversary.FilterItems")}">
+			<div class="pick-list">${list}</div>
+		</div>`;
+
+		const ids = await foundry.applications.api.DialogV2.prompt({
+			window: { title: game.i18n.format("CURSEBORNE.Actor.Adversary.AddItems", { type: typeLabel }) },
+			classes: ["curseborne", "pick-items-dialog"],
+			content,
+			render: (_event, dialog) => {
+				const root = dialog.element;
+				root.querySelector(".pick-filter").addEventListener("input", (e) => {
+					const q = e.target.value.toLowerCase().trim();
+					for (const row of root.querySelectorAll(".pick-row")) row.hidden = !row.dataset.name.includes(q);
+				});
+			},
+			ok: {
+				label: game.i18n.localize("CURSEBORNE.Actor.Adversary.AddSelected"),
+				callback: (_event, button) =>
+					[...button.form.querySelectorAll('input[name="pick"]:checked')].map((el) => el.value),
+			},
+			rejectClose: false,
+		});
+		if (!ids?.length) return;
+
+		const data = ids.map((id) => {
+			const source = game.items.get(id).toObject();
+			delete source._id;
+			delete source.folder;
+			delete source.ownership;
+			return source;
+		});
+		return this.actor.createEmbeddedDocuments("Item", data);
+	}
+
+	/**
+	 * Put a piece of equipment on or off; armor put on is fresh.
+	 *
+	 * @this {AdversarySheet}
+	 * @param {Event} event - The triggering event
+	 * @param {HTMLElement} target - An element in the row
+	 */
+	static async _onToggleEquipped(event, target) {
+		return AccursedSheet._onToggleEquipped.call(this, event, target);
+	}
+
+	/**
+	 * Send an item's text to chat.
+	 *
+	 * @this {AdversarySheet}
+	 * @param {Event} event - The triggering event
+	 * @param {HTMLElement} target - An element in the row
+	 */
+	static async _onSendItemText(event, target) {
+		return AccursedSheet._onSendItemText.call(this, event, target);
+	}
+
+	/**
+	 * Add a row to the actions the adversary has an enhancement on.
+	 *
+	 * @this {AdversarySheet}
+	 */
+	static async _onAddEnhancement() {
+		if (!this.actor.isOwner) return;
+		const list = this.actor.system.toObject().enhancements;
+		list.push({ action: "", value: 1 });
+		return this.actor.update({ "system.enhancements": list });
+	}
+
+	/**
+	 * Remove a row from the actions the adversary has an enhancement on.
+	 *
+	 * @this {AdversarySheet}
+	 * @param {Event} _event - The triggering event
+	 * @param {HTMLElement} target - The button inside the row, with `data-index`
+	 */
+	static async _onRemoveEnhancement(_event, target) {
+		if (!this.actor.isOwner) return;
+		const index = Number(target.closest("[data-index]")?.dataset.index);
+		const list = this.actor.system.toObject().enhancements;
+		list.splice(index, 1);
+		return this.actor.update({ "system.enhancements": list });
 	}
 }

@@ -83,7 +83,17 @@
 			},
 
 			"Adversary": {
+				"Enhancements": "Enhancements",
+				"Enhancement": "Enhancement",
+				"AddEnhancement": "Add an enhancement",
+				"EnhancementAction": "Action, e.g. Close Combat attacks",
+				"PickFromList": "Add from the item list",
+				"NoItemsToPick": "There are no {type} items in the world yet. Import them first.",
+				"FilterItems": "Filter",
+				"AddItems": "Add {type}",
+				"AddSelected": "Add selected",
 				"FIELDS": {
+					"special": { "label": "Special" },
 					"armor": {
 						"value": { "label": "Current" },
 						"max": {
@@ -155,6 +165,7 @@
 			},
 
 			"Equipment": {
+				"label": { "other": "Equipment" },
 				"Create": "Add equipment",
 				"ArmorBoxes": "Armor boxes",
 				"ArmorEnhancementHeader": "Armor/Enhancement Bonus",

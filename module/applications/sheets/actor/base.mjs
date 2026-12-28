@@ -40,7 +40,9 @@ export class CurseborneActorSheet extends CurseborneDocumentSheetMixin(
 		super._configureRenderOptions(options);
 
 		// Only show subset of tabs for limited permissions
-		if (this.document.limited) options.parts = ["header", "tabs", "biography"];
+		if (this.document.limited) {
+			options.parts = ["header", "tabs", "biography"].filter((id) => id in this.constructor.PARTS);
+		}
 	}
 
 	/** @inheritDoc */
