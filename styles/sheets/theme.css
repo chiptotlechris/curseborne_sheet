@@ -275,91 +275,68 @@
 	}
 }
 
-/* Tabs as a vertical icon rail on the right edge; hover shows the name */
+/* Tabs as a horizontal strip under the header, icon plus name */
 .curseborne.sheet.accursed {
-	--cb-rail-width: 2.6rem;
-
-	&.minimized nav.tabs {
-		display: none;
-	}
-
 	nav.tabs {
-		position: absolute;
-		z-index: 5;
-		right: 0;
-		top: calc(var(--accursed-header-height) + 0.75rem);
+		position: static;
 		display: flex;
-		flex-direction: column;
+		justify-content: center;
+		flex-wrap: wrap;
 		gap: 2px;
-		width: var(--cb-rail-width);
+		margin: 0.35rem 0 0.25rem;
+		padding: 0;
 		border: none;
 		background: transparent;
-		margin: 0;
-		padding: 0;
 
 		a {
-			position: relative;
-			display: flex;
+			display: inline-flex;
 			align-items: center;
-			justify-content: center;
-			height: 2.6rem;
+			gap: 0.45rem;
+			padding: 0.3rem 0.9rem;
 			background: var(--cb-ink);
 			color: #8f84a3;
-			border: 1px solid #2d2140;
-			border-right: none;
-			font-size: 0;
+			border: none;
+			border-bottom: 2px solid #2d2140;
+			font-family: var(--cb-label);
+			font-size: 0.85rem;
+			letter-spacing: 0.14em;
+			text-transform: uppercase;
 			transition: color 0.15s, background 0.15s;
 
 			i {
-				font-size: 1.1rem;
+				font-size: 1rem;
 			}
 
 			span {
-				display: none;
+				display: inline;
 			}
 
 			&:hover {
 				color: var(--cb-bone);
 				background: var(--cb-purple);
-
-				span {
-					display: block;
-					position: absolute;
-					right: 100%;
-					top: 0;
-					bottom: 0;
-					white-space: nowrap;
-					padding: 0 0.9rem;
-					line-height: 2.6rem;
-					background: var(--cb-ink);
-					color: var(--cb-bone);
-					font-family: var(--cb-label);
-					font-size: 0.8rem;
-					letter-spacing: 0.14em;
-					text-transform: uppercase;
-					border: 1px solid var(--cb-purple-line);
-					pointer-events: none;
-				}
 			}
 
 			&.active {
 				color: var(--cb-bone);
 				background: var(--cb-purple);
-				border-left: 3px solid var(--cb-blood);
+				border-bottom-color: var(--cb-blood);
 			}
 		}
 	}
 
-	/* Leave room for the rail, which sits inside the window's right edge */
 	section.tab {
 		margin-left: 0.5rem;
-		margin-right: calc(var(--sidebar-width) + var(--cb-rail-width) + 0.75rem);
+		margin-right: calc(var(--sidebar-width) + 0.75rem);
 		padding-top: 0.75rem;
 	}
 
+	&.sidebar-collapsed section.tab {
+		margin-right: 2rem;
+	}
+
 	section.sidebar {
-		top: calc(var(--accursed-header-height) + 0.75rem);
-		right: calc(var(--cb-rail-width) + 0.25rem);
+		top: calc(var(--accursed-header-height) + 3.25rem);
+		right: 0.25rem;
 		left: auto;
 		padding: 0.5rem 0 1rem 0.5rem;
 
@@ -555,4 +532,11 @@
 			cursor: pointer;
 		}
 	}
+}
+
+/* Outside the spell list, sections have no boxes or fills behind their banners */
+.curseborne.sheet section.tab:not(.spells) :is(.items-header, .items-list, .items-section, .boxed-list, fieldset) {
+	border: 0 !important;
+	background: none !important;
+	box-shadow: none !important;
 }

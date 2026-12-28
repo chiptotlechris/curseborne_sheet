@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 
+import { rollFlavor, skillLabelOf } from "../helpers/roll-flavor.mjs";
 import { localize, staticID } from "@helpers/utils.mjs";
 import { DieSourceField } from "@models/fields/die-source.mjs";
 import { CurseborneRollDialog } from "../applications/dialogs/roll.mjs";
@@ -587,6 +588,11 @@ export class CurseborneRoll extends foundry.dice.Roll {
 
 		// Evaluate roll and create message
 		if (chatMessage) {
+			messageData.flavor ||= rollFlavor(roll.data, {
+				type,
+				itemName: options.itemName,
+				skillLabel: skillLabelOf(roll.data, actor, DieSourceField),
+			});
 			messageData.flavor ||= roll.data.sources
 				.filter((s) => s.type !== "")
 				.map((s) => {

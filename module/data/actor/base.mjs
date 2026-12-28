@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 
+import { rollFlavor, skillLabelOf } from "../../helpers/roll-flavor.mjs";
 import { ROLL_TYPE } from "@config/dice.mjs";
 import { CurseborneRollContext } from "@dice/data.mjs";
 import { localize, SYSTEM_ID, toLabelObject } from "@helpers/utils.mjs";
@@ -306,12 +307,12 @@ export class CurseborneActorBase extends CurseborneTypeDataModel {
 		}
 
 		if (chatMessage) {
-			// Rolls made with a piece of equipment are named after it: "Mega Gun: 10 (+2)"
-			if (options.itemName && !messageData.flavor) {
-				const enhancement = roll.data.enhancements.contents.reduce((sum, e) => sum + (e.value || 0), 0);
-				const bonus = enhancement + (Number(roll.data.advantage) || 0) * 2 + (roll.data.autoHits || 0);
-				messageData.flavor = `${options.itemName}: ${roll.data.dice}${bonus ? `\u00A0(+${bonus})` : ""}`;
-			}
+			// Short roll title: "Mega Gun: 10 (+2)", "Integrity: 6", "Ranged Combat: 8"
+			messageData.flavor ||= rollFlavor(roll.data, {
+				type,
+				itemName: options.itemName,
+				skillLabel: skillLabelOf(roll.data, actor, DieSourceField),
+			});
 			messageData.flavor ||= roll.data.sources
 				.filter((s) => s.type !== "")
 				.map((s) => {
