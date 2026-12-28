@@ -602,7 +602,7 @@ export class BetterMultiSelectElement extends foundry.applications.elements
 		/** @type {BetterMultiSelectElement} */
 		const el = document.createElement(this.tagName);
 		el.name = config.name;
-		el.type = config.type;
+		if (config.type) el.type = config.type;
 
 		// Values
 		if (config.value) el.setAttribute("value", JSON.stringify(config.value));

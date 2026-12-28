@@ -202,6 +202,7 @@ export class CurseborneRollDialog extends TabsMixin(FormDialog) {
 			input: (_field, config) =>
 				curseborne.applications.components.ModifierSelectElement.create({
 					...config,
+					type: "enhancement",
 					useDeletionKeys: true,
 				}),
 			choices: this.options.modifiers?.enhancements ?? {},
@@ -214,6 +215,7 @@ export class CurseborneRollDialog extends TabsMixin(FormDialog) {
 			input: (_field, config) =>
 				curseborne.applications.components.ModifierSelectElement.create({
 					...config,
+					type: "complication",
 					useDeletionKeys: true,
 				}),
 			choices: this.options.modifiers?.complications ?? {},
@@ -226,6 +228,7 @@ export class CurseborneRollDialog extends TabsMixin(FormDialog) {
 			input: (_field, config) =>
 				curseborne.applications.components.ModifierSelectElement.create({
 					...config,
+					type: "difficulty",
 					useDeletionKeys: true,
 				}),
 			choices: this.options.modifiers?.difficulties ?? {},
