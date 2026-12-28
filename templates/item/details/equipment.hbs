@@ -34,7 +34,18 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 	{{/if}}
 
 	{{#if (not (eq system.type "armor"))}}
-		{{#if isCustomRoll}}
+		{{#if isAdversaryItem}}
+			{{curse-formGroup systemFields.enhancement formGroupOptions}}
+			<div class="form-group">
+				<label>{{localize "CURSEBORNE.Item.Equipment.Pool"}}</label>
+				<div class="form-fields">
+					<select name="system.pool">
+						{{selectOptions poolChoices selected=system.pool}}
+					</select>
+				</div>
+				<p class="hint">{{localize "CURSEBORNE.Item.Equipment.PoolHint"}}</p>
+			</div>
+		{{else if isCustomRoll}}
 			{{! Custom roll builder: skill, attribute, enhancement, then the roll window starting points }}
 			<div class="form-group">
 				<label>{{localize "CURSEBORNE.Equipped.Skill"}}</label>

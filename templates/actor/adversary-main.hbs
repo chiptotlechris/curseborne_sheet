@@ -5,157 +5,44 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 --}}
 
 <section class="tab main {{tab.cssClass}} standard-form" data-group="primary" data-tab="main">
-	{{! Stats half }}
-	<div class="upper">
-		{{! Combat }}
-		<fieldset class="combat standard-form">
-			<legend>
-				<span>{{localize "CURSEBORNE.Combat"}}</span>
-			</legend>
+	{{! Drive }}
+	<fieldset class="drive adv-full">
+		<legend><span>{{localize "CURSEBORNE.Actor.Adversary.FIELDS.drive.label"}}</span></legend>
+		{{{drive}}}
+		<button
+			type="button"
+			class="edit-text"
+			data-action="editText"
+			data-field="drive"
+			data-tooltip
+			aria-label="{{localize 'CURSEBORNE.Edit'}}"
+		>
+			<i class="fa-solid fa-fw fa-edit"></i>
+		</button>
+	</fieldset>
 
-			<div class="flexrow">
-				<div class="form-group compact">
-					<label for="{{@root.rootId}}-system.initiative">{{
-							localize "CURSEBORNE.Actor.base.FIELDS.initiative.label"
-						}}</label>
-					<div class="form-fields">
-						{{
-							curse-formInput
-							systemFields.initiative
-							@root.formGroupOptions
-							slider=false
-						}}
-						<button
-							type="button"
-							data-action="rollInitiative"
-							class="roll"
-							data-tooltip="CURSEBORNE.RollInitiative"
-						>
-							<i class="fa-solid fa-dice-d10"></i>
-						</button>
-					</div>
+	{{! Combat and pools }}
+	<div class="adv-row adv-cols-2">
+		<fieldset class="combat">
+			<legend><span>{{localize "CURSEBORNE.Combat"}}</span></legend>
+
+			{{! Initiative is the desperation pool }}
+			<div class="form-group compact initiative-row">
+				<label>{{localize "CURSEBORNE.Actor.base.FIELDS.initiative.label"}}</label>
+				<div class="form-fields">
+					<span class="static-value">{{system.initiative}}</span>
+					<button type="button" data-action="rollInitiative" class="roll" data-tooltip="CURSEBORNE.RollInitiative">
+						<i class="fa-solid fa-dice-d10"></i>
+					</button>
 				</div>
 			</div>
 
-			{{! Defense; static value}}
 			{{curse-formGroup systemFields.defense formGroupOptions}}
-
-			{{! Integrity; static value}}
 			{{curse-formGroup systemFields.integrity formGroupOptions}}
-
-			{{! Armor; raw input when editable, boxes for play mode }}
-			{{#if editable}}
-				<div class="form-group armor">
-					<label for="{{@root.rootId}}-system.armor.value">
-						{{localize "CURSEBORNE.Actor.base.FIELDS.armor.value.label"}}
-					</label>
-					<div class="form-fields">
-						{{
-							curse-formGroup
-							systemFields.armor.fields.value
-							@root.formGroupOptions
-							classes="label-top"
-						}}
-						<span class="separator">/</span>
-						{{
-							curse-formGroup
-							systemFields.armor.fields.max
-							@root.formGroupOptions
-							type="number"
-							classes="label-top"
-						}}
-					</div>
-				</div>
-			{{else}}
-				{{! Armor boxes}}
-				{{#if system.armor.max}}
-					<div class="track armor flexcol" data-field="system.armor">
-						<span class="track-label">{{armor.label}}</span>
-						<div class="track-boxes">
-							{{#each armor.boxes}}
-								<div
-									class="track-box {{ifThen filled 'filled' ''}}"
-									data-index="{{index}}"
-									data-action="setTrack"
-								>
-									<i class="fa-regular fa-square"></i>
-								</div>
-							{{/each}}
-						</div>
-					</div>
-				{{/if}}
-			{{/if}}
-
-			{{! Injuries; raw input when editable, boxes for play mode }}
-			{{#if editable}}
-				<div class="form-group injuries">
-					<label for="{{@root.rootId}}-system.injuries.value">{{
-							localize "CURSEBORNE.Actor.base.FIELDS.injuries.value.label"
-						}}</label>
-					<div class="form-fields">
-						{{
-							curse-formGroup
-							systemFields.injuries.fields.value
-							@root.formGroupOptions
-							classes="label-top"
-						}}
-						<span class="separator">/</span>
-						{{
-							curse-formGroup
-							systemFields.injuries.fields.max
-							@root.formGroupOptions
-							max=100
-							type="number"
-							classes="label-top"
-						}}
-					</div>
-				</div>
-			{{else}}
-				{{! Injuries boxes}}
-				<div class="track injuries flexcol" data-field="system.injuries">
-					<span class="track-label">{{injuries.label}}</span>
-					<div class="track-boxes">
-						{{#each injuries.boxes}}
-							<div
-								class="track-box {{ifThen filled 'filled' ''}}"
-								data-index="{{index}}"
-								data-action="setTrack"
-							>
-								<i class="fa-regular fa-square"></i>
-							</div>
-						{{/each}}
-					</div>
-				</div>
-			{{/if}}
-
 		</fieldset>
 
-		{{! Drive }}
-		<fieldset class="drive">
-			<legend>
-				<span>
-					{{localize "CURSEBORNE.Actor.Adversary.FIELDS.drive.label"}}
-				</span>
-			</legend>
-			{{{drive}}}
-			<button
-				type="button"
-				class="edit-text"
-				data-action="editText"
-				data-field="drive"
-				data-tooltip
-				aria-label="{{localize 'CURSEBORNE.Edit'}}"
-			>
-				<i class="fa-solid fa-fw fa-edit"></i>
-			</button>
-		</fieldset>
-
-		{{! Pools }}
 		<fieldset class="pools">
-			<legend>
-				<span>{{localize
-                    "CURSEBORNE.Actor.Adversary.FIELDS.pools.label"}}</span>
-			</legend>
+			<legend><span>{{localize "CURSEBORNE.Actor.Adversary.FIELDS.pools.label"}}</span></legend>
 			{{#each pools}}
 				<div class="pool {{id}} form-group flexrow">
 					<label for="{{@root.rootId}}-system.pools.{{id}}">
@@ -165,13 +52,7 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 						</a>
 					</label>
 					<div class="form-fields">
-						{{
-							curse-formInput
-							field
-							@root.formGroupOptions
-							value=value
-							classes="value"
-						}}
+						{{curse-formInput field @root.formGroupOptions value=value classes="value"}}
 						{{
 							curse-formInput
 							categories.field
@@ -185,90 +66,56 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 				</div>
 			{{/each}}
 		</fieldset>
-
-		{{! Enhancements: the actions this adversary gains an enhancement on }}
-		{{#if (or editable enhancementRows.length)}}
-			<fieldset class="adversary-enhancements">
-				<legend class="flexrow">
-					<span>{{localize "CURSEBORNE.Actor.Adversary.Enhancements"}}</span>
-					{{#if editable}}
-						<button
-							type="button"
-							class="unbutton add-item"
-							data-action="addEnhancement"
-							data-tooltip="CURSEBORNE.Actor.Adversary.AddEnhancement"
-							aria-label="{{localize 'CURSEBORNE.Actor.Adversary.AddEnhancement'}}"
-						>
-							<i class="fa-solid fa-plus"></i>
-						</button>
-					{{/if}}
-				</legend>
-				<ul class="enhancement-rows items-list unlist">
-					{{#each enhancementRows}}
-						<li class="enhancement-row flexrow" data-index="{{index}}">
-							{{#if @root.editable}}
-								<input
-									type="text"
-									name="system.enhancements.{{index}}.action"
-									value="{{action}}"
-									placeholder="{{localize 'CURSEBORNE.Actor.Adversary.EnhancementAction'}}"
-								>
-								<input type="number" name="system.enhancements.{{index}}.value" value="{{value}}" min="0" max="5" step="1">
-								<a class="item-control" data-action="removeEnhancement">
-									<i class="fa-solid fa-trash"></i>
-								</a>
-							{{else}}
-								<span class="enhancement-action">{{action}}</span>
-								<span class="enhancement-value">+{{value}}</span>
-							{{/if}}
-						</li>
-					{{/each}}
-				</ul>
-			</fieldset>
-		{{/if}}
-
-		{{! Special rules }}
-		{{#if (or editable system.special)}}
-			<fieldset class="adversary-special">
-				<legend><span>{{localize "CURSEBORNE.Actor.Adversary.FIELDS.special.label"}}</span></legend>
-				{{curse-formGroup systemFields.special formGroupOptions}}
-			</fieldset>
-		{{/if}}
-
-		{{! Active status effects, shown only while there are any }}
-		{{#if activeStatusEffects.length}}
-			<fieldset class="active-statuses">
-				<legend>{{localize "CURSEBORNE.StatusEffect.Active"}}</legend>
-				<ul class="active-status-list items-list unlist flexcol">
-					{{#each activeStatusEffects}}
-						<li
-							class="status-effect flexrow active"
-							data-action="sendStatusEffect"
-							data-status-effect-id="{{id}}"
-						>
-							<img class="icon" src="{{img}}" alt="{{name}}" height="24" width="24" />
-							<span class="title">{{name}}</span>
-							<span class="item-controls flexshrink align-right" data-tooltip-text="{{reason}}">
-								<button
-									type="button"
-									class="item-control unbutton"
-									data-action="toggleStatusEffect"
-									aria-label="{{localize 'CURSEBORNE.StatusEffect.Remove'}}"
-									{{#if locked}}disabled{{else if (not @root.isEditable)}}disabled{{/if}}
-								>
-									<i class="fa-solid fa-toggle-on"></i>
-								</button>
-							</span>
-						</li>
-					{{/each}}
-				</ul>
-			</fieldset>
-		{{/if}}
 	</div>
 
-	{{! Items }}
-	<div class="items standard-form grid grid-2col">
-		{{! Qualities }}
+	{{! Armor and injuries }}
+	<div class="adv-row adv-cols-2">
+		<fieldset class="adv-track armor">
+			<legend class="flexrow">
+				<span>{{armor.label}}</span>
+				{{#if isEditable}}
+					<span class="box-steppers">
+						<button type="button" class="unbutton" data-action="stepBoxes" data-field="armor" data-change="-1" data-tooltip="CURSEBORNE.Actor.Adversary.FewerBoxes" aria-label="{{localize 'CURSEBORNE.Actor.Adversary.FewerBoxes'}}"><i class="fa-solid fa-minus"></i></button>
+						<span class="box-count">{{system.armor.max}}</span>
+						<button type="button" class="unbutton" data-action="stepBoxes" data-field="armor" data-change="1" data-tooltip="CURSEBORNE.Actor.Adversary.MoreBoxes" aria-label="{{localize 'CURSEBORNE.Actor.Adversary.MoreBoxes'}}"><i class="fa-solid fa-plus"></i></button>
+					</span>
+				{{/if}}
+			</legend>
+			<div class="track armor flexcol" data-field="system.armor">
+				<div class="track-boxes">
+					{{#each armor.boxes}}
+						<div class="track-box {{ifThen filled 'filled' ''}}" data-index="{{index}}" data-action="setTrack">
+							<i class="fa-regular fa-square"></i>
+						</div>
+					{{/each}}
+				</div>
+			</div>
+		</fieldset>
+		<fieldset class="adv-track injuries">
+			<legend class="flexrow">
+				<span>{{injuries.label}}</span>
+				{{#if isEditable}}
+					<span class="box-steppers">
+						<button type="button" class="unbutton" data-action="stepBoxes" data-field="injuries" data-change="-1" data-tooltip="CURSEBORNE.Actor.Adversary.FewerBoxes" aria-label="{{localize 'CURSEBORNE.Actor.Adversary.FewerBoxes'}}"><i class="fa-solid fa-minus"></i></button>
+						<span class="box-count">{{system.injuries.max}}</span>
+						<button type="button" class="unbutton" data-action="stepBoxes" data-field="injuries" data-change="1" data-tooltip="CURSEBORNE.Actor.Adversary.MoreBoxes" aria-label="{{localize 'CURSEBORNE.Actor.Adversary.MoreBoxes'}}"><i class="fa-solid fa-plus"></i></button>
+					</span>
+				{{/if}}
+			</legend>
+			<div class="track injuries flexcol" data-field="system.injuries">
+				<div class="track-boxes">
+					{{#each injuries.boxes}}
+						<div class="track-box {{ifThen filled 'filled' ''}}" data-index="{{index}}" data-action="setTrack">
+							<i class="fa-regular fa-square"></i>
+						</div>
+					{{/each}}
+				</div>
+			</div>
+		</fieldset>
+	</div>
+
+	{{! Qualities and dread powers }}
+	<div class="adv-row adv-cols-2 items">
 		<fieldset class="qualities">
 			<legend class="flexrow">
 				<span>{{localize "CURSEBORNE.Item.Quality.label.other"}}</span>
@@ -281,25 +128,14 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 						data-tooltip="CURSEBORNE.Actor.Adversary.PickFromList"
 						aria-label="{{localize 'CURSEBORNE.Actor.Adversary.PickFromList'}}"
 					>
-						<i class="fa-solid fa-list-check"></i>
-					</button>
-					<button
-						type="button"
-						class="unbutton add-item"
-						data-action="createDoc"
-						data-type="quality"
-						data-tooltip
-						aria-label="{{localize 'DOCUMENT.Create' type=(localize 'TYPES.Item.quality')}}"
-					>
 						<i class="fa-solid fa-plus"></i>
 					</button>
 				{{/if}}
 			</legend>
-			<ul class="qualities items-list unlist grid grid-2col">
+			<ul class="qualities items-list unlist">
 				{{#each qualities}}
 					<li class="item quality flexrow" data-item-id="{{id}}">
 						<div class="item-name" data-tooltip="{{tooltip}}">
-							<img class="item-image" src="{{img}}" alt="{{name}}" width="30" height="30">
 							<h3 class="item-name" data-action="sendItemText">{{name}}</h3>
 						</div>
 						<div class="item-controls flexrow">
@@ -319,7 +155,6 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 			</ul>
 		</fieldset>
 
-		{{! Dread Powers }}
 		<fieldset class="dread-powers">
 			<legend class="flexrow">
 				<span>{{localize "CURSEBORNE.Item.DreadPower.label.other"}}</span>
@@ -332,44 +167,30 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 						data-tooltip="CURSEBORNE.Actor.Adversary.PickFromList"
 						aria-label="{{localize 'CURSEBORNE.Actor.Adversary.PickFromList'}}"
 					>
-						<i class="fa-solid fa-list-check"></i>
-					</button>
-					<button
-						type="button"
-						class="unbutton add-item"
-						data-action="createDoc"
-						data-type="dreadPower"
-						data-tooltip
-						aria-label="{{localize 'DOCUMENT.Create' type=(localize 'TYPES.Item.dreadPower')}}"
-					>
 						<i class="fa-solid fa-plus"></i>
 					</button>
 				{{/if}}
+				<span class="power-key">
+					<span><i class="fa-solid fa-hand-fist"></i> {{localize "CURSEBORNE.Actor.Adversary.ActionKey"}}</span>
+					<span><i class="fa-solid fa-triangle-exclamation"></i> {{localize "CURSEBORNE.Actor.Adversary.ComplicationKey"}}</span>
+				</span>
 			</legend>
-
 			<ul class="dread-powers items-list unlist">
 				{{#each dreadPowers}}
-					<li
-						class="item dread-power flexrow"
-						data-item-id="{{id}}"
-						data-tooltip-html="{{tooltip}}"
-					>
-						{{! Name and Image }}
-						<div class="item-name">
-							<img class="item-image" src="{{img}}" alt="{{name}}" width="30" height="30">
+					<li class="item dread-power flexrow" data-item-id="{{id}}">
+						<i class="power-kind fa-solid {{ifThen isComplication 'fa-triangle-exclamation' 'fa-hand-fist'}}"></i>
+						<div class="item-name" data-tooltip="{{tooltip}}">
 							<h3 class="item-name" data-action="sendItemText">{{name}}</h3>
 						</div>
-
-						{{! Uses }}
-						<div class="uses">
-							{{
-								curse-formInput uses.field formGroupOptions value=system.uses max=system.uses.max dataset=uses.dataset
-							}}
+						<div class="uses" data-tooltip="CURSEBORNE.Actor.Adversary.UsesTooltip">
+							{{#each uses}}
+								<button type="button" class="unbutton use {{ifThen spent 'spent' ''}}" data-action="setUses" data-index="{{index}}">
+									<i class="fa-solid fa-skull"></i>
+								</button>
+							{{/each}}
 						</div>
-
-						{{! Controls }}
-						{{#if @root.isEditMode}}
-							<div class="item-controls">
+						<div class="item-controls flexrow">
+							{{#if @root.isEditMode}}
 								<button
 									type="button"
 									class="item-control unbutton"
@@ -378,66 +199,149 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 								>
 									<i class="fa-solid fa-fw fa-ellipsis-v"></i>
 								</button>
-							</div>
-						{{/if}}
-					</li>
-				{{/each}}
-			</ul>
-		</fieldset>
-
-		{{! Equipment: weapons, armor and tools }}
-		<fieldset class="equipment adversary-equipment">
-			<legend class="flexrow">
-				<span>{{localize "CURSEBORNE.Item.Equipment.label.other"}}</span>
-				{{#if isEditable}}
-					<button
-						type="button"
-						class="unbutton add-item"
-						data-action="createDoc"
-						data-type="equipment"
-						data-tooltip="CURSEBORNE.Item.Equipment.Create"
-						aria-label="{{localize 'CURSEBORNE.Item.Equipment.Create'}}"
-					>
-						<i class="fa-solid fa-plus"></i>
-					</button>
-				{{/if}}
-			</legend>
-			<ul class="equipment items-list unlist">
-				{{#each equipmentItems}}
-					<li
-						class="item equipment flexrow {{ifThen (not system.equipped) 'unequipped' ''}}"
-						data-item-id="{{id}}"
-					>
-						<div class="item-name flexrow" data-tooltip="{{tooltip}}" {{#unless isArmor}}data-action="roll"{{/unless}}>
-							<img class="item-image" src="{{img}}" alt="{{name}}" width="24" height="24">
-							<span>{{name}}</span>
-						</div>
-						<div class="bonus">
-							{{#if isArmor}}
-								<div class="armor"><i class="fa-solid fa-shield"></i> <span class="armor-value">{{system.armor}}</span></div>
-							{{else}}
-								<div class="enhancement"><i class="fa-solid fa-plus"></i> <span class="enhancement-value">{{system.enhancement}}</span></div>
 							{{/if}}
-						</div>
-						<div class="item-controls">
-							<button
-								class="unbutton item-control"
-								data-tooltip
-								aria-label="{{localize 'CURSEBORNE.Item.Equipment.FIELDS.equipped.label'}}"
-								data-action="toggleEquipped"
-							>
-								<i class="fa-solid fa-toggle-{{ifThen system.equipped 'on' 'off'}}"></i>
-							</button>
-							{{#if @root.editable}}
-								<a class="item-control item-delete" data-action="deleteDoc"><i class="fa-solid fa-trash"></i></a>
-							{{/if}}
-							<a class="item-control" data-action="contextMenu" data-tooltip="CURSEBORNE.ContextMenu">
-								<i class="fa-solid fa-ellipsis-v"></i>
-							</a>
 						</div>
 					</li>
 				{{/each}}
 			</ul>
 		</fieldset>
 	</div>
+
+	{{! Active status effects, shown only while there are any }}
+	{{#if activeStatusEffects.length}}
+		<fieldset class="active-statuses adv-full">
+			<legend>{{localize "CURSEBORNE.StatusEffect.Active"}}</legend>
+			<ul class="active-status-list items-list unlist flexcol">
+				{{#each activeStatusEffects}}
+					<li
+						class="status-effect flexrow active"
+						data-action="sendStatusEffect"
+						data-status-effect-id="{{id}}"
+					>
+						<img class="icon" src="{{img}}" alt="{{name}}" height="24" width="24" />
+						<span class="title">{{name}}</span>
+						<span class="item-controls flexshrink align-right" data-tooltip-text="{{reason}}">
+							<button
+								type="button"
+								class="item-control unbutton"
+								data-action="toggleStatusEffect"
+								aria-label="{{localize 'CURSEBORNE.StatusEffect.Remove'}}"
+								{{#if locked}}disabled{{else if (not @root.isEditable)}}disabled{{/if}}
+							>
+								<i class="fa-solid fa-toggle-on"></i>
+							</button>
+						</span>
+					</li>
+				{{/each}}
+			</ul>
+		</fieldset>
+	{{/if}}
+
+	{{! Enhancements and special }}
+	<div class="adv-row adv-cols-2">
+	{{! Enhancements: the actions this adversary gains an enhancement on }}
+	{{#if (or editable enhancementRows.length)}}
+		<fieldset class="adversary-enhancements">
+			<legend class="flexrow">
+				<span>{{localize "CURSEBORNE.Actor.Adversary.Enhancements"}}</span>
+				{{#if editable}}
+					<button
+						type="button"
+						class="unbutton add-item"
+						data-action="addEnhancement"
+						data-tooltip="CURSEBORNE.Actor.Adversary.AddEnhancement"
+						aria-label="{{localize 'CURSEBORNE.Actor.Adversary.AddEnhancement'}}"
+					>
+						<i class="fa-solid fa-plus"></i>
+					</button>
+				{{/if}}
+			</legend>
+			<ul class="enhancement-rows items-list unlist">
+				{{#each enhancementRows}}
+					<li class="enhancement-row flexrow" data-index="{{index}}">
+						{{#if @root.editable}}
+							<input
+								type="text"
+								name="system.enhancements.{{index}}.action"
+								value="{{action}}"
+								placeholder="{{localize 'CURSEBORNE.Actor.Adversary.EnhancementAction'}}"
+							>
+							<input type="number" name="system.enhancements.{{index}}.value" value="{{value}}" min="0" max="5" step="1">
+							<a class="item-control" data-action="removeEnhancement">
+								<i class="fa-solid fa-trash"></i>
+							</a>
+						{{else}}
+							<span class="enhancement-action">{{action}}</span>
+							<span class="enhancement-value">+{{value}}</span>
+						{{/if}}
+					</li>
+				{{/each}}
+			</ul>
+		</fieldset>
+	{{/if}}
+
+	{{! Special rules }}
+	{{#if (or editable system.special)}}
+		<fieldset class="adversary-special">
+			<legend><span>{{localize "CURSEBORNE.Actor.Adversary.FIELDS.special.label"}}</span></legend>
+			{{curse-formGroup systemFields.special formGroupOptions}}
+		</fieldset>
+	{{/if}}
+
+	</div>
+
+	{{! Equipment: weapons, armor and tools }}
+	<fieldset class="equipment adversary-equipment adv-full">
+		<legend class="flexrow">
+			<span>{{localize "CURSEBORNE.Item.Equipment.label.other"}}</span>
+			{{#if isEditable}}
+				<button
+					type="button"
+					class="unbutton add-item"
+					data-action="createDoc"
+					data-type="equipment"
+					data-tooltip="CURSEBORNE.Item.Equipment.Create"
+					aria-label="{{localize 'CURSEBORNE.Item.Equipment.Create'}}"
+				>
+					<i class="fa-solid fa-plus"></i>
+				</button>
+			{{/if}}
+		</legend>
+		<ul class="equipment items-list unlist">
+			{{#each equipmentItems}}
+				<li
+					class="item equipment flexrow {{ifThen (not system.equipped) 'unequipped' ''}}"
+					data-item-id="{{id}}"
+				>
+					<div class="item-name flexrow" data-tooltip="{{tooltip}}" {{#unless isArmor}}data-action="roll"{{/unless}}>
+						<img class="item-image" src="{{img}}" alt="{{name}}" width="24" height="24">
+						<span>{{name}}</span>
+					</div>
+					<div class="bonus">
+						{{#if isArmor}}
+							<div class="armor"><i class="fa-solid fa-shield"></i> <span class="armor-value">{{system.armor}}</span></div>
+						{{else}}
+							<div class="enhancement"><i class="fa-solid fa-plus"></i> <span class="enhancement-value">{{system.enhancement}}</span></div>
+						{{/if}}
+					</div>
+					<div class="item-controls">
+						<button
+							class="unbutton item-control"
+							data-tooltip
+							aria-label="{{localize 'CURSEBORNE.Item.Equipment.FIELDS.equipped.label'}}"
+							data-action="toggleEquipped"
+						>
+							<i class="fa-solid fa-toggle-{{ifThen system.equipped 'on' 'off'}}"></i>
+						</button>
+						{{#if @root.editable}}
+							<a class="item-control item-delete" data-action="deleteDoc"><i class="fa-solid fa-trash"></i></a>
+						{{/if}}
+						<a class="item-control" data-action="contextMenu" data-tooltip="CURSEBORNE.ContextMenu">
+							<i class="fa-solid fa-ellipsis-v"></i>
+						</a>
+					</div>
+				</li>
+			{{/each}}
+		</ul>
+	</fieldset>
 </section>

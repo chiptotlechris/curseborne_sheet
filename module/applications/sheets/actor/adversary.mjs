@@ -15,6 +15,9 @@ export class AdversarySheet extends CurseborneActorSheet {
 		classes: ["adversary"],
 		actions: {
 			roll: this._onRoll,
+			rollInitiative: this._onRollInitiative,
+			setUses: this._onSetUses,
+			stepBoxes: this._onStepBoxes,
 			setCover: this._onSetCover,
 			pickItems: this._onPickItems,
 			toggleEquipped: this._onToggleEquipped,
@@ -105,7 +108,6 @@ export class AdversarySheet extends CurseborneActorSheet {
 		}));
 
 		context.equipmentItems = this.actor.itemTypes.equipment
-			.filter((item) => item.system.type !== "roll")
 			.sort((a, b) => a.sort - b.sort)
 			.map((item) => ({
 				id: item.id,
@@ -153,6 +155,7 @@ export class AdversarySheet extends CurseborneActorSheet {
 					system: quality.system,
 					img: quality.img,
 					name: quality.name,
+					text: quality.system.description,
 					tooltip: CurseborneTooltipManager.implementation.createPlaceholder({
 						uuid: quality.uuid,
 					}),
@@ -174,10 +177,12 @@ export class AdversarySheet extends CurseborneActorSheet {
 					system: dreadPower.system,
 					img: dreadPower.img,
 					name: dreadPower.name,
-					uses: {
-						field: dreadPower.system.schema.getField("uses"),
-						dataset: { action: "updateEmbedded", property: "system.uses.value" },
-					},
+					isComplication: String(dreadPower.system.type?.value).startsWith("complication"),
+					uses: Array.from({ length: Math.min(dreadPower.system.uses.max, 6) }, (_, i) => ({
+						index: i,
+						spent: i >= dreadPower.system.uses.value,
+					})),
+					text: dreadPower.system.description,
 					tooltip: CurseborneTooltipManager.implementation.createPlaceholder({
 						uuid: dreadPower.uuid,
 						tooltipDirection: foundry.helpers.interaction.TooltipManager.TOOLTIP_DIRECTIONS.RIGHT,
@@ -242,6 +247,53 @@ export class AdversarySheet extends CurseborneActorSheet {
 	}
 
 	/**
+	 * Roll initiative, which for an adversary is its desperation pool.
+	 *
+	 * @this {AdversarySheet}
+	 * @param {Event} event - The triggering event
+	 * @param {HTMLElement} target - The clicked element
+	 */
+	static async _onRollInitiative(event, target) {
+		return AccursedSheet._onRollInitiative.call(this, event, target);
+	}
+
+	/**
+	 * Mark a use of a dread power as spent or restored.
+	 *
+	 * @this {AdversarySheet}
+	 * @param {Event} _event - The triggering event
+	 * @param {HTMLElement} target - The skull, with `data-index`
+	 */
+	static async _onSetUses(_event, target) {
+		if (!this.actor.isOwner) return;
+		const item = this.actor.items.get(target.closest("[data-item-id]")?.dataset.itemId);
+		if (!item) return;
+		const index = Number(target.dataset.index);
+		const current = item.system.uses.value;
+		// Skulls fill from the left; clicking the last remaining one spends it
+		const value = current === index + 1 ? index : index + 1;
+		return item.update({ "system.uses.value": value });
+	}
+
+	/**
+	 * Change the number of armor or injury boxes.
+	 *
+	 * @this {AdversarySheet}
+	 * @param {Event} _event - The triggering event
+	 * @param {HTMLElement} target - The button, with `data-field` and `data-change`
+	 */
+	static async _onStepBoxes(_event, target) {
+		if (!this.actor.isOwner) return;
+		const field = target.dataset.field;
+		const change = Number(target.dataset.change);
+		const source = foundry.utils.getProperty(this.actor._source.system, `${field}.max`) ?? 0;
+		const derived = foundry.utils.getProperty(this.actor.system, `${field}.max`) ?? 0;
+		// Never go below zero boxes in total
+		if (change < 0 && derived <= 0) return;
+		return this.actor.update({ [`system.${field}.max`]: source + change });
+	}
+
+	/**
 	 * Create a roll from the actor sheet.
 	 *
 	 * @this {AdversarySheet}
@@ -271,9 +323,12 @@ export class AdversarySheet extends CurseborneActorSheet {
 		const owned = new Set(this.actor.itemTypes[type]?.map((i) => i.name));
 		const choices = game.items.filter((i) => i.type === type).sort((a, b) => a.name.localeCompare(b.name));
 		const typeLabel = game.i18n.localize(`TYPES.Item.${type}`);
-		if (!choices.length) {
-			return ui.notifications.warn(game.i18n.format("CURSEBORNE.Actor.Adversary.NoItemsToPick", { type: typeLabel }));
-		}
+		const createBlank = () =>
+			this.actor.createEmbeddedDocuments("Item", [
+				{ name: game.i18n.format("DOCUMENT.New", { type: typeLabel }), type },
+			]);
+		// With nothing to choose from, just make a blank one
+		if (!choices.length) return createBlank();
 
 		const single = type === "template";
 		const list = choices
@@ -289,7 +344,7 @@ export class AdversarySheet extends CurseborneActorSheet {
 			<div class="pick-list">${list}</div>
 		</div>`;
 
-		const ids = await foundry.applications.api.DialogV2.prompt({
+		const ids = await foundry.applications.api.DialogV2.wait({
 			window: { title: game.i18n.format("CURSEBORNE.Actor.Adversary.AddItems", { type: typeLabel }) },
 			classes: ["curseborne", "pick-items-dialog"],
 			content,
@@ -300,13 +355,23 @@ export class AdversarySheet extends CurseborneActorSheet {
 					for (const row of root.querySelectorAll(".pick-row")) row.hidden = !row.dataset.name.includes(q);
 				});
 			},
-			ok: {
-				label: game.i18n.localize("CURSEBORNE.Actor.Adversary.AddSelected"),
-				callback: (_event, button) =>
-					[...button.form.querySelectorAll('input[name="pick"]:checked')].map((el) => el.value),
-			},
+			buttons: [
+				{
+					action: "add",
+					default: true,
+					label: game.i18n.localize("CURSEBORNE.Actor.Adversary.AddSelected"),
+					callback: (_event, button) =>
+						[...button.form.querySelectorAll('input[name="pick"]:checked')].map((el) => el.value),
+				},
+				{
+					action: "blank",
+					label: game.i18n.localize("CURSEBORNE.Actor.Adversary.CreateBlank"),
+					callback: () => "blank",
+				},
+			],
 			rejectClose: false,
 		});
+		if (ids === "blank") return createBlank();
 		if (!ids?.length) return;
 
 		const data = ids.map((id) => {

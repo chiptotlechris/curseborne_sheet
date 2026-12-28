@@ -92,6 +92,12 @@
 				"FilterItems": "Filter",
 				"AddItems": "Add {type}",
 				"AddSelected": "Add selected",
+				"CreateBlank": "Create blank",
+				"ActionKey": "Action",
+				"ComplicationKey": "Complication",
+				"UsesTooltip": "Uses left; click to spend or restore",
+				"MoreBoxes": "More boxes",
+				"FewerBoxes": "Fewer boxes",
 				"FIELDS": {
 					"special": { "label": "Special" },
 					"armor": {
@@ -167,6 +173,8 @@
 			"Equipment": {
 				"label": { "other": "Equipment" },
 				"Create": "Add equipment",
+				"Pool": "Pool",
+				"PoolHint": "The pool this rolls.",
 				"ArmorBoxes": "Armor boxes",
 				"ArmorEnhancementHeader": "Armor/Enhancement Bonus",
 				"Attribute": "Attribute",

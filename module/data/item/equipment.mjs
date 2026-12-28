@@ -68,6 +68,14 @@ export class Equipment extends CurseborneItemBase {
 		// The skill that is rolled by default when this item is used
 		schema.skill = new fields.StringField({ required: true, blank: true, initial: "" });
 
+		// Adversaries roll one of their pools instead of a skill
+		schema.pool = new fields.StringField({
+			required: true,
+			blank: false,
+			choices: ["primary", "secondary", "desperation"],
+			initial: "primary",
+		});
+
 		// Custom rolls can also name an attribute that is rolled along with the skill
 		schema.attribute = new fields.StringField({ required: true, blank: true, initial: "" });
 
@@ -184,7 +192,7 @@ export class Equipment extends CurseborneItemBase {
 		}
 		// Adversaries roll their primary pool, with the item's enhancement
 		if (actor.type === "adversary") {
-			return actor.system.roll("primary", {
+			return actor.system.roll(this.pool || "primary", {
 				...options,
 				itemName: this.parent.name,
 				data: { ...options.data, ...data },
@@ -210,6 +218,13 @@ export class Equipment extends CurseborneItemBase {
 		context.tagState = this.tagState;
 		context.tagLimited = this.type !== "tool" && this.type !== "roll";
 		context.isCustomRoll = this.type === "roll";
+		context.isAdversaryItem = this.actor?.type === "adversary";
+		context.poolChoices = Object.fromEntries(
+			["primary", "secondary", "desperation"].map((pool) => [
+				pool,
+				game.i18n.localize(`CURSEBORNE.Actor.Adversary.FIELDS.pools.${pool}.label`),
+			]),
+		);
 		context.doubleOptions = [8, 9, 10].map((value) => ({
 			value,
 			label: `${value}s`,

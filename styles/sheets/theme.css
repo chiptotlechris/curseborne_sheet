@@ -735,3 +735,135 @@
 		}
 	}
 }
+
+/* Adversary main tab: rows of fieldsets */
+.curseborne.sheet.adversary section.tab.main {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+
+	.adv-row {
+		display: grid;
+		gap: 0.75rem;
+		align-items: start;
+	}
+
+	.adv-cols-2 {
+		grid-template-columns: 1fr 1fr;
+	}
+
+	fieldset {
+		height: fit-content;
+		margin: 0;
+	}
+
+	.combat {
+		.static-value {
+			display: inline-block;
+			min-width: 2rem;
+			text-align: center;
+			font-weight: bold;
+			font-size: 1.1rem;
+		}
+
+		input[type="number"] {
+			max-width: 3rem;
+			text-align: center;
+		}
+
+		button.roll {
+			max-width: 30px;
+		}
+	}
+
+	.pools .pool {
+		label {
+			flex: 0 0 105px;
+		}
+
+		.value {
+			flex: 0 0 50px;
+			text-align: center;
+		}
+	}
+
+	.adv-track {
+		.box-steppers {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.35rem;
+			margin-left: auto;
+			font-size: 0.8rem;
+
+			.box-count {
+				min-width: 1.2rem;
+				text-align: center;
+			}
+		}
+
+		.track-boxes {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 6px;
+		}
+
+		.track-box {
+			cursor: pointer;
+
+			i {
+				pointer-events: none;
+			}
+		}
+	}
+
+	.qualities li.item,
+	.dread-powers li.item {
+		align-items: center;
+		gap: 0.4rem;
+		padding: 2px 4px;
+
+		.item-name {
+			flex: 1;
+			min-width: 0;
+		}
+
+		h3.item-name {
+			cursor: pointer;
+			margin: 0;
+		}
+	}
+
+	.dread-powers {
+		.power-key {
+			display: inline-flex;
+			gap: 0.6rem;
+			margin-left: auto;
+			font-size: 0.7rem;
+			opacity: 0.8;
+		}
+
+		.power-kind {
+			flex: 0 0 1.1rem;
+			text-align: center;
+			opacity: 0.8;
+		}
+
+		.uses {
+			display: inline-flex;
+			gap: 2px;
+
+			.use {
+				cursor: pointer;
+				color: var(--cb-blood-bright);
+
+				&.spent {
+					color: rgb(140 106 160 / 35%);
+				}
+
+				&:hover {
+					color: var(--cb-bone);
+				}
+			}
+		}
+	}
+}

@@ -84,6 +84,12 @@ export class Adversary extends CurseborneActorBase {
 			.map((item) => item.system.armor || 0);
 		this.armor.max += Math.max(0, ...armorBoxes);
 
+		// Initiative is the desperation pool
+		this.initiative = this.pools.desperation.value;
+
+		// Boxes can't go below none
+		this.injuries.max = Math.max(0, this.injuries.max);
+		this.armor.max = Math.max(0, this.armor.max);
 		this.injuries.value = Math.min(this.injuries.value, this.injuries.max);
 		this.armor.value = Math.min(this.armor.value, this.armor.max);
 	}
@@ -149,11 +155,12 @@ export class Adversary extends CurseborneActorBase {
 		options = this._prepareCommonRollOptions(options);
 
 		options.data.sources ??= {};
-		options.data.sources.initiative = {
-			type: "",
-			value: "@initiative",
-			label: localize("CURSEBORNE.Actor.base.FIELDS.initiative.label"),
+		options.data.sources = {
+			pool: { id: "pool", type: "pool", value: "@pools.desperation.value" },
 		};
+		options.dialogOptions ??= {};
+		options.dialogOptions.show ??= {};
+		options.dialogOptions.show.curseDice = false;
 
 		return super.rollInitiative(options);
 	}
