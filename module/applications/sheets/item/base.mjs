@@ -46,6 +46,7 @@ export class CurseborneItemSheet extends CurseborneModifiersMixin.mixin(
 			addAdvance: this._addAdvance,
 			removeAdvance: this._removeAdvance,
 			setItemArmor: this._setItemArmor,
+			stepItemNumber: this._stepItemNumber,
 			addItemTag: this._addItemTag,
 			removeItemTag: this._removeItemTag,
 			sendItemTag: this._sendItemTag,
@@ -202,6 +203,20 @@ export class CurseborneItemSheet extends CurseborneModifiersMixin.mixin(
 	 */
 	_onRender(context, options) {
 		super._onRender(context, options);
+
+		// Clicking the selected advantage again clears it
+		const picker = this.element.querySelector(".advantage-picker");
+		if (!picker) return;
+		for (const label of picker.querySelectorAll("label[for]")) {
+			label.addEventListener("click", (event) => {
+				const input = picker.querySelector(`#${CSS.escape(label.htmlFor)}`);
+				if (!input?.checked) return;
+				event.preventDefault();
+				const none = picker.querySelector('input[value="0"]');
+				none.checked = true;
+				none.dispatchEvent(new Event("change", { bubbles: true }));
+			});
+		}
 	}
 
 	/* --------------------------------------------------------------------------------------------- */
@@ -371,6 +386,22 @@ export class CurseborneItemSheet extends CurseborneModifiersMixin.mixin(
 	static async _setItemArmor(_event, target) {
 		if (!this.item.isOwner) return;
 		return this.item.update({ "system.armor": Math.clamp(Number(target.dataset.value) || 0, 0, 3) });
+	}
+
+	/**
+	 * Step a number on the item up or down.
+	 *
+	 * @this {CurseborneItemSheet}
+	 * @param {Event} _event - The triggering event
+	 * @param {HTMLElement} target - The button; `data-field`, `data-change`, `data-min` and `data-max` describe the step
+	 */
+	static async _stepItemNumber(_event, target) {
+		if (!this.item.isOwner) return;
+		const { field, change = "1", min = "0", max = "5" } = target.dataset;
+		const current = Number(foundry.utils.getProperty(this.item, field)) || 0;
+		const value = Math.clamp(current + Number(change), Number(min), Number(max));
+		if (value === current) return;
+		return this.item.update({ [field]: value });
 	}
 
 	/**

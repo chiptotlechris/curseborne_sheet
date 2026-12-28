@@ -161,6 +161,7 @@
 				"Attribute": "Attribute",
 				"NoAttribute": "No attribute",
 				"CustomRolls": "Custom rolls",
+				"DefaultRollName": "Custom Roll",
 				"CreateRoll": "Add custom roll",
 				"FIELDS": {
 					"type": {

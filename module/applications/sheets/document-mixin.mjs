@@ -458,7 +458,7 @@ export function CurseborneDocumentSheetMixin(Base) {
 			}
 			const createData = {
 				...foundry.utils.expandObject(data),
-				name: docCls.defaultName({ type: data.type, parent: parentDoc }),
+				name: data.name || docCls.defaultName({ type: data.type, parent: parentDoc }),
 			};
 			return docCls.create([createData], {
 				parent: parentDoc,

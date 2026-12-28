@@ -242,3 +242,30 @@ modifier-select {
 		}
 	}
 }
+
+/* The number stepper, also used on item sheets */
+.form-fields .modifier-stepper {
+	display: flex;
+	align-items: stretch;
+
+	button {
+		flex: 0 0 32px;
+		margin: 0;
+		padding: 0;
+		line-height: var(--form-field-height);
+		font-size: 0.7rem;
+	}
+
+	input[type="number"] {
+		width: 3rem;
+		flex: 0 0 auto;
+		text-align: center;
+		-moz-appearance: textfield;
+		appearance: textfield;
+
+		&::-webkit-inner-spin-button,
+		&::-webkit-outer-spin-button {
+			display: none;
+		}
+	}
+}

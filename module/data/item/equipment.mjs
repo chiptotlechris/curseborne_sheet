@@ -71,6 +71,10 @@ export class Equipment extends LimitedActorTypesItem(CurseborneItemBase) {
 		// Custom rolls can also name an attribute that is rolled along with the skill
 		schema.attribute = new fields.StringField({ required: true, blank: true, initial: "" });
 
+		// Custom rolls can also carry the double-hit threshold and advantage the roll window starts with
+		schema.double = new fields.NumberField({ required: true, integer: true, choices: [8, 9, 10], initial: 10 });
+		schema.advantage = new fields.NumberField({ required: true, integer: true, min: 0, max: 3, initial: 0 });
+
 		// Tags, picked from the imported tag journals
 		schema.tags = new fields.ArrayField(
 			new fields.SchemaField({
@@ -170,6 +174,10 @@ export class Equipment extends LimitedActorTypesItem(CurseborneItemBase) {
 
 		const data = {};
 		if (choice) data.enhancements = { [choice.id]: choice };
+		if (this.type === "roll") {
+			if (this.double !== 10) data.double = this.double;
+			if (this.advantage) data.advantage = this.advantage;
+		}
 		const sources = [this.type === "roll" ? this.attribute : "", this.skill].filter((s) => s);
 		return actor.system.roll(sources, {
 			...options,
@@ -190,6 +198,19 @@ export class Equipment extends LimitedActorTypesItem(CurseborneItemBase) {
 		context.tagState = this.tagState;
 		context.tagLimited = this.type !== "tool" && this.type !== "roll";
 		context.isCustomRoll = this.type === "roll";
+		context.doubleOptions = [8, 9, 10].map((value) => ({
+			value,
+			label: `${value}s`,
+			selected: this.double === value,
+			tooltip: game.i18n.format("CURSEBORNE.DICE.DoubleTooltip", { value }),
+		}));
+		context.noAdvantage = !this.advantage;
+		context.advantageOptions = [1, 2, 3].map((value) => ({
+			value,
+			label: `x${value}`,
+			selected: this.advantage === value,
+			tooltip: game.i18n.format("CURSEBORNE.DICE.AdvantageTooltip", { value }),
+		}));
 		context.attributeChoices = Object.fromEntries(
 			Object.entries(curseborne.config.attributes).map(([id, { label }]) => [id, game.i18n.localize(label)]),
 		);

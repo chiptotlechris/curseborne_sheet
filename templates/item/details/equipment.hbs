@@ -5,7 +5,9 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 --}}
 
 <section class="tab standard-form {{tab.cssClass}}" data-group="primary" data-tab="{{tab.id}}">
-	{{curse-formGroup systemFields.type formGroupOptions localize=true}}
+	{{#unless isCustomRoll}}
+		{{curse-formGroup systemFields.type formGroupOptions localize=true}}
+	{{/unless}}
 
 	{{! Armor Details }}
 	{{#if (eq system.type "armor")}}
@@ -32,10 +34,17 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 	{{/if}}
 
 	{{#if (not (eq system.type "armor"))}}
-		{{curse-formGroup systemFields.enhancement formGroupOptions}}
-
-		{{! Custom rolls can name an attribute that is rolled with the skill }}
 		{{#if isCustomRoll}}
+			{{! Custom roll builder: skill, attribute, enhancement, then the roll window starting points }}
+			<div class="form-group">
+				<label>{{localize "CURSEBORNE.Equipped.Skill"}}</label>
+				<div class="form-fields">
+					<select name="system.skill">
+						{{selectOptions skillChoices selected=system.skill blank=(localize "CURSEBORNE.Equipped.NoSkill")}}
+					</select>
+				</div>
+			</div>
+
 			<div class="form-group">
 				<label>{{localize "CURSEBORNE.Item.Equipment.Attribute"}}</label>
 				<div class="form-fields">
@@ -44,18 +53,58 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 					</select>
 				</div>
 			</div>
-		{{/if}}
 
-		{{! The skill that is rolled by default when the item is used }}
-		<div class="form-group">
-			<label>{{localize "CURSEBORNE.Equipped.Skill"}}</label>
-			<div class="form-fields">
-				<select name="system.skill">
-					{{selectOptions skillChoices selected=system.skill blank=(localize "CURSEBORNE.Equipped.NoSkill")}}
-				</select>
+			<div class="form-group">
+				<label>{{localize "CURSEBORNE.Item.Equipment.FIELDS.enhancement.label"}}</label>
+				<div class="form-fields">
+					<div class="modifier-stepper">
+						<button type="button" class="fa-solid fa-minus" data-action="stepItemNumber" data-field="system.enhancement" data-change="-1" data-min="0" data-max="5" aria-label="-1"></button>
+						<input type="number" name="system.enhancement" value="{{system.enhancement}}" min="0" max="5" step="1">
+						<button type="button" class="fa-solid fa-plus" data-action="stepItemNumber" data-field="system.enhancement" data-change="1" data-min="0" data-max="5" aria-label="+1"></button>
+					</div>
+				</div>
 			</div>
-			<p class="hint">{{localize "CURSEBORNE.Equipped.SkillHint"}}</p>
-		</div>
+
+			<div class="form-group skull-picker double-picker">
+				<label>{{localize "CURSEBORNE.DICE.DoubleOn"}}</label>
+				<div class="form-fields skulls reversed">
+					{{#each doubleOptions}}
+						<input type="radio" name="system.double" id="{{@root.id}}-double-{{value}}" value="{{value}}" {{checked selected}}>
+						<label for="{{@root.id}}-double-{{value}}" data-tooltip="{{tooltip}}">
+							<i class="fa-solid fa-skull"></i>
+							<span>{{label}}</span>
+						</label>
+					{{/each}}
+				</div>
+			</div>
+
+			<div class="form-group skull-picker advantage-picker">
+				<label>{{localize "CURSEBORNE.DICE.FIELDS.advantage.label"}}</label>
+				<div class="form-fields skulls">
+					<input type="radio" name="system.advantage" id="{{@root.id}}-adv-0" value="0" {{checked noAdvantage}} hidden>
+					{{#each advantageOptions}}
+						<input type="radio" name="system.advantage" id="{{@root.id}}-adv-{{value}}" value="{{value}}" {{checked selected}}>
+						<label for="{{@root.id}}-adv-{{value}}" data-tooltip="{{tooltip}}">
+							<i class="fa-solid fa-skull"></i>
+							<span>{{label}}</span>
+						</label>
+					{{/each}}
+				</div>
+			</div>
+		{{else}}
+			{{curse-formGroup systemFields.enhancement formGroupOptions}}
+
+			{{! The skill that is rolled by default when the item is used }}
+			<div class="form-group">
+				<label>{{localize "CURSEBORNE.Equipped.Skill"}}</label>
+				<div class="form-fields">
+					<select name="system.skill">
+						{{selectOptions skillChoices selected=system.skill blank=(localize "CURSEBORNE.Equipped.NoSkill")}}
+					</select>
+				</div>
+				<p class="hint">{{localize "CURSEBORNE.Equipped.SkillHint"}}</p>
+			</div>
+		{{/if}}
 	{{/if}}
 
 	{{! Tags; click one to send it to chat, or drop one from the tag journal onto this sheet }}
