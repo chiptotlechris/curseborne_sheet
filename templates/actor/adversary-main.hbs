@@ -7,18 +7,22 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 <section class="tab main {{tab.cssClass}} standard-form" data-group="primary" data-tab="main">
 	{{! Drive }}
 	<fieldset class="drive adv-full">
-		<legend><span>{{localize "CURSEBORNE.Actor.Adversary.FIELDS.drive.label"}}</span></legend>
+		<legend class="flexrow">
+			<span>{{localize "CURSEBORNE.Actor.Adversary.FIELDS.drive.label"}}</span>
+			{{#if isEditable}}
+				<button
+					type="button"
+					class="unbutton add-item"
+					data-action="editText"
+					data-field="drive"
+					data-tooltip
+					aria-label="{{localize 'CURSEBORNE.Edit'}}"
+				>
+					<i class="fa-solid fa-plus"></i>
+				</button>
+			{{/if}}
+		</legend>
 		{{{drive}}}
-		<button
-			type="button"
-			class="edit-text"
-			data-action="editText"
-			data-field="drive"
-			data-tooltip
-			aria-label="{{localize 'CURSEBORNE.Edit'}}"
-		>
-			<i class="fa-solid fa-fw fa-edit"></i>
-		</button>
 	</fieldset>
 
 	{{! Combat and pools }}
@@ -73,7 +77,7 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 		<fieldset class="adv-track armor">
 			<legend class="flexrow">
 				<span>{{armor.label}}</span>
-				
+				{{#each armorTags}}<span class="tag-chip">{{this}}</span>{{/each}}
 			</legend>
 			<div class="track armor flexcol" data-field="system.armor">
 				<div class="track-boxes">
@@ -212,36 +216,6 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 		</fieldset>
 	</div>
 
-	{{! Active status effects, shown only while there are any }}
-	{{#if activeStatusEffects.length}}
-		<fieldset class="active-statuses adv-full">
-			<legend>{{localize "CURSEBORNE.StatusEffect.Active"}}</legend>
-			<ul class="active-status-list items-list unlist flexcol">
-				{{#each activeStatusEffects}}
-					<li
-						class="status-effect flexrow active"
-						data-action="sendStatusEffect"
-						data-status-effect-id="{{id}}"
-					>
-						<img class="icon" src="{{img}}" alt="{{name}}" height="24" width="24" />
-						<span class="title">{{name}}</span>
-						<span class="item-controls flexshrink align-right" data-tooltip-text="{{reason}}">
-							<button
-								type="button"
-								class="item-control unbutton"
-								data-action="toggleStatusEffect"
-								aria-label="{{localize 'CURSEBORNE.StatusEffect.Remove'}}"
-								{{#if locked}}disabled{{else if (not @root.isEditable)}}disabled{{/if}}
-							>
-								<i class="fa-solid fa-toggle-on"></i>
-							</button>
-						</span>
-					</li>
-				{{/each}}
-			</ul>
-		</fieldset>
-	{{/if}}
-
 	{{! Enhancements and special }}
 	<div class="adv-row adv-cols-2">
 	{{! Enhancements: the actions this adversary gains an enhancement on }}
@@ -295,58 +269,90 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 
 	</div>
 
-	{{! Equipment: weapons, armor and tools }}
-	<fieldset class="equipment adversary-equipment adv-full">
-		<legend class="flexrow">
-			<span>{{localize "CURSEBORNE.Item.Equipment.label.other"}}</span>
-			{{#if isEditable}}
-				<button
-					type="button"
-					class="unbutton add-item"
-					data-action="createDoc"
-					data-type="equipment"
-					data-tooltip="CURSEBORNE.Item.Equipment.Create"
-					aria-label="{{localize 'CURSEBORNE.Item.Equipment.Create'}}"
-				>
-					<i class="fa-solid fa-plus"></i>
-				</button>
-			{{/if}}
-		</legend>
-		<ul class="equipment items-list unlist">
-			{{#each equipmentItems}}
-				<li
-					class="item equipment flexrow {{ifThen (not system.equipped) 'unequipped' ''}}"
-					data-item-id="{{id}}"
-				>
-					<div class="item-name flexrow" data-tooltip="{{tooltip}}" {{#unless isArmor}}data-action="roll"{{/unless}}>
-						<img class="item-image" src="{{img}}" alt="{{name}}" width="24" height="24">
-						<span>{{name}}</span>
-					</div>
-					<div class="bonus">
-						{{#if isArmor}}
-							<div class="armor"><i class="fa-solid fa-shield"></i> <span class="armor-value">{{system.armor}}</span></div>
-						{{else}}
-							<div class="enhancement"><i class="fa-solid fa-plus"></i> <span class="enhancement-value">{{system.enhancement}}</span></div>
-						{{/if}}
-					</div>
-					<div class="item-controls">
-						<button
-							class="unbutton item-control"
-							data-tooltip
-							aria-label="{{localize 'CURSEBORNE.Item.Equipment.FIELDS.equipped.label'}}"
-							data-action="toggleEquipped"
+	{{! Status effects and equipment }}
+	<div class="adv-row adv-cols-2">
+		{{! Active status effects, shown only while there are any }}
+		{{#if activeStatusEffects.length}}
+			<fieldset class="active-statuses">
+				<legend>{{localize "CURSEBORNE.StatusEffect.Active"}}</legend>
+				<ul class="active-status-list items-list unlist flexcol">
+					{{#each activeStatusEffects}}
+						<li
+							class="status-effect flexrow active"
+							data-action="sendStatusEffect"
+							data-status-effect-id="{{id}}"
 						>
-							<i class="fa-solid fa-toggle-{{ifThen system.equipped 'on' 'off'}}"></i>
-						</button>
-						{{#if @root.editable}}
-							<a class="item-control item-delete" data-action="deleteDoc"><i class="fa-solid fa-trash"></i></a>
-						{{/if}}
-						<a class="item-control" data-action="contextMenu" data-tooltip="CURSEBORNE.ContextMenu">
-							<i class="fa-solid fa-ellipsis-v"></i>
-						</a>
-					</div>
-				</li>
-			{{/each}}
-		</ul>
-	</fieldset>
+							<img class="icon" src="{{img}}" alt="{{name}}" height="24" width="24" />
+							<span class="title">{{name}}</span>
+							<span class="item-controls flexshrink align-right" data-tooltip-text="{{reason}}">
+								<button
+									type="button"
+									class="item-control unbutton"
+									data-action="toggleStatusEffect"
+									aria-label="{{localize 'CURSEBORNE.StatusEffect.Remove'}}"
+									{{#if locked}}disabled{{else if (not @root.isEditable)}}disabled{{/if}}
+								>
+									<i class="fa-solid fa-toggle-on"></i>
+								</button>
+							</span>
+						</li>
+					{{/each}}
+				</ul>
+			</fieldset>
+		{{/if}}
+		{{! Equipment: weapons, armor and tools }}
+		<fieldset class="equipment adversary-equipment">
+			<legend class="flexrow">
+				<span>{{localize "CURSEBORNE.Item.Equipment.label.other"}}</span>
+				{{#if isEditable}}
+					<button
+						type="button"
+						class="unbutton add-item"
+						data-action="createDoc"
+						data-type="equipment"
+						data-tooltip="CURSEBORNE.Item.Equipment.Create"
+						aria-label="{{localize 'CURSEBORNE.Item.Equipment.Create'}}"
+					>
+						<i class="fa-solid fa-plus"></i>
+					</button>
+				{{/if}}
+			</legend>
+			<ul class="equipment items-list unlist">
+				{{#each equipmentItems}}
+					<li
+						class="item equipment flexrow {{ifThen (not system.equipped) 'unequipped' ''}}"
+						data-item-id="{{id}}"
+					>
+						<div class="item-name flexrow" data-tooltip="{{tooltip}}" {{#unless isArmor}}data-action="roll"{{/unless}}>
+							<img class="item-image" src="{{img}}" alt="{{name}}" width="24" height="24">
+							<span>{{name}}</span>
+						</div>
+						<div class="bonus">
+							{{#if isArmor}}
+								<div class="armor"><i class="fa-solid fa-shield"></i> <span class="armor-value">{{system.armor}}</span></div>
+							{{else}}
+								<div class="enhancement"><i class="fa-solid fa-plus"></i> <span class="enhancement-value">{{system.enhancement}}</span></div>
+							{{/if}}
+						</div>
+						<div class="item-controls">
+							<button
+								class="unbutton item-control"
+								data-tooltip
+								aria-label="{{localize 'CURSEBORNE.Item.Equipment.FIELDS.equipped.label'}}"
+								data-action="toggleEquipped"
+							>
+								<i class="fa-solid fa-toggle-{{ifThen system.equipped 'on' 'off'}}"></i>
+							</button>
+							{{#if @root.editable}}
+								<a class="item-control item-delete" data-action="deleteDoc"><i class="fa-solid fa-trash"></i></a>
+							{{/if}}
+							<a class="item-control" data-action="contextMenu" data-tooltip="CURSEBORNE.ContextMenu">
+								<i class="fa-solid fa-ellipsis-v"></i>
+							</a>
+						</div>
+					</li>
+				{{/each}}
+			</ul>
+		</fieldset>
+	</div>
 </section>

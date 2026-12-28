@@ -119,8 +119,15 @@ export class AdversarySheet extends CurseborneActorSheet {
 				img: item.img,
 				name: item.name,
 				isArmor: item.system.type === "armor",
+				tags: item.system.tagContext.map((t) => t.label),
 				tooltip: CurseborneTooltipManager.implementation.createPlaceholder({ uuid: item.uuid }),
 			}));
+
+		// Tags of the armor in use are shown next to the armor boxes
+		const bestArmor = this.actor.itemTypes.equipment
+			.filter((item) => item.system.type === "armor" && item.system.equipped)
+			.sort((x, y) => (y.system.armor || 0) - (x.system.armor || 0))[0];
+		context.armorTags = bestArmor ? bestArmor.system.tagContext.map((t) => t.label) : [];
 
 		context.qualities = await this._prepareQualities(context);
 		context.dreadPowers = await this._prepareDreadPowers(context);

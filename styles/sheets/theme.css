@@ -876,3 +876,21 @@
 	width: 3rem;
 	text-align: center;
 }
+
+.curseborne.sheet.adversary section.tab.main {
+	fieldset.drive > legend {
+		margin-inline: auto;
+	}
+
+	.tag-chip {
+		display: inline-block;
+		margin-left: 0.4rem;
+		padding: 0 0.4rem;
+		font-size: 0.7rem;
+		border: 1px solid var(--cb-purple-line);
+		border-radius: 3px;
+		text-transform: none;
+		letter-spacing: 0;
+		white-space: nowrap;
+	}
+}
