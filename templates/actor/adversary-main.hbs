@@ -37,8 +37,8 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 				</div>
 			</div>
 
-			{{curse-formGroup systemFields.defense formGroupOptions}}
-			{{curse-formGroup systemFields.integrity formGroupOptions}}
+			{{curse-formGroup systemFields.defense formGroupOptions value=defenseValue}}
+			{{curse-formGroup systemFields.integrity formGroupOptions value=integrityValue}}
 		</fieldset>
 
 		<fieldset class="pools">
@@ -73,13 +73,7 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 		<fieldset class="adv-track armor">
 			<legend class="flexrow">
 				<span>{{armor.label}}</span>
-				{{#if isEditable}}
-					<span class="box-steppers">
-						<button type="button" class="unbutton" data-action="stepBoxes" data-field="armor" data-change="-1" data-tooltip="CURSEBORNE.Actor.Adversary.FewerBoxes" aria-label="{{localize 'CURSEBORNE.Actor.Adversary.FewerBoxes'}}"><i class="fa-solid fa-minus"></i></button>
-						<span class="box-count">{{system.armor.max}}</span>
-						<button type="button" class="unbutton" data-action="stepBoxes" data-field="armor" data-change="1" data-tooltip="CURSEBORNE.Actor.Adversary.MoreBoxes" aria-label="{{localize 'CURSEBORNE.Actor.Adversary.MoreBoxes'}}"><i class="fa-solid fa-plus"></i></button>
-					</span>
-				{{/if}}
+				
 			</legend>
 			<div class="track armor flexcol" data-field="system.armor">
 				<div class="track-boxes">
@@ -168,6 +162,17 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 						aria-label="{{localize 'CURSEBORNE.Actor.Adversary.PickFromList'}}"
 					>
 						<i class="fa-solid fa-plus"></i>
+					</button>
+				{{/if}}
+				{{#if isEditable}}
+					<button
+						type="button"
+						class="unbutton add-item"
+						data-action="refreshUses"
+						data-tooltip="CURSEBORNE.Actor.Adversary.RefreshUses"
+						aria-label="{{localize 'CURSEBORNE.Actor.Adversary.RefreshUses'}}"
+					>
+						<i class="fa-solid fa-rotate"></i>
 					</button>
 				{{/if}}
 				<span class="power-key">

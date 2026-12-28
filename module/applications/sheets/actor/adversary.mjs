@@ -17,6 +17,7 @@ export class AdversarySheet extends CurseborneActorSheet {
 			roll: this._onRoll,
 			rollInitiative: this._onRollInitiative,
 			setUses: this._onSetUses,
+			refreshUses: this._onRefreshUses,
 			stepBoxes: this._onStepBoxes,
 			setCover: this._onSetCover,
 			pickItems: this._onPickItems,
@@ -81,9 +82,8 @@ export class AdversarySheet extends CurseborneActorSheet {
 			context.pools[pool] = {
 				id: pool,
 				label: game.i18n.localize(`CURSEBORNE.Actor.Adversary.FIELDS.pools.${pool}.short`),
-				value: this.isEditMode
-					? context.source.system.pools[pool].value
-					: this.actor.system.pools[pool].value,
+				// Always the total, template included; the template share is taken off again on submit
+				value: this.actor.system.pools[pool].value,
 				field: field.fields.value,
 				categories: {
 					field: this.actor.system.schema.getField(`pools.${pool}.categories`),
@@ -96,6 +96,9 @@ export class AdversarySheet extends CurseborneActorSheet {
 				},
 			};
 		}
+
+		context.defenseValue = this.actor.system.defense;
+		context.integrityValue = this.actor.system.integrity;
 
 		const { cover, armor, injuries } = await this._prepareInjuries(context);
 		Object.assign(context, { cover, armor, injuries });
@@ -123,6 +126,28 @@ export class AdversarySheet extends CurseborneActorSheet {
 		context.dreadPowers = await this._prepareDreadPowers(context);
 
 		return context;
+	}
+
+	/**
+	 * The fields show totals including the template, so what the template adds is taken off again
+	 * before saving; only the adjustment on top of the template is stored.
+	 *
+	 * @inheritDoc
+	 */
+	_processFormData(event, form, formData) {
+		const data = super._processFormData(event, form, formData);
+		const template = this.actor.itemTypes.template[0]?.system;
+		const system = data.system;
+		if (template && system) {
+			for (const pool of ["primary", "secondary", "desperation"]) {
+				const entry = system.pools?.[pool];
+				if (entry && entry.value !== undefined) entry.value = Number(entry.value) - (template.pools[pool] || 0);
+			}
+			for (const key of ["defense", "integrity"]) {
+				if (system[key] !== undefined) system[key] = Number(system[key]) - (template[key] || 0);
+			}
+		}
+		return data;
 	}
 
 	/** @inheritDoc */
@@ -276,6 +301,20 @@ export class AdversarySheet extends CurseborneActorSheet {
 	}
 
 	/**
+	 * Restore every use of every dread power.
+	 *
+	 * @this {AdversarySheet}
+	 */
+	static async _onRefreshUses() {
+		if (!this.actor.isOwner) return;
+		const updates = this.actor.itemTypes.dreadPower.map((item) => ({
+			_id: item.id,
+			"system.uses.value": item.system.uses.max,
+		}));
+		if (updates.length) await this.actor.updateEmbeddedDocuments("Item", updates);
+	}
+
+	/**
 	 * Change the number of armor or injury boxes.
 	 *
 	 * @this {AdversarySheet}
@@ -336,6 +375,7 @@ export class AdversarySheet extends CurseborneActorSheet {
 				(i) => `<label class="pick-row" data-name="${foundry.utils.escapeHTML(i.name.toLowerCase())}">
 					<input type="${single ? "radio" : "checkbox"}" name="pick" value="${i.id}" ${owned.has(i.name) ? "disabled" : ""}>
 					<span>${foundry.utils.escapeHTML(i.name)}</span>
+					${type === "dreadPower" ? `<input type="number" class="pick-uses" data-id="${i.id}" min="1" max="6" value="${i.system.uses?.max ?? 1}" title="${game.i18n.localize("CURSEBORNE.Item.DreadPower.FIELDS.uses.label")}">` : ""}
 				</label>`,
 			)
 			.join("");
@@ -361,7 +401,10 @@ export class AdversarySheet extends CurseborneActorSheet {
 					default: true,
 					label: game.i18n.localize("CURSEBORNE.Actor.Adversary.AddSelected"),
 					callback: (_event, button) =>
-						[...button.form.querySelectorAll('input[name="pick"]:checked')].map((el) => el.value),
+						[...button.form.querySelectorAll('input[name="pick"]:checked')].map((el) => ({
+							id: el.value,
+							uses: Number(el.closest(".pick-row").querySelector(".pick-uses")?.value) || null,
+						})),
 				},
 				{
 					action: "blank",
@@ -374,8 +417,11 @@ export class AdversarySheet extends CurseborneActorSheet {
 		if (ids === "blank") return createBlank();
 		if (!ids?.length) return;
 
-		const data = ids.map((id) => {
+		const data = ids.map(({ id, uses }) => {
 			const source = game.items.get(id).toObject();
+			if (uses) {
+				source.system.uses = { ...source.system.uses, max: uses, value: uses };
+			}
 			delete source._id;
 			delete source.folder;
 			delete source.ownership;

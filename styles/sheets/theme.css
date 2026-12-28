@@ -737,10 +737,13 @@
 }
 
 /* Adversary main tab: rows of fieldsets */
-.curseborne.sheet.adversary section.tab.main {
+.curseborne.sheet.adversary section.tab.main.active {
 	display: flex;
 	flex-direction: column;
 	gap: 0.75rem;
+}
+
+.curseborne.sheet.adversary section.tab.main {
 
 	.adv-row {
 		display: grid;
@@ -866,4 +869,10 @@
 			}
 		}
 	}
+}
+
+.curseborne.pick-items-dialog .pick-row .pick-uses {
+	margin-left: auto;
+	width: 3rem;
+	text-align: center;
 }

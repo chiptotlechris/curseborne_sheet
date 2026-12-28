@@ -78,11 +78,11 @@ export class Adversary extends CurseborneActorBase {
 	prepareDerivedData() {
 		super.prepareDerivedData();
 
-		// Armor boxes come from the best equipped piece of armor; armor does not stack
+		// Armor boxes come only from the best equipped piece of armor; armor does not stack
 		const armorBoxes = this.actor.itemTypes.equipment
 			.filter((item) => item.system.type === "armor" && item.system.equipped)
 			.map((item) => item.system.armor || 0);
-		this.armor.max += Math.max(0, ...armorBoxes);
+		this.armor.max = Math.max(0, ...armorBoxes);
 
 		// Initiative is the desperation pool
 		this.initiative = this.pools.desperation.value;
