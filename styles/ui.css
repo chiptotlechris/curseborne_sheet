@@ -117,43 +117,82 @@
 	}
 }
 
-/* Wicked successes and cruel failures */
+/* Wicked successes and cruel failures: a torn banner with the word big and creepy */
 .roll-content.curseborne .altered-outcome {
-	display: flex;
-	flex-direction: column;
-	gap: 0.2rem;
-	padding: 0.35rem 0.5rem;
-	border-radius: 4px;
-	border: 1px solid currentcolor;
-
-	&.wicked {
-		color: #6b3fa0;
-		background: color-mix(in srgb, #6b3fa0 14%, transparent);
-	}
+	--banner: #6b3fa0;
+	--banner-edge: #b79cf0;
+	position: relative;
+	display: block;
+	padding: 0;
+	border: none;
+	border-radius: 0;
+	background: none;
+	color: #f3ecdc;
 
 	&.cruel {
-		color: #a01818;
-		background: color-mix(in srgb, #a01818 14%, transparent);
+		--banner: #a01828;
+		--banner-edge: #ff6a7e;
 	}
 
-	&.checked {
-		flex-direction: row;
-		gap: 0.4rem;
-		border-style: dashed;
-		opacity: 0.7;
-		font-size: var(--font-size-12);
+	&::before {
+		content: "";
+		position: absolute;
+		inset: 0;
+		background: var(--banner);
+		clip-path: polygon(0 14%, 5% 0, 13% 10%, 24% 0, 37% 9%, 50% 0, 63% 10%, 76% 1%, 88% 9%, 100% 18%, 97% 55%, 100% 88%, 87% 100%, 72% 91%, 58% 100%, 44% 90%, 30% 100%, 16% 91%, 6% 100%, 0 84%, 2% 50%);
+		z-index: 0;
 	}
 
-	.altered-head {
-		gap: 0.4rem;
+	summary,
+	> .altered-title {
+		position: relative;
+		z-index: 1;
+		display: flex;
 		align-items: center;
-	}
-
-	summary {
+		justify-content: center;
+		gap: 0.6rem;
+		min-height: 2.3rem;
+		padding: 0.15rem 1.6rem;
+		list-style: none;
 		cursor: pointer;
 	}
 
+	> .altered-title {
+		cursor: default;
+	}
+
+	summary::-webkit-details-marker {
+		display: none;
+	}
+
+	summary::after {
+		content: "\f0d7";
+		font-family: var(--font-awesome, "Font Awesome 6 Pro");
+		font-weight: 900;
+		font-size: 1rem;
+		color: var(--banner-edge);
+		transition: transform 0.15s;
+	}
+
+	&[open] summary::after {
+		transform: rotate(180deg);
+	}
+
+	.altered-title {
+		font-family: "Eater", "Creepster", "Oswald", sans-serif;
+		font-size: 1.6rem;
+		line-height: 1;
+		letter-spacing: 0.04em;
+		text-align: center;
+		text-shadow: 0 2px 3px #000;
+	}
+
 	.altered-suggestions {
+		position: relative;
+		z-index: 1;
+		margin: 0.2rem 0 0;
+		padding: 0.4rem 0.7rem;
+		background: color-mix(in srgb, var(--banner) 22%, #120a18);
 		color: var(--color-text-primary);
 		font-size: var(--font-size-12);
 

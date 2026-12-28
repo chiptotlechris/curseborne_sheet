@@ -45,7 +45,7 @@ Hooks.once("init", () => {
 	const fonts = document.createElement("link");
 	fonts.rel = "stylesheet";
 	fonts.href =
-		"https://fonts.googleapis.com/css2?family=Oswald:wght@400;500&family=EB+Garamond:ital@0;1&display=swap";
+		"https://fonts.googleapis.com/css2?family=Oswald:wght@400;500&family=EB+Garamond:ital@0;1&family=Eater&display=swap";
 	document.head.append(fonts);
 
 	// Add custom constants for configuration.

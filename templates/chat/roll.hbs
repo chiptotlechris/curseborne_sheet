@@ -119,18 +119,18 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 
 	{{! Altered outcome call-out }}
 	{{#if altered}}
-		<div class="altered-outcome {{altered.kind}}">
-			<div class="altered-head flexrow">
-				<i class="fa-solid {{altered.icon}}"></i>
-				<strong>{{localize (ifThen (eq altered.kind "wicked") "CURSEBORNE.DICE.WickedCallout" "CURSEBORNE.DICE.CruelCallout")}}</strong>
+		{{#if altered.suggestions}}
+			<details class="altered-outcome {{altered.kind}}">
+				<summary>
+					<span class="altered-title">{{localize (ifThen (eq altered.kind "wicked") "CURSEBORNE.DICE.WickedSuccess" "CURSEBORNE.DICE.CruelFailure")}}</span>
+				</summary>
+				<div class="altered-suggestions">{{{altered.suggestions}}}</div>
+			</details>
+		{{else}}
+			<div class="altered-outcome {{altered.kind}}">
+				<span class="altered-title">{{localize (ifThen (eq altered.kind "wicked") "CURSEBORNE.DICE.WickedSuccess" "CURSEBORNE.DICE.CruelFailure")}}</span>
 			</div>
-			{{#if altered.suggestions}}
-				<details>
-					<summary>{{localize "CURSEBORNE.DICE.Suggestions"}}</summary>
-					<div class="altered-suggestions">{{{altered.suggestions}}}</div>
-				</details>
-			{{/if}}
-		</div>
+		{{/if}}
 	{{/if}}
 
 	{{! Core Breakdown/Details}}
