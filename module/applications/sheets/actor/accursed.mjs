@@ -15,6 +15,7 @@ import {
 	sendItemTag,
 	tagFromDrop,
 } from "@helpers/rules-text.mjs";
+import { EQUIPMENT_SKILLS } from "@models/item/equipment.mjs";
 import { costLabel } from "@models/item/spell.mjs";
 import { CurseborneActorSheet } from "./base.mjs";
 
@@ -714,14 +715,40 @@ export class AccursedSheet extends CurseborneActorSheet {
 		const items = this.actor.itemTypes.equipment;
 
 		equipmentContext.sections = Object.fromEntries(
-			Object.entries(curseborne.config.equipmentTypes).map(([id, { label }]) => [
+			Object.entries(curseborne.config.equipmentTypes)
+				.filter(([id]) => id !== "roll")
+				.map(([id, { label }]) => [
 				id,
 				{ id, label, items: [] },
 			]),
 		);
 
+		// Custom rolls live on the main tab rather than in the equipment list
+		const attributes = curseborne.config.attributes;
+		equipmentContext.customRolls = items
+			.filter((item) => item.system.type === "roll")
+			.sort((a, b) => a.sort - b.sort)
+			.map((item) => {
+				const attribute = item.system.attribute;
+				const skill = item.system.skill;
+				const parts = [
+					attribute && attributes[attribute] ? game.i18n.localize(attributes[attribute].label) : "",
+					skill ? (this.actor.system.skills?.[skill]?.parent?.name ?? EQUIPMENT_SKILLS[skill] ?? skill) : "",
+				].filter((s) => s);
+				return {
+					id: item.id,
+					name: item.name,
+					img: item.img,
+					enhancement: item.system.enhancement,
+					summary: parts.join(" + "),
+					tags: item.system.tagContext,
+					tooltip: CurseborneTooltipManager.implementation.createPlaceholder({ uuid: item.uuid }),
+				};
+			});
+
 		for (const item of items) {
 			const type = item.system.type;
+			if (type === "roll") continue;
 			equipmentContext.sections[type]?.items.push({
 				item,
 				system: item.system,
@@ -734,7 +761,7 @@ export class AccursedSheet extends CurseborneActorSheet {
 
 		// Equipped weapons and tools are also shown in the sidebar
 		equipmentContext.equipped = items
-			.filter((item) => item.system.equipped && item.system.type !== "armor")
+			.filter((item) => item.system.equipped && item.system.type !== "armor" && item.system.type !== "roll")
 			.sort((a, b) => a.sort - b.sort)
 			.map((item) => ({
 				id: item.id,

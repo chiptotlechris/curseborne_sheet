@@ -158,13 +158,18 @@
 				"Create": "Add equipment",
 				"ArmorBoxes": "Armor boxes",
 				"ArmorEnhancementHeader": "Armor/Enhancement Bonus",
+				"Attribute": "Attribute",
+				"NoAttribute": "No attribute",
+				"CustomRolls": "Custom rolls",
+				"CreateRoll": "Add custom roll",
 				"FIELDS": {
 					"type": {
 						"label": "Equipment Type",
 						"hint": "The type of equipment.",
 						"Weapon": "Weapon",
 						"Armor": "Armor",
-						"Tool": "Tool"
+						"Tool": "Tool",
+						"Roll": "Custom roll"
 					},
 					"armor": {
 						"label": "Armor Value",
@@ -178,7 +183,8 @@
 						"label": "Enhancement",
 						"hint": "The enhancement this equipment provides its wielder to associated rolls.",
 						"WeaponHint": "To attack actions using this weapon.",
-						"ToolHint": "To actions using this tool."
+						"ToolHint": "To actions using this tool.",
+						"RollHint": "To this custom roll."
 					}
 				}
 			},

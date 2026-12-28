@@ -542,3 +542,44 @@
 	background: none !important;
 	box-shadow: none !important;
 }
+
+/* Custom rolls on the main tab, under the status effects */
+.curseborne.sheet section.tab.main .custom-rolls {
+	.custom-roll {
+		align-items: center;
+		gap: 6px;
+		padding: 2px 4px;
+
+		.item-name {
+			flex: 1;
+			align-items: center;
+			gap: 6px;
+			cursor: pointer;
+			min-width: 0;
+		}
+
+		.roll-name {
+			font-weight: bold;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+
+		.roll-summary {
+			font-family: var(--cb-label);
+			font-size: 0.7rem;
+			letter-spacing: 0.1em;
+			text-transform: uppercase;
+			color: var(--color-text-subtle);
+			white-space: nowrap;
+		}
+
+		.bonus {
+			flex: 0 0 auto;
+		}
+
+		&:hover .roll-name {
+			text-shadow: 0 0 5px var(--color-text);
+		}
+	}
+}

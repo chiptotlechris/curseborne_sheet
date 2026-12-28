@@ -34,6 +34,18 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 	{{#if (not (eq system.type "armor"))}}
 		{{curse-formGroup systemFields.enhancement formGroupOptions}}
 
+		{{! Custom rolls can name an attribute that is rolled with the skill }}
+		{{#if isCustomRoll}}
+			<div class="form-group">
+				<label>{{localize "CURSEBORNE.Item.Equipment.Attribute"}}</label>
+				<div class="form-fields">
+					<select name="system.attribute">
+						{{selectOptions attributeChoices selected=system.attribute blank=(localize "CURSEBORNE.Item.Equipment.NoAttribute")}}
+					</select>
+				</div>
+			</div>
+		{{/if}}
+
 		{{! The skill that is rolled by default when the item is used }}
 		<div class="form-group">
 			<label>{{localize "CURSEBORNE.Equipped.Skill"}}</label>

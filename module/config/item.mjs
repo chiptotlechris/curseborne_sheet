@@ -64,6 +64,9 @@ export const equipmentTypes = /** @type {const} */ ({
 	tool: {
 		label: "CURSEBORNE.Item.Equipment.FIELDS.type.Tool",
 	},
+	roll: {
+		label: "CURSEBORNE.Item.Equipment.FIELDS.type.Roll",
+	},
 });
 
 /* ---------------------------------------------------------------------------------------------- */

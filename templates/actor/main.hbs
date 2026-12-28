@@ -131,4 +131,55 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 			</ul>
 		</fieldset>
 	{{/if}}
+
+	{{! Custom rolls: saved rolls with an attribute and/or skill, an enhancement and tags }}
+	{{#if (or isEditable equipment.customRolls.length)}}
+		<fieldset class="custom-rolls">
+			<legend>
+				<span>{{localize "CURSEBORNE.Item.Equipment.CustomRolls"}}</span>
+				{{#if isEditable}}
+					<button
+						type="button"
+						class="item-create inline-control icon"
+						data-action="createDoc"
+						data-type="equipment"
+						data-system-type="roll"
+						data-tooltip="CURSEBORNE.Item.Equipment.CreateRoll"
+						aria-label="{{localize 'CURSEBORNE.Item.Equipment.CreateRoll'}}"
+					>
+						<i class="fa-solid fa-plus"></i>
+					</button>
+				{{/if}}
+			</legend>
+			<ul class="custom-roll-list items-list unlist flexcol">
+				{{#each equipment.customRolls}}
+					<li class="item equipment custom-roll flexrow" data-item-id="{{id}}">
+						<div class="item-name flexrow" data-tooltip="{{tooltip}}" data-action="roll">
+							<div class="item-image">
+								<img src="{{img}}" alt="{{name}}" width="24" height="24">
+							</div>
+							<span class="roll-name">{{name}}</span>
+							{{#if summary}}<span class="roll-summary">{{summary}}</span>{{/if}}
+						</div>
+						<div class="bonus">
+							<div class="enhancement" data-tooltip aria-label="{{localize 'CURSEBORNE.Item.Equipment.FIELDS.enhancement.label'}}">
+								<i class="fa-solid fa-plus"></i>
+								<span class="enhancement-value">{{enhancement}}</span>
+							</div>
+						</div>
+						<div class="item-controls">
+							{{#if @root.editable}}
+								<a class="item-control item-delete" data-action="deleteDoc">
+									<i class="fa-solid fa-trash"></i>
+								</a>
+							{{/if}}
+							<a class="item-control" data-action="contextMenu" data-tooltip="CURSEBORNE.ContextMenu">
+								<i class="fa-solid fa-ellipsis-v"></i>
+							</a>
+						</div>
+					</li>
+				{{/each}}
+			</ul>
+		</fieldset>
+	{{/if}}
 </section>

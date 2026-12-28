@@ -9,7 +9,7 @@ import { Complication, Enhancement } from "@models/modifiers.mjs";
 import { CurseborneItemBase, LimitedActorTypesItem } from "./base.mjs";
 
 /** The kind of tag each type of equipment can have. */
-export const EQUIPMENT_TAG_KINDS = { weapon: "weaponTags", tool: "toolTags", armor: "armorTags" };
+export const EQUIPMENT_TAG_KINDS = { weapon: "weaponTags", tool: "toolTags", armor: "armorTags", roll: "weaponTags" };
 
 /** Skills an item can be associated with; close and ranged combat come first. */
 export const EQUIPMENT_SKILLS = {
@@ -67,6 +67,9 @@ export class Equipment extends LimitedActorTypesItem(CurseborneItemBase) {
 
 		// The skill that is rolled by default when this item is used
 		schema.skill = new fields.StringField({ required: true, blank: true, initial: "" });
+
+		// Custom rolls can also name an attribute that is rolled along with the skill
+		schema.attribute = new fields.StringField({ required: true, blank: true, initial: "" });
 
 		// Tags, picked from the imported tag journals
 		schema.tags = new fields.ArrayField(
@@ -145,7 +148,7 @@ export class Equipment extends LimitedActorTypesItem(CurseborneItemBase) {
 	 * @type {"" | "warn" | "over"}
 	 */
 	get tagState() {
-		if (this.type === "tool") return "";
+		if (this.type === "tool" || this.type === "roll") return "";
 		return this.tags.length > 4 ? "over" : this.tags.length > 2 ? "warn" : "";
 	}
 
@@ -167,7 +170,8 @@ export class Equipment extends LimitedActorTypesItem(CurseborneItemBase) {
 
 		const data = {};
 		if (choice) data.enhancements = { [choice.id]: choice };
-		return actor.system.roll(this.skill ? [this.skill] : [], {
+		const sources = [this.type === "roll" ? this.attribute : "", this.skill].filter((s) => s);
+		return actor.system.roll(sources, {
 			...options,
 			itemName: this.parent.name,
 			data: { ...options.data, ...data },
@@ -184,7 +188,11 @@ export class Equipment extends LimitedActorTypesItem(CurseborneItemBase) {
 		context.armorChoices = [0, 1, 2, 3].map((value) => ({ value, active: value === (this.armor || 0) }));
 		context.itemTags = this.tagContext;
 		context.tagState = this.tagState;
-		context.tagLimited = this.type !== "tool";
+		context.tagLimited = this.type !== "tool" && this.type !== "roll";
+		context.isCustomRoll = this.type === "roll";
+		context.attributeChoices = Object.fromEntries(
+			Object.entries(curseborne.config.attributes).map(([id, { label }]) => [id, game.i18n.localize(label)]),
+		);
 	}
 
 	/** @inheritDoc */
