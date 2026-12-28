@@ -60,6 +60,36 @@ export class BetterMultiSelectElement extends foundry.applications.elements
 	#useDeletionKeys = false;
 
 	/**
+	 * The number field, and the "stacks" checkbox, used when the element offers a stepper.
+	 * @type {HTMLInputElement}
+	 */
+	#number;
+	#stacks;
+	#stepper;
+	#stacksLabel;
+
+	/**
+	 * Whether this element adds custom values with a number stepper, a "stacks" checkbox and a label field,
+	 * instead of parsing typed text. Subclasses opt in.
+	 *
+	 * @type {boolean}
+	 * @protected
+	 */
+	get _stepperMode() {
+		return false;
+	}
+
+	/**
+	 * The label pre-filled in the label field while using the stepper.
+	 *
+	 * @type {string}
+	 * @protected
+	 */
+	get _defaultLabel() {
+		return game.i18n.localize("CURSEBORNE.DICE.CustomLabel");
+	}
+
+	/**
 	 * Predefined <option> and <optgroup> elements which are available for selection
 	 * @type {(HTMLOptionElement | HTMLOptGroupElement)[]}
 	 */
@@ -137,7 +167,66 @@ export class BetterMultiSelectElement extends foundry.applications.elements
 		this.#addButton.dataset.tooltip = game.i18n.format(""); // TODO: Add tooltip text according to type
 		this.#addButton.setAttribute("aria-label", this.#addButton.dataset.tooltip);
 
+		if (this._stepperMode) {
+			this.#input.value = this._defaultLabel;
+			this.#input.classList.add("modifier-label");
+			this.#addButton.className = "add-modifier";
+			this.#addButton.textContent = game.i18n.localize("CURSEBORNE.DICE.AddModifier");
+
+			const minus = document.createElement("button");
+			minus.type = "button";
+			minus.className = "step-minus fa-solid fa-minus";
+			minus.setAttribute("aria-label", "-1");
+			const plus = document.createElement("button");
+			plus.type = "button";
+			plus.className = "step-plus fa-solid fa-plus";
+			plus.setAttribute("aria-label", "+1");
+			this.#number = document.createElement("input");
+			this.#number.type = "number";
+			this.#number.min = "1";
+			this.#number.max = "5";
+			this.#number.step = "1";
+			this.#number.value = "1";
+			this.#stepper = document.createElement("div");
+			this.#stepper.className = "modifier-stepper";
+			this.#stepper.append(minus, this.#number, plus);
+
+			this.#stacks = document.createElement("input");
+			this.#stacks.type = "checkbox";
+			this.#stacksLabel = document.createElement("label");
+			this.#stacksLabel.className = "modifier-stacks";
+			this.#stacksLabel.append(
+				this.#stacks,
+				document.createTextNode(game.i18n.localize("CURSEBORNE.DICE.Stacks")),
+			);
+
+			return [this.#list, this.#stepper, this.#stacksLabel, this.#input, this.#addButton];
+		}
+
 		return [this.#list, this.#input, this.#addButton];
+	}
+
+	/**
+	 * Put the label, number and checkbox back to their starting state.
+	 */
+	#resetInput() {
+		this.#input.value = this._stepperMode ? this._defaultLabel : "";
+		if (this._stepperMode) {
+			this.#number.value = "1";
+			this.#stacks.checked = false;
+		}
+	}
+
+	/**
+	 * Add a custom value made from the stepper, the checkbox and the label.
+	 */
+	#addFromControls() {
+		const number = Math.min(5, Math.max(1, Number.parseInt(this.#number.value, 10) || 1));
+		this._tryAdd({
+			value: `${number}`,
+			stacking: this.#stacks.checked,
+			label: this.#input.value.trim() || this._defaultLabel,
+		});
 	}
 
 	/** @inheritDoc */
@@ -238,7 +327,24 @@ export class BetterMultiSelectElement extends foundry.applications.elements
 
 	/** @inheritDoc */
 	_activateListeners() {
-		this.#addButton.addEventListener("click", () => this._tryAdd(this.#input.value));
+		this.#addButton.addEventListener("click", () =>
+			this._stepperMode ? this.#addFromControls() : this._tryAdd(this.#input.value),
+		);
+		if (this._stepperMode) {
+			const step = (change) => {
+				const current = Number.parseInt(this.#number.value, 10) || 1;
+				this.#number.value = `${Math.min(5, Math.max(1, current + change))}`;
+			};
+			this.#stepper.querySelector(".step-minus").addEventListener("click", () => step(-1));
+			this.#stepper.querySelector(".step-plus").addEventListener("click", () => step(1));
+			// Editing these must not submit the form
+			for (const control of [this.#number, this.#stacks]) {
+				control.addEventListener("change", (event) => {
+					event.preventDefault();
+					event.stopImmediatePropagation();
+				});
+			}
+		}
 		this.#list.addEventListener("click", this.#onClickValue.bind(this));
 		// When entering the input field, create a dropdown element of predefined choices (if any)
 		this.#input.addEventListener("focus", this.#onFocusInput.bind(this));
@@ -285,12 +391,13 @@ export class BetterMultiSelectElement extends foundry.applications.elements
 			const id = firstItem.dataset.id;
 			this._value[id] = this._choices[id];
 			this.#dropdown.remove();
-			this.#input.value = ""; // Clear the input
+			this.#resetInput();
 			this._refresh();
 		} else if (event.key === "Enter") {
 			// Try to add the currently entered input as new modifier
 			event.preventDefault();
-			this._tryAdd(this.#input.value.trim());
+			if (this._stepperMode) this.#addFromControls();
+			else this._tryAdd(this.#input.value.trim());
 		} else {
 			// Update dropdown items on any other key press.
 			this.#updateDropdownItems();
@@ -357,6 +464,7 @@ export class BetterMultiSelectElement extends foundry.applications.elements
 	/** @inheritDoc */
 	_onClick(event) {
 		// Forward click to input element
+		if (this._stepperMode && event.target.closest(".modifier-stepper, .modifier-stacks, button")) return;
 		if (event.target !== this.#input) {
 			this.#input.focus();
 		}
@@ -378,7 +486,9 @@ export class BetterMultiSelectElement extends foundry.applications.elements
 			.filter(([id, choice]) => {
 				// Filter out choices which are already selected
 				if (Object.keys(this._value).includes(id)) return false;
-				return this._applyChoiceFilter(this.#input.value.toLowerCase().trim(), id, choice);
+				// The pre-filled label is not a search
+				const typed = this._stepperMode && this.#input.value.trim() === this._defaultLabel ? "" : this.#input.value;
+				return this._applyChoiceFilter(typed.toLowerCase().trim(), id, choice);
 			})
 			.sort((a, b) => this.constructor.sortElements(a, b));
 
@@ -416,7 +526,7 @@ export class BetterMultiSelectElement extends foundry.applications.elements
 		const choice = event.target.closest(".dropdown-item");
 		if (!choice) return;
 
-		this.#input.value = ""; // Clear the input to avoid doubled values
+		this.#resetInput(); // Clear the input to avoid doubled values
 		this._value[choice.dataset.id] = this._choices[choice.dataset.id];
 		if (this.#dropdown) {
 			this.#dropdown.remove();
@@ -436,7 +546,7 @@ export class BetterMultiSelectElement extends foundry.applications.elements
 		this._value[parsed.id] = parsed;
 
 		if (this.#dropdown) this.#updateDropdownItems();
-		this.#input.value = "";
+		this.#resetInput();
 		this.dispatchEvent(new Event("change", { bubbles: true, cancelable: true }));
 		this._refresh();
 		this.#input.focus();
@@ -462,7 +572,7 @@ export class BetterMultiSelectElement extends foundry.applications.elements
 	_getValue() {
 		// If the value is requested due to a form submit while the input still contains something,
 		// attempt to add the current input value as a new modifier so that it is not lost.
-		if (this.#input.value.trim().length) {
+		if (!this._stepperMode && this.#input.value.trim().length) {
 			try {
 				const value = this._parseAddValue(this.#input.value.trim());
 				this._value[value.id] = value;

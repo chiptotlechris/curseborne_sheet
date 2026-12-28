@@ -581,6 +581,9 @@
 			"CruelCallout": "Cruel failure: the curse recoils",
 			"AlteredChecked": "Checked for altered outcomes: nothing happens",
 			"Suggestions": "Suggestions",
+			"CustomLabel": "Custom",
+			"Stacks": "Stacks",
+			"AddModifier": "Add",
 			"CheckNext": "Your next roll checks for altered outcomes.",
 
 			"FIELDS": {

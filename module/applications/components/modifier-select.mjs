@@ -79,7 +79,14 @@ export class ModifierSelectElement extends BetterMultiSelectElement {
 	}
 
 	/** @inheritDoc */
+	get _stepperMode() {
+		return this.type === "enhancement";
+	}
+
+	/** @inheritDoc */
 	_parseAddValue(value) {
+		// Values from the stepper arrive already split up
+		if (typeof value !== "string") return super._parseAddValue(value);
 		const { stacking, number, label } = value.match(
 			/(?<stacking>\+)?(?<number>\d+)\s*(?<label>.*)/,
 		).groups;
