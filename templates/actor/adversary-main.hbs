@@ -97,18 +97,29 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 			<legend><span>{{localize "CURSEBORNE.Combat"}}</span></legend>
 
 			{{! Initiative is the desperation pool }}
-			<div class="form-group compact initiative-row">
-				<label>{{localize "CURSEBORNE.Actor.base.FIELDS.initiative.label"}}</label>
-				<div class="form-fields">
-					<span class="static-value">{{system.initiative}}</span>
-					<button type="button" data-action="rollInitiative" class="roll" data-tooltip="CURSEBORNE.RollInitiative">
-						<i class="fa-solid fa-dice-d10"></i>
-					</button>
-				</div>
+			<div class="combat-line">
+				<span class="combat-label">{{localize "CURSEBORNE.Actor.base.FIELDS.initiative.label"}}</span>
+				<span class="static-value">{{system.initiative}}</span>
+				<button type="button" data-action="rollInitiative" class="roll" data-tooltip="CURSEBORNE.RollInitiative">
+					<i class="fa-solid fa-dice-d10"></i>
+				</button>
 			</div>
-
-			{{curse-formGroup systemFields.defense formGroupOptions value=defenseValue}}
-			{{curse-formGroup systemFields.integrity formGroupOptions value=integrityValue}}
+			<div class="combat-line">
+				<span class="combat-label">{{localize "CURSEBORNE.Actor.base.FIELDS.defense.label"}}</span>
+				{{#if editable}}
+					<input type="number" name="system.defense" value="{{defenseValue}}" min="0" step="1">
+				{{else}}
+					<span class="static-value">{{defenseValue}}</span>
+				{{/if}}
+			</div>
+			<div class="combat-line">
+				<span class="combat-label">{{localize "CURSEBORNE.Actor.base.FIELDS.integrity.label"}}</span>
+				{{#if editable}}
+					<input type="number" name="system.integrity" value="{{integrityValue}}" step="1">
+				{{else}}
+					<span class="static-value">{{integrityValue}}</span>
+				{{/if}}
+			</div>
 		</fieldset>
 
 	</div>

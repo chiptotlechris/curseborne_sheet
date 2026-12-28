@@ -319,7 +319,7 @@ export class AdversarySheet extends CurseborneActorSheet {
 		const index = Number(target.closest("[data-index]")?.dataset.index);
 		const entry = this.actor.system.enhancements[index];
 		if (!entry) return;
-		const choice = this.actor.system._getModifierChoices("enhancements")[`adversary-enhancement-${index}`];
+		const choice = this.actor.system._getAbilityRollModifiers().enhancements[`adversary-enhancement-${index}`];
 		const data = choice ? { enhancements: { [choice.id]: choice } } : {};
 		return this.actor.system.roll("primary", {
 			token: this.token,

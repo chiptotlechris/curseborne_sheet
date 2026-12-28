@@ -933,3 +933,33 @@
 		}
 	}
 }
+
+.curseborne.sheet.adversary section.tab.main .combat .combat-line {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	flex-wrap: nowrap;
+	gap: 0.6rem;
+	margin: 0 0 0.3rem;
+
+	.combat-label {
+		flex: 0 0 5.5rem;
+		font-family: var(--cb-label);
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		font-size: 0.85rem;
+	}
+
+	input[type="number"] {
+		width: 3rem;
+		text-align: center;
+	}
+
+	button.roll {
+		flex: 0 0 auto;
+		width: 1.8rem;
+		height: 1.8rem;
+		padding: 0;
+		line-height: 1;
+	}
+}
