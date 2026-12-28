@@ -402,7 +402,7 @@ li.chat-message {
 }
 
 
-/* Dice tray: each die as a marble d10 tile, hits first, misses faded below */
+/* Dice tray: each die as a line-art d10 (drawn in SVG), hits first, misses faded below */
 .curseborne .dice-tray {
 	display: flex;
 	flex-direction: column;
@@ -436,22 +436,22 @@ li.chat-message {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		width: 2.6rem;
-		height: 2.85rem;
-		background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 60 66%22%3E%3Cpolygon points=%2230%2C2 56%2C20 50%2C54 30%2C64 10%2C54 4%2C20%22 fill=%22%23101a33%22 stroke=%22%2305080f%22 stroke-width=%222%22/%3E%3Cpolygon points=%2230%2C2 56%2C20 30%2C30 4%2C20%22 fill=%22%231b2a4d%22/%3E%3Cpath d=%22M30 30 L50 54 M30 30 L10 54 M30 30 L30 64%22 stroke=%22%2305080f%22 stroke-width=%221%22 fill=%22none%22/%3E%3Cpath d=%22M8 24 L19 31 L15 42 M44 12 L38 24 L46 34 L42 48 M26 38 L33 47 L27 58%22 stroke=%22%23d4a84b%22 stroke-width=%221.1%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M52 24 L46 30 M12 14 L20 20%22 stroke=%22%23d4a84b%22 stroke-width=%22.6%22 fill=%22none%22/%3E%3C/svg%3E") center / contain no-repeat;
+		width: 2.9rem;
+		height: 2.9rem;
+		background: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22%3E%3Cpolygon%20points=%2250%2C3%2097%2C44%2083%2C81%2050%2C97%2017%2C81%203%2C44%22%20fill=%22%230e1630%22%20stroke=%22%23d4a84b%22%20stroke-width=%224%22%20stroke-linejoin=%22round%22/%3E%3Cpolygon%20points=%2250%2C15%2085%2C46%2050%2C80%2015%2C46%22%20fill=%22%2316244a%22%20stroke=%22%23d4a84b%22%20stroke-width=%223%22%20stroke-linejoin=%22round%22/%3E%3Cpath%20d=%22M50%2015V3M85%2046L97%2044M15%2046L3%2044M50%2080V97M85%2046L83%2081M15%2046L17%2081%22%20stroke=%22%23d4a84b%22%20stroke-width=%223%22%20fill=%22none%22%20stroke-linecap=%22round%22/%3E%3C/svg%3E") center / contain no-repeat;
 
 		&.curse {
-			background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 60 66%22%3E%3Cpolygon points=%2230%2C2 56%2C20 50%2C54 30%2C64 10%2C54 4%2C20%22 fill=%22%233a0a14%22 stroke=%22%230a0206%22 stroke-width=%222%22/%3E%3Cpolygon points=%2230%2C2 56%2C20 30%2C30 4%2C20%22 fill=%22%235c1020%22/%3E%3Cpath d=%22M30 30 L50 54 M30 30 L10 54 M30 30 L30 64%22 stroke=%22%230a0206%22 stroke-width=%221%22 fill=%22none%22/%3E%3Cpath d=%22M8 24 L19 31 L15 42 M44 12 L38 24 L46 34 L42 48 M26 38 L33 47 L27 58%22 stroke=%22%23ff5a6e%22 stroke-width=%221.1%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M52 24 L46 30 M12 14 L20 20%22 stroke=%22%23d4a84b%22 stroke-width=%22.6%22 fill=%22none%22/%3E%3C/svg%3E");
+			background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22%3E%3Cpolygon%20points=%2250%2C3%2097%2C44%2083%2C81%2050%2C97%2017%2C81%203%2C44%22%20fill=%22%232e0812%22%20stroke=%22%23e0364f%22%20stroke-width=%224%22%20stroke-linejoin=%22round%22/%3E%3Cpolygon%20points=%2250%2C15%2085%2C46%2050%2C80%2015%2C46%22%20fill=%22%234a0c1a%22%20stroke=%22%23e0364f%22%20stroke-width=%223%22%20stroke-linejoin=%22round%22/%3E%3Cpath%20d=%22M50%2015V3M85%2046L97%2044M15%2046L3%2044M50%2080V97M85%2046L83%2081M15%2046L17%2081%22%20stroke=%22%23e0364f%22%20stroke-width=%223%22%20fill=%22none%22%20stroke-linecap=%22round%22/%3E%3C/svg%3E");
 		}
 
 		.num {
-			font-family: "Oswald", sans-serif;
-			font-weight: 500;
-			font-size: 1.3rem;
+			font-family: "EB Garamond", serif;
+			font-weight: 800;
+			font-size: 1.15rem;
+			line-height: 1;
 			color: #f3ecdc;
-			-webkit-text-stroke: 3px #05080f;
-			paint-order: stroke fill;
-			padding-top: 0.15rem;
+			text-shadow: 0 1px 2px #000;
+			letter-spacing: -0.02em;
 		}
 
 		.x2 {
