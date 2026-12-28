@@ -403,7 +403,12 @@ export class AdversarySheet extends CurseborneActorSheet {
 				(i) => `<label class="pick-row" data-name="${foundry.utils.escapeHTML(i.name.toLowerCase())}">
 					<input type="${single ? "radio" : "checkbox"}" name="pick" value="${i.id}" ${owned.has(i.name) ? "disabled" : ""}>
 					<span>${foundry.utils.escapeHTML(i.name)}</span>
-					${type === "dreadPower" ? `<input type="number" class="pick-uses" data-id="${i.id}" min="1" max="6" value="${i.system.uses?.max ?? 1}" title="${game.i18n.localize("CURSEBORNE.Item.DreadPower.FIELDS.uses.label")}">` : ""}
+					${type === "dreadPower" ? `<span class="pick-uses-group" title="${game.i18n.localize("CURSEBORNE.Item.DreadPower.FIELDS.uses.label")}">${[1, 2, 3]
+						.map(
+							(n) =>
+								`<label><input type="radio" class="pick-uses" name="uses-${i.id}" value="${n}" ${n === Math.min(3, Math.max(1, i.system.uses?.max ?? 1)) ? "checked" : ""}><i class="fa-solid fa-skull"></i></label>`,
+						)
+						.join("")}</span>` : ""}
 				</label>`,
 			)
 			.join("");
@@ -431,7 +436,7 @@ export class AdversarySheet extends CurseborneActorSheet {
 					callback: (_event, button) =>
 						[...button.form.querySelectorAll('input[name="pick"]:checked')].map((el) => ({
 							id: el.value,
-							uses: Number(el.closest(".pick-row").querySelector(".pick-uses")?.value) || null,
+							uses: Number(el.closest(".pick-row").querySelector(".pick-uses:checked")?.value) || null,
 						})),
 				},
 				{

@@ -963,3 +963,16 @@
 		line-height: 1;
 	}
 }
+
+.curseborne.pick-items-dialog .pick-row .pick-uses-group {
+	display: inline-flex;
+	gap: 0.5rem;
+	margin-left: auto;
+
+	label {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.15rem;
+		cursor: pointer;
+	}
+}
