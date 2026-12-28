@@ -436,24 +436,24 @@ li.chat-message {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		width: 2.9rem;
-		height: 2.9rem;
-		background: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22%3E%3Cpolygon%20points=%2250%2C3%2096%2C44%2078%2C84%2050%2C98%2022%2C84%204%2C44%22%20fill=%22%230e1630%22%20stroke=%22%23d4a84b%22%20stroke-width=%224%22%20stroke-linejoin=%22round%22/%3E%3Cpolygon%20points=%2250%2C3%2084%2C42%2050%2C64%2016%2C42%22%20fill=%22%2316244a%22%20stroke=%22%23d4a84b%22%20stroke-width=%223%22%20stroke-linejoin=%22round%22/%3E%3Cpath%20d=%22M16%2042L4%2044M84%2042L96%2044M50%2064L22%2084M50%2064V98M50%2064L78%2084%22%20stroke=%22%23d4a84b%22%20stroke-width=%223%22%20fill=%22none%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22/%3E%3C/svg%3E") center / contain no-repeat;
+		width: 3.1rem;
+		height: 3.1rem;
+		background: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22%3E%3Cpolygon%20points=%2250%2C3%2096%2C48%2051%2C98%204%2C48%22%20fill=%22%230e1630%22%20stroke=%22%23d4a84b%22%20stroke-width=%224%22%20stroke-linejoin=%22round%22/%3E%3Cpolygon%20points=%2250%2C3%2073%2C44%2050%2C57%2027%2C44%22%20fill=%22%2316244a%22%20stroke=%22%23d4a84b%22%20stroke-width=%223%22%20stroke-linejoin=%22round%22/%3E%3Cpath%20d=%22M27%2044L4%2048M73%2044L96%2048M50%2057V98%22%20stroke=%22%23d4a84b%22%20stroke-width=%223%22%20fill=%22none%22%20stroke-linecap=%22round%22/%3E%3C/svg%3E") center / contain no-repeat;
 
 		&.curse {
-			background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22%3E%3Cpolygon%20points=%2250%2C3%2096%2C44%2078%2C84%2050%2C98%2022%2C84%204%2C44%22%20fill=%22%232e0812%22%20stroke=%22%23e0364f%22%20stroke-width=%224%22%20stroke-linejoin=%22round%22/%3E%3Cpolygon%20points=%2250%2C3%2084%2C42%2050%2C64%2016%2C42%22%20fill=%22%234a0c1a%22%20stroke=%22%23e0364f%22%20stroke-width=%223%22%20stroke-linejoin=%22round%22/%3E%3Cpath%20d=%22M16%2042L4%2044M84%2042L96%2044M50%2064L22%2084M50%2064V98M50%2064L78%2084%22%20stroke=%22%23e0364f%22%20stroke-width=%223%22%20fill=%22none%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22/%3E%3C/svg%3E");
+			background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22%3E%3Cpolygon%20points=%2250%2C3%2096%2C48%2051%2C98%204%2C48%22%20fill=%22%232e0812%22%20stroke=%22%23e0364f%22%20stroke-width=%224%22%20stroke-linejoin=%22round%22/%3E%3Cpolygon%20points=%2250%2C3%2073%2C44%2050%2C57%2027%2C44%22%20fill=%22%234a0c1a%22%20stroke=%22%23e0364f%22%20stroke-width=%223%22%20stroke-linejoin=%22round%22/%3E%3Cpath%20d=%22M27%2044L4%2048M73%2044L96%2048M50%2057V98%22%20stroke=%22%23e0364f%22%20stroke-width=%223%22%20fill=%22none%22%20stroke-linecap=%22round%22/%3E%3C/svg%3E");
 		}
 
 		.num {
 			font-family: "EB Garamond", serif;
 			font-weight: 800;
-			font-size: 1.15rem;
+			font-size: 1rem;
 			line-height: 1;
 			color: #f3ecdc;
 			text-shadow: 0 1px 2px #000;
 			letter-spacing: -0.02em;
 			position: relative;
-			top: -0.3rem;
+			top: -0.45rem;
 		}
 
 		.x2 {
