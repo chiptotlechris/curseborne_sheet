@@ -306,6 +306,12 @@ export class CurseborneActorBase extends CurseborneTypeDataModel {
 		}
 
 		if (chatMessage) {
+			// Rolls made with a piece of equipment are named after it: "Mega Gun: 10 (+2)"
+			if (options.itemName && !messageData.flavor) {
+				const enhancement = roll.data.enhancements.contents.reduce((sum, e) => sum + (e.value || 0), 0);
+				const bonus = enhancement + (Number(roll.data.advantage) || 0) * 2 + (roll.data.autoHits || 0);
+				messageData.flavor = `${options.itemName}: ${roll.data.dice}${bonus ? `\u00A0(+${bonus})` : ""}`;
+			}
 			messageData.flavor ||= roll.data.sources
 				.filter((s) => s.type !== "")
 				.map((s) => {

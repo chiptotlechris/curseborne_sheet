@@ -169,6 +169,7 @@ export class Equipment extends LimitedActorTypesItem(CurseborneItemBase) {
 		if (choice) data.enhancements = { [choice.id]: choice };
 		return actor.system.roll(this.skill ? [this.skill] : [], {
 			...options,
+			itemName: this.parent.name,
 			data: { ...options.data, ...data },
 		});
 	}

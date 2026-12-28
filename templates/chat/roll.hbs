@@ -7,6 +7,7 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 <div class="roll-content flexcol curseborne">
 	{{! Core Summary }}
 	{{! Total Hits from rolls/enhancements/advantages}}
+	{{#if isPrivate}}
 	<div
 		class="result summary box caps center value-box interactive"
 		data-action="expand"
@@ -66,11 +67,12 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 			</div>
 		{{/if}}
 	</div>
+	{{/if}}
 
 	{{! Dice tray }}
-	{{#if diceTray.any}}
-		<div class="dice-tray">
-			{{#if diceTray.hits.length}}
+	{{#if (not isPrivate)}}
+		<div class="dice-tray interactive" data-action="expand" data-expand="core">
+			{{#if (or diceTray.hits.length diceTray.bonus)}}
 				<div class="tray-row hits">
 					{{#each diceTray.hits}}
 						<span class="die {{#if curse}}curse{{/if}}">
@@ -78,6 +80,7 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 							{{#if double}}<span class="x2">x2</span>{{/if}}
 						</span>
 					{{/each}}
+					{{#if diceTray.bonus}}<span class="bonus">+{{diceTray.bonus}}</span>{{/if}}
 				</div>
 			{{/if}}
 			{{#if diceTray.misses.length}}
@@ -85,6 +88,24 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 					{{#each diceTray.misses}}
 						<span class="die {{#if curse}}curse{{/if}}"><span class="num">{{result}}</span></span>
 					{{/each}}
+				</div>
+			{{/if}}
+			{{#if (or hasDifficulty canToggleAlteredOutcome)}}
+				<div class="tray-tools">
+					<span class="difficulty" {{#if hasDifficulty}}data-tooltip="{{difficultyLabel}}"{{/if}}>
+						{{#if hasDifficulty}}<i class="fa fa-fw fa-bullseye"></i>{{difficulty}}{{/if}}
+					</span>
+					{{#if canToggleAlteredOutcome}}
+						<button
+							type="button"
+							class="toggle-altered-outcome"
+							data-action="toggleAlteredOutcome"
+							data-tooltip
+							aria-label='{{localize "CURSEBORNE.DICE.ToggleAlteredOutcome"}}'
+						>
+							<i class="fa-solid fa-fw fa-eye-evil"></i>
+						</button>
+					{{/if}}
 				</div>
 			{{/if}}
 		</div>

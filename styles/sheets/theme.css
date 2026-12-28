@@ -278,7 +278,6 @@
 /* Tabs as a vertical icon rail on the right edge; hover shows the name */
 .curseborne.sheet.accursed {
 	--cb-rail-width: 2.6rem;
-	overflow: visible;
 
 	&.minimized nav.tabs {
 		display: none;
@@ -287,8 +286,8 @@
 	nav.tabs {
 		position: absolute;
 		z-index: 5;
-		right: calc(var(--cb-rail-width) * -1);
-		top: calc(var(--accursed-header-height) + 3.25rem);
+		right: 0;
+		top: calc(var(--accursed-header-height) + 0.75rem);
 		display: flex;
 		flex-direction: column;
 		gap: 2px;
@@ -354,13 +353,13 @@
 	/* Leave room for the rail, which sits inside the window's right edge */
 	section.tab {
 		margin-left: 0.5rem;
-		margin-right: calc(var(--sidebar-width) + 0.75rem);
+		margin-right: calc(var(--sidebar-width) + var(--cb-rail-width) + 0.75rem);
 		padding-top: 0.75rem;
 	}
 
 	section.sidebar {
 		top: calc(var(--accursed-header-height) + 0.75rem);
-		right: 0.25rem;
+		right: calc(var(--cb-rail-width) + 0.25rem);
 		left: auto;
 		padding: 0.5rem 0 1rem 0.5rem;
 
@@ -492,5 +491,68 @@
 	/* Advantage: only the chosen one is lit */
 	&.advantage-picker .skulls input:checked + label {
 		color: var(--cb-blood-bright, #e0364f);
+	}
+}
+
+/* Roll dialog: no explanatory text under the fields on the main tab */
+.curseborne.form-dialog section.tab.form .hint,
+.curseborne.form-dialog section.tab.form p.hint {
+	display: none;
+}
+
+/* Active status effects now live on the main tab, under Edges */
+.curseborne.sheet section.tab.main .active-statuses {
+	.status-effect {
+		align-items: center;
+		gap: 6px;
+		padding: 2px 4px;
+		cursor: pointer;
+
+		.title {
+			flex: 1;
+			font-weight: bold;
+		}
+
+		.icon {
+			flex: 0 0 24px;
+			border: none;
+		}
+
+		&:hover .title {
+			text-shadow: 0 0 5px var(--color-text);
+		}
+	}
+}
+
+/* Dice tray: additions beside the dice, plus the small tools */
+.curseborne .dice-tray {
+	position: relative;
+
+	.bonus {
+		font-family: "Oswald", sans-serif;
+		font-weight: 500;
+		font-size: 1.3rem;
+		color: #f3ecdc;
+		-webkit-text-stroke: 3px #05080f;
+		paint-order: stroke fill;
+		padding: 0 0.35rem;
+	}
+
+	.tray-tools {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		font-size: 0.8rem;
+		color: var(--color-text-subtle);
+		padding: 0 0.3rem;
+
+		button {
+			background: none;
+			border: none;
+			width: auto;
+			height: auto;
+			color: inherit;
+			cursor: pointer;
+		}
 	}
 }

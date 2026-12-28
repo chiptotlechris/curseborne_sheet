@@ -213,8 +213,10 @@ export class CurseborneRollMessage extends foundry.abstract.TypeDataModel {
 				}
 			}
 		}
+		const trayBonus = isPrivate ? 0 : (summary.autoHits || 0) + (summary.bonuses || 0);
 		const diceTray = {
 			any: trayDice.length > 0,
+			bonus: trayBonus > 0 ? trayBonus : 0,
 			hits: trayDice.filter((d) => d.hit).sort((a, b) => b.result - a.result),
 			misses: trayDice.filter((d) => !d.hit).sort((a, b) => b.result - a.result),
 		};
