@@ -25,7 +25,11 @@ const TYPE_LABELS = {
  */
 export function rollFlavor(data, { type, itemName, skillLabel } = {}) {
 	const dice = data.dice;
-	const enhancement = data.enhancements.contents.reduce((sum, e) => sum + (e.value || 0), 0);
+	// Only the enabled enhancements count (the best non-stacking one plus every stacking one), capped at 5
+	const enhancement = Math.min(
+		5,
+		data.enhancements.contents.reduce((sum, e) => sum + (e.enabled ? Number(e.value) || 0 : 0), 0),
+	);
 	const bonus = enhancement + (Number(data.advantage) || 0) * 2 + (data.autoHits || 0);
 	const suffix = `${dice}${bonus ? `\u00A0(+${bonus})` : ""}`;
 

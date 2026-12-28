@@ -81,7 +81,7 @@ export class Equipment extends LimitedActorTypesItem(CurseborneItemBase) {
 
 		schema.enhancement = new fields.NumberField({
 			...requiredInteger,
-			min: 1,
+			min: 0,
 			initial: 1,
 		});
 
