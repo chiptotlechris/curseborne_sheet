@@ -52,6 +52,7 @@ export class AccursedSheet extends CurseborneActorSheet {
 			sendItemText: this._onSendItemText,
 			sendAmbition: this._onSendAmbition,
 			toggleAbility: this._onToggleAbility,
+			rollUnarmed: this._onRollUnarmed,
 			addInstance: this._onAddInstance,
 			removeInstance: this._onRemoveInstance,
 			toggleShift: this._onToggleShift,
@@ -948,6 +949,22 @@ export class AccursedSheet extends CurseborneActorSheet {
 		if (attributeId) {
 			return this.actor.system.roll(attributeId, { event });
 		}
+	}
+
+	/**
+	 * Roll an unarmed attack with Close Combat.
+	 *
+	 * @this {AccursedSheet}
+	 * @param {Event} event - The triggering event
+	 * @returns {Promise<void>}
+	 */
+	static async _onRollUnarmed(event) {
+		event.preventDefault();
+		if (!this.actor.isOwner) return;
+		return this.actor.system.roll("closeCombat", {
+			event,
+			itemName: game.i18n.localize("CURSEBORNE.Equipped.Unarmed"),
+		});
 	}
 
 	/**

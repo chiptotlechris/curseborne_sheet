@@ -141,7 +141,9 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 					{{#if equipment.unarmed}}
 						<li class="equipped-item unarmed flexcol">
 							<div class="equipped-main flexrow">
-								<span class="title">{{localize "CURSEBORNE.Equipped.Unarmed"}}</span>
+								<a class="title" data-action="rollUnarmed" data-tooltip="CURSEBORNE.Equipped.Roll">
+									{{localize "CURSEBORNE.Equipped.Unarmed"}}
+								</a>
 							</div>
 							<ul class="armor-tag-list unlist">
 								{{#each equipment.unarmed.tags}}
