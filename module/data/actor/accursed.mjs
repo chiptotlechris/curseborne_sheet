@@ -67,6 +67,9 @@ export class Accursed extends CurseborneActorBase {
 			}),
 		);
 
+		// The image a token shows while its owner is in Damnation
+		schema.damnationImg = new fields.StringField({ required: true, blank: true, initial: "" });
+
 		// The lineage ability: whether it is on, the options chosen ("lineage:id" or "family:id"),
 		// and, for abilities that stack, each use with its benefit and bane
 		schema.abilityActive = new fields.BooleanField({ required: true, initial: false });

@@ -1292,6 +1292,7 @@ export class AccursedSheet extends CurseborneActorSheet {
 			family: family ? { id: family.id, name: family.name } : null,
 			major: major ? { id: major.id, name: major.name, type: major.type } : null,
 			inDamnation,
+			damnationImg: this.actor.system.damnationImg || this.actor.img,
 			panel,
 			inheritance: major ? await enrich(major, "inheritance") : "",
 			damnation: await enrich(lineage, "damnation"),

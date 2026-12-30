@@ -871,6 +871,8 @@
 			"long": "Long-term"
 		},
 		"Curse": {
+			"DamnationToken": "Damnation Token",
+			"DamnationTokenHint": "The token image used while in Damnation. Edit mode: click to choose. Leave it alone to keep the usual image.",
 			"NoLineage": "Add a Lineage path to see its curse here.",
 			"NoMajor": "Choose a major path to see its inheritance here.",
 			"NoText": "No text has been added for this yet.",

@@ -5,6 +5,7 @@
 
 import { CurseborneTooltipManager } from "@applications/tooltip.mjs";
 import { onUpdateActor as onBleedUpdateActor } from "@helpers/bleed-pulse.mjs";
+import { onUpdateActor as onDamnationUpdateActor } from "@helpers/damnation-token.mjs";
 import { SocketHandler } from "@helpers/socket.mjs";
 import * as applications from "./applications/_module.mjs";
 import { CURSEBORNE } from "./config/_module.mjs";
@@ -195,6 +196,9 @@ Hooks.once("ready", () => {
 
 // Flash the screen when a character bleeds Curse Dice
 Hooks.on("updateActor", onBleedUpdateActor);
+
+// Swap the token image while an accursed is in Damnation
+Hooks.on("updateActor", onDamnationUpdateActor);
 
 // NOTE: Check with major Foundry releases (v14) if this is still needed
 Hooks.on("renderChatLog", (_app, html) => {

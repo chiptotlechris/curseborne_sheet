@@ -19,7 +19,8 @@ SPDX-License-Identifier: CC0-1.0
 		{{/if}}
 	{{/if}}
 
-	{{! 1. Lineage ability }}
+	{{! 1. Lineage ability, with the Damnation Token beside it }}
+	<div class="curse-top">
 	{{#if curse.panel}}
 		<fieldset class="lineage-ability {{ifThen curse.panel.active 'active' ''}}">
 			<legend class="flexrow">
@@ -137,6 +138,21 @@ SPDX-License-Identifier: CC0-1.0
 			</details>
 		</fieldset>
 	{{/if}}
+	<figure class="damnation-token">
+		<figcaption>{{localize "CURSEBORNE.Curse.DamnationToken"}}</figcaption>
+		<img
+			class="profile-img"
+			src="{{curse.damnationImg}}"
+			data-edit="system.damnationImg"
+			data-action="onEditImage"
+			data-tooltip="CURSEBORNE.Curse.DamnationTokenHint"
+			alt="{{localize 'CURSEBORNE.Curse.DamnationToken'}}"
+			width="110"
+			height="110"
+		>
+	</figure>
+	</div>
+
 
 	{{! 2. Inheritance of the major path }}
 	{{#if curse.major}}
