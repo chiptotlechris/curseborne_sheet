@@ -894,6 +894,7 @@
 			"InDamnation": "You are at 0 curse dice: your Damnation applies. Some limits change and options become mandatory; see the texts below."
 		},
 		"Equipped": {
+			"Unarmed": "Unarmed attacks",
 			"Title": "Equipped",
 			"Roll": "Roll with this item",
 			"Skill": "Skill",

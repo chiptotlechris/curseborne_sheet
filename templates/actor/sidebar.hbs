@@ -134,10 +134,22 @@ SPDX-License-Identifier: LicenseRef-CopyrightEthaks
 		</fieldset>
 
 		{{! Equipped weapons and tools; toggle one off to put it away }}
-		{{#if equipment.equipped.length}}
+		{{#if (or equipment.equipped.length equipment.unarmed)}}
 			<fieldset class="equipped-items">
 				<legend>{{localize "CURSEBORNE.Equipped.Title"}}</legend>
 				<ul class="equipped-list items-list unlist flexcol">
+					{{#if equipment.unarmed}}
+						<li class="equipped-item unarmed flexcol">
+							<div class="equipped-main flexrow">
+								<span class="title">{{localize "CURSEBORNE.Equipped.Unarmed"}}</span>
+							</div>
+							<ul class="armor-tag-list unlist">
+								{{#each equipment.unarmed.tags}}
+									<li class="armor-tag flexrow"><span class="tag-name">{{this}}</span></li>
+								{{/each}}
+							</ul>
+						</li>
+					{{/if}}
 					{{#each equipment.equipped}}
 						<li class="equipped-item flexcol" data-item-id="{{id}}">
 							<div class="equipped-main flexrow">

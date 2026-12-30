@@ -772,6 +772,20 @@ export class AccursedSheet extends CurseborneActorSheet {
 				tags: item.system.tagContext,
 			}));
 
+		// While a lineage ability that grants weapon tags is on (Slip off the Mask), unarmed attacks carry them
+		const lineage = this.actor.itemTypes.lineage[0];
+		const ability = lineage?.system.ability;
+		if (ability?.groupLabel && /weapon tag/i.test(ability.groupLabel) && this.actor.system.abilityActive) {
+			const names = ["Worn"];
+			for (const key of this.actor.system.abilityPicks) {
+				const [source, id] = key.split(":");
+				const path = source === "lineage" ? lineage : this.actor.itemTypes.family[0];
+				const shift = path?.system.shifts.find((sh) => sh.id === id);
+				if (shift) names.push(shift.name);
+			}
+			equipmentContext.unarmed = { name: ability.name, tags: names };
+		}
+
 		// Sort equipment items by their sort value within each section
 		for (const section of Object.values(equipmentContext.sections)) {
 			section.items.sort((a, b) => a.item.sort - b.item.sort);
