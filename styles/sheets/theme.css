@@ -1011,3 +1011,21 @@
 		}
 	}
 }
+
+/* Curse tab: options are picked with skulls */
+.curseborne.sheet.accursed section.tab.curse .shift-pick i.fa-skull {
+	transition: color 0.15s ease, filter 0.15s ease;
+
+	&.off {
+		color: rgb(140 106 160 / 35%);
+	}
+
+	&.on {
+		color: var(--cb-blood-bright);
+		filter: drop-shadow(0 0 3px rgb(224 54 79 / 55%));
+	}
+}
+
+.curseborne.sheet.accursed section.tab.curse .shift-pick:hover i.fa-skull.off {
+	color: var(--cb-bone);
+}
